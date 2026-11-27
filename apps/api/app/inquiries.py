@@ -1,0 +1,109 @@
+import os
+from datetime import datetime, timezone
+from typing import Annotated, Literal
+from uuid import UUID, uuid4
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException
+from pydantic import BaseModel, ConfigDict, StringConstraints
+from sqlalchemy import JSON, DateTime, String, Uuid, create_engine, select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+
+from app.notifications import InquiryKind, notify_staff
+
+router = APIRouter(prefix="/api/v1", tags=["inquiries"])
+engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///./sholit.db"), pool_pre_ping=True)
+
+ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
+Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=5000)]
+Email = Annotated[str, StringConstraints(
+    strip_whitespace=True,
+    max_length=254,
+    pattern=r"^[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+$",
+)]
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Submission(Base):
+    __tablename__ = "submissions"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    kind: Mapped[str] = mapped_column(String(24), index=True)
+    details: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Inquiry(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: ShortText
+    email: Email
+    company: ShortText | None = None
+    consent: Literal[True]
+
+
+class Contact(Inquiry):
+    telephone: ShortText | None = None
+    service: ShortText | None = None
+    subject: ShortText
+    message: Message
+
+
+class Project(Inquiry):
+    telephone: ShortText | None = None
+    project_type: ShortText
+    requirements: Message
+    budget: ShortText | None = None
+    timeline: ShortText | None = None
+
+
+class Receipt(BaseModel):
+    reference: UUID
+
+
+def store(kind: str, inquiry: Inquiry) -> Receipt:
+    reference = uuid4()
+    try:
+        with Session(engine) as session, session.begin():
+            session.add(Submission(
+                id=reference,
+                kind=kind,
+                details=inquiry.model_dump(mode="json"),
+                created_at=datetime.now(timezone.utc),
+            ))
+    except SQLAlchemyError:
+        raise HTTPException(503, "Submission storage is currently unavailable.") from None
+    return Receipt(reference=reference)
+
+
+@router.post("/contact", response_model=Receipt, status_code=201)
+def contact(inquiry: Contact, background_tasks: BackgroundTasks) -> Receipt:
+    return store_and_notify("contact", inquiry, background_tasks)
+
+
+@router.post("/project-inquiries", response_model=Receipt, status_code=201)
+def request_project(inquiry: Project, background_tasks: BackgroundTasks) -> Receipt:
+    return store_and_notify("project", inquiry, background_tasks)
+
+
+def store_and_notify(kind: InquiryKind, inquiry: Inquiry, background_tasks: BackgroundTasks) -> Receipt:
+    receipt = store(kind, inquiry)
+    background_tasks.add_task(notify_staff, kind, receipt.reference)
+    return receipt
+
+
+def initialize_local_database() -> None:
+    if engine.url.get_backend_name() == "sqlite":
+        Base.metadata.create_all(engine)
+
+
+def verify_storage() -> None:
+    try:
+        with Session(engine) as session:
+            for table in Base.metadata.sorted_tables:
+                session.execute(select(*table.primary_key.columns).limit(0))
+    except SQLAlchemyError:
+        raise HTTPException(503, "Submission storage is currently unavailable.") from None

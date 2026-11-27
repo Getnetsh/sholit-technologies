@@ -1,0 +1,88 @@
+import os
+from datetime import datetime
+from typing import Annotated, Literal
+from uuid import UUID
+
+import httpx
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app import inquiries
+
+router = APIRouter(prefix="/api/v1/admin", tags=["administration"])
+bearer = HTTPBearer(auto_error=False)
+INQUIRY_ROLES = {"super_admin", "admin", "support_manager"}
+
+
+def require_inquiry_access(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> None:
+    if verified_role(credentials) not in INQUIRY_ROLES:
+        raise HTTPException(403, "Your role does not allow inquiry access.")
+
+
+def verified_role(credentials: HTTPAuthorizationCredentials | None) -> str:
+    if credentials is None:
+        raise HTTPException(401, "Sign-in required.", headers={"WWW-Authenticate": "Bearer"})
+    url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    key = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+    if not url.startswith("https://") or not key:
+        raise HTTPException(503, "Administration sign-in is unavailable.")
+
+    try:
+        response = httpx.get(
+            f"{url}/auth/v1/user",
+            headers={"Authorization": f"Bearer {credentials.credentials}", "apikey": key},
+            timeout=5,
+        )
+        if response.status_code in {401, 403}:
+            raise HTTPException(401, "Your session expired.", headers={"WWW-Authenticate": "Bearer"})
+        response.raise_for_status()
+        user = response.json()
+    except (httpx.HTTPError, ValueError):
+        raise HTTPException(503, "Administration sign-in is unavailable.") from None
+
+    metadata = user.get("app_metadata") if isinstance(user, dict) else None
+    role = metadata.get("sholit_role") if isinstance(metadata, dict) else None
+    return role if isinstance(role, str) else ""
+
+
+class InquiryRecord(BaseModel):
+    id: UUID
+    kind: str
+    details: dict
+    created_at: datetime
+
+
+class InquiryPage(BaseModel):
+    items: list[InquiryRecord]
+    has_next_page: bool
+
+
+@router.get("/inquiries", dependencies=[Depends(require_inquiry_access)])
+def list_inquiries(
+    response: Response,
+    kind: Literal["contact", "project"] | None = None,
+    page: Annotated[int, Query(ge=1, le=10000)] = 1,
+) -> InquiryPage:
+    response.headers["Cache-Control"] = "no-store"
+    page_size = 25
+    query = select(inquiries.Submission).where(inquiries.Submission.kind.in_(("contact", "project")))
+    if kind is not None:
+        query = query.where(inquiries.Submission.kind == kind)
+    query = query.order_by(
+        inquiries.Submission.created_at.desc(), inquiries.Submission.id.desc()
+    ).offset((page - 1) * page_size).limit(page_size + 1)
+    try:
+        with Session(inquiries.engine) as session:
+            records = session.scalars(query).all()
+            return InquiryPage(
+                items=[InquiryRecord.model_validate(record, from_attributes=True) for record in records[:page_size]],
+                has_next_page=len(records) > page_size,
+            )
+    except SQLAlchemyError:
+        raise HTTPException(503, "Inquiry storage is currently unavailable.") from None

@@ -1,0 +1,85 @@
+.about-page { padding-bottom: 1.25rem; background: #fbfcff; color: #0b133a; line-height: 1.38; }
+.about-shell { width: min(100% - 3rem, 76rem); margin-inline: auto; }
+.site-header:has(+ .about-page) .header-inner { min-height: 4rem; padding-block: .4rem; gap: .75rem; }
+.site-header:has(+ .about-page) nav { gap: clamp(.65rem, 2vw, 1.85rem); }
+.site-header:has(+ .about-page) nav a { font-size: .87rem; font-weight: 600; }
+.site-header:has(+ .about-page) .about-nav-link { position: relative; color: #0b133a; font-weight: 800; }
+.site-header:has(+ .about-page) .about-nav-link::after { content: ""; position: absolute; inset: auto 0 -.4rem; height: 2px; border-radius: 2px; background: #0b54ff; }
+.site-header:has(+ .about-page) .header-project { background: linear-gradient(110deg, #0154f6, #703cff); }
+.site-header:has(+ .about-page) .mockup-chevron { display: inline-block; width: .38em; height: .38em; margin: 0 .12em .17em .1em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+
+.about-hero { display: grid; grid-template-columns: .88fr 1.12fr; align-items: center; gap: clamp(1.3rem, 4vw, 3.4rem); padding: 2rem clamp(0rem, 2vw, 1.8rem) 2.75rem; }
+.about-hero h1 { margin-block: .65rem .6rem; font-size: clamp(2rem, 4vw, 3.45rem); line-height: 1.06; letter-spacing: -.05em; }
+.about-hero-copy > p:not(.about-pill) { max-width: 32rem; font-size: clamp(.95rem, 1.4vw, 1.12rem); }
+.about-pill { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; border: 1px solid #a9bfff; border-radius: 999px; padding: .25rem .7rem; font-size: .82rem; font-weight: 700; }
+.about-pill svg { width: 1rem; height: 1rem; color: #005bff; }
+.about-actions { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.2rem; }
+.about-button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; padding: .64rem 1.05rem; border: 1px solid #084eff; border-radius: .85rem; color: #fff; background: #084eff; text-decoration: none; font-weight: 750; font-size: .86rem; }
+.about-button:hover { background: #003bbf; color: #fff; }
+.about-button-outline { color: #0c43d9; background: transparent; }
+.about-button-outline:hover { color: #0c43d9; background: #eaf1ff; }
+.about-hero-art { position: relative; isolation: isolate; min-height: clamp(15.5rem, 30vw, 23rem); }
+.about-hero-art::before { content: ""; position: absolute; inset: 8% 5% 3% 7%; background: linear-gradient(125deg, #9c48f4, #acd8ff 55%, #8b53f6); border-radius: 18% 28% 20% 24%; opacity: .9; transform: rotate(8deg); }
+.about-hero-picture { position: absolute; inset: 0; overflow: hidden; border-radius: 1.45rem; clip-path: polygon(7% 18%, 55% 0, 100% 0, 100% 76%, 61% 100%, 0 100%); }
+.about-hero-picture img { object-fit: cover; object-position: center 45%; }
+
+.about-principles, .about-founders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; }
+.about-principles article, .about-founders article, .about-facts li, .about-values li {
+  border: 1px solid #e1e8fb; border-radius: 1.05rem; background: #fff; box-shadow: 0 3px 5px #101d4710;
+}
+.about-principles article { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: clamp(2.5rem, 6vw, 4.5rem) 1fr; gap: .8rem; min-height: 10.1rem; padding: clamp(1rem, 3vw, 2rem); }
+.about-principles article::after { position: absolute; z-index: -1; content: ""; width: 13rem; height: 10rem; bottom: -6.3rem; right: -4rem; transform: rotate(-45deg); border-radius: 60%; background: linear-gradient(0deg, #5fb9f2, #e3f2ff); }
+.about-principles article:nth-child(2)::after { background: linear-gradient(0deg, #8c49f4, #eee2ff); }
+.about-principles svg { width: clamp(2.3rem, 5vw, 3.5rem); color: #0874ff; }
+.about-principles article:nth-child(2) svg { color: #743fff; }
+.about-principles h2, .about-who h2, .about-section-title h2 { font-size: clamp(1.45rem, 2.7vw, 2.2rem); letter-spacing: -.04em; }
+.about-principles p { max-width: 28rem; margin-top: .5rem; }
+
+.about-who { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 2fr); align-items: center; gap: 1.35rem; margin-top: clamp(2.1rem, 5vw, 3.5rem); }
+.about-eyebrow { display: inline-flex; gap: .5rem; align-items: center; font-weight: 800; font-size: .92rem; }
+.about-eyebrow::before, .about-section-title .about-eyebrow::after { content: ""; height: 3px; width: 1.75rem; border-radius: 3px; background: #1557ff; }
+.about-who h2 { margin-block: .3rem .55rem; }
+.about-who .about-button { margin-top: .9rem; }
+.about-facts, .about-values ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; list-style: none; margin: 0; padding: 0; }
+.about-facts li, .about-values li { display: grid; justify-items: center; align-content: center; gap: .35rem; min-height: 9rem; padding: .7rem .45rem; text-align: center; }
+.about-facts li svg, .about-values li svg { width: 2.3rem; height: 2.3rem; color: #086dff; }
+.about-facts li:nth-child(n+3) svg, .about-values li:nth-child(4) svg { color: #793dff; }
+.about-facts strong { font-size: clamp(1.35rem, 3vw, 2.1rem); line-height: 1.03; letter-spacing: -.035em; }
+.about-facts span, .about-values span { font-size: .83rem; font-weight: 650; }
+.about-values { margin-top: clamp(2rem, 5vw, 3.1rem); margin-bottom: 2.4rem; }
+.about-section-title { margin-bottom: 1.05rem; text-align: center; }
+.about-section-title h2 { margin-block: .18rem .35rem; }
+.about-section-title h2.about-eyebrow { font-size: clamp(1.2rem, 2.5vw, 1.65rem); }
+.about-values ul { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.about-values li { min-height: 6.5rem; }
+
+.about-leadership { border-radius: 3rem 3rem 0 0; padding-block: 1.05rem 1.75rem; background: linear-gradient(117deg, #e9f0fd, #f7f8fd 55%, #ece5ff); }
+.about-founders article { display: grid; grid-template-columns: minmax(4.1rem, .45fr) 1fr; align-items: center; gap: 1.1rem; min-height: 8.5rem; padding: 1rem; border-left: .28rem solid #1261ff; }
+.about-founders article:nth-child(2) { border-left-color: #7745ff; }
+.about-monogram { display: grid; place-items: center; min-height: 6.4rem; border-radius: .85rem; background: linear-gradient(135deg, #eaf1ff, #dfdcfd); color: #114cdd; font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 850; }
+.about-founders h3 { font-size: clamp(1.08rem, 2.2vw, 1.4rem); }
+.about-founders p { display: inline-block; margin-top: .45rem; padding: .2rem .55rem; border-radius: 999px; background: #0b53ff; color: #fff; font-size: .82rem; }
+
+.about-cta { position: relative; isolation: isolate; display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; min-height: 13rem; margin-top: 1.15rem; overflow: hidden; border-radius: 1.25rem; background: linear-gradient(106deg, #03142f 24%, #0b1242 57%, #5130bc); color: #fff; }
+.about-cta-art { position: relative; align-self: stretch; min-height: 12rem; overflow: hidden; }
+.about-cta-art img { object-fit: cover; object-position: center 57%; mask-image: linear-gradient(to right, #000 65%, transparent); }
+.about-cta-copy { padding: 1.5rem clamp(1.2rem, 4vw, 3rem); }
+.about-cta-copy h2 { max-width: 33rem; font-size: clamp(1.55rem, 3vw, 2.4rem); letter-spacing: -.045em; }
+.about-cta-copy p { max-width: 32rem; margin-block: .55rem .9rem; }
+.about-cta .about-button { background: linear-gradient(95deg, #007ce8, #6941ff); border-color: #638aff; }
+
+@media (max-width: 64rem) {
+  .site-header:has(+ .about-page) .header-inner { flex-wrap: wrap; }
+  .site-header:has(+ .about-page) nav { order: 2; flex-basis: 100%; padding-bottom: .4rem; }
+  .about-values ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 46rem) {
+  .about-shell { width: calc(100% - 2rem); }
+  .about-hero, .about-who, .about-cta { grid-template-columns: 1fr; }
+  .about-hero { padding-block: 1.5rem; }
+  .about-desktop-break { display: none; }
+  .about-principles, .about-founders { grid-template-columns: 1fr; gap: .8rem; }
+  .about-facts, .about-values ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-cta-art { min-height: 11rem; }
+  .about-cta-art img { mask-image: linear-gradient(#000 60%, transparent); }
+}

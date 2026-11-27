@@ -1,14 +1,80 @@
 # Sholit Technologies PLC
 
-Engineering the Digital Future.
+**Engineering the Digital Future.**
 
-## Local development
+This repository contains the corporate website and API for Sholit Technologies PLC. Visitors can browse services and company information, contact Sholit, and submit a project inquiry.
 
-The monorepo contains a Next.js App Router frontend in `apps/web` and a FastAPI backend in `apps/api`. Use Node.js 22 and Python 3.12.
+## Project structure
 
-From `apps/web`, run `npm install` and `npm run dev`. The frontend runs on port 3000. Run `npm run typecheck` and `npm run build` to check it.
+| Path | Purpose |
+| --- | --- |
+| [apps/web](apps/web) | Public website built with Next.js App Router and TypeScript |
+| [apps/api](apps/api) | FastAPI backend with a health endpoint and OpenAPI documentation |
+| [docs/roadmap.md](docs/roadmap.md) | Implementation sequence for the full platform |
+| [docs/deployment.md](docs/deployment.md) | Hosting setup and go-live checks for current features |
+| [docs/owner-checklist.md](docs/owner-checklist.md) | Copy-ready PowerShell commands to run, check, and publish the project |
 
-From `apps/api`, create and activate a Python virtual environment, run `python -m pip install -r requirements-dev.txt`, and run `python -m uvicorn app.main:app --reload`. The API runs on port 8000, with a health endpoint at `/health` and OpenAPI documentation at `/docs`. Run `python -m pytest` from the same directory.
+## Run locally
 
-See [the implementation roadmap](docs/roadmap.md) for the delivery sequence.
+Install Git, Node.js 22 with npm, and Python 3.12. From PowerShell, clone the repository if you need a local copy.
+
+```powershell
+git clone https://github.com/Getnetsh/sholit-technologies.git
+Set-Location sholit-technologies
+```
+
+### Website
+
+From the repository root, run the frontend in its own terminal.
+
+```powershell
+Set-Location apps/web
+npm ci
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). The public pages can run independently. Start the API to send inquiries.
+
+### API
+
+From the repository root, open a second terminal and run:
+
+```powershell
+Set-Location apps/api
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+Check [API health](http://localhost:8000/health) or open [interactive API documentation](http://localhost:8000/docs).
+
+Local development stores inquiries in the ignored `apps/api/sholit.db` SQLite database. Use fictional data for local testing. For PostgreSQL, set the API process's `DATABASE_URL` using the `postgresql+psycopg://` scheme and run `./.venv/Scripts/python.exe -m alembic upgrade head` from `apps/api` before starting the API. Use a fresh database when switching to the managed migration path.
+
+The website sends inquiries from its server to `SHOLIT_API_URL`. The default is `http://localhost:8000`. Set the variable in the frontend environment when the API runs elsewhere.
+
+### Docker
+
+From the repository root, run `docker compose up -d --build --wait` to start both services, then run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1` to check the site and API from your terminal. Compose stores local inquiry data in a named volume.
+
+### Inquiry administration
+
+Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in both app environments. Create staff accounts through Supabase Auth and set their server-controlled `app_metadata.sholit_role`. Administrators can access all modules. Use `support_manager` for inquiries, `content_editor` for projects and insights, and `hr_manager` for job publishing and applications. Visit [http://localhost:3000/admin](http://localhost:3000/admin) in frontend development mode. Deployed admin sign-in requires HTTPS.
+
+### Assistant
+
+The [assistant](http://localhost:3000/assistant) answers a limited set of public service questions in English or Amharic. Set `OPENAI_API_KEY` and `OPENAI_MODEL` in the API process to enable generated answers using the retrieved public facts. The API serves the built-in answers when the provider is unavailable, disabled, or at its per-process quota.
+
+## Checks
+
+| From | Command |
+| --- | --- |
+| `apps/web` | `npm run typecheck` |
+| `apps/web` | `npm run build` |
+| `apps/api` | `./.venv/Scripts/python.exe -m pytest` |
+
+## Implementation status
+
+The homepage, Amharic entry page, service and company pages, contact and project inquiries, staff inbox, publishing for projects, insights and careers, job applications with private PDF resumes, and bilingual assistant are in place. The [roadmap](docs/roadmap.md) tracks the remaining full-site localization, extended content administration, account recovery, security controls, and deployment work.
+
+Keep local credentials in ignored environment files. [`.env.example`](.env.example) documents the API URL and database connection settings.
 

@@ -1,0 +1,20 @@
+FROM node:22-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY tsconfig.json next.config.mjs ./
+COPY src ./src
+COPY public ./public
+ARG SHOLIT_SITE_URL
+ENV SHOLIT_SITE_URL=$SHOLIT_SITE_URL
+RUN mkdir -p public && npm run build
+
+FROM node:22-slim
+WORKDIR /app
+ENV NODE_ENV=production
+ARG SHOLIT_SITE_URL
+ENV SHOLIT_SITE_URL=$SHOLIT_SITE_URL
+COPY --from=build /app ./
+USER node
+EXPOSE 3000
+CMD ["npm", "run", "start"]

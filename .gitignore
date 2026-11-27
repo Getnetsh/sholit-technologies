@@ -1,5 +1,7 @@
 node_modules/
 .next/
+next-env.d.ts
+*.tsbuildinfo
 coverage/
 playwright-report/
 test-results/
@@ -11,3 +13,6 @@ __pycache__/
 *.pem
 *.key
 .vercel/
+*.db
+*.db-shm
+*.db-wal

@@ -1,10 +1,37 @@
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI
 
-app = FastAPI(title="Sholit Technologies API", version="0.1.0")
+from app.admin import router as admin_router
+from app.assistant import router as assistant_router
+from app.careers import router as careers_router
+from app.content import router as content_router
+from app.inquiries import initialize_local_database, router, verify_storage
+from app.request_limits import RequestLimits
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    initialize_local_database()
+    yield
+
+
+app = FastAPI(title="Sholit Technologies API", version="0.1.0", lifespan=lifespan)
+app.add_middleware(RequestLimits)
+app.include_router(router)
+app.include_router(admin_router)
+app.include_router(content_router)
+app.include_router(careers_router)
+app.include_router(assistant_router)
 
 
 @app.get("/health", tags=["operations"])
 def health() -> dict[str, Literal["ok"]]:
     return {"status": "ok"}
+
+
+@app.get("/ready", tags=["operations"])
+def ready() -> dict[str, Literal["ready"]]:
+    verify_storage()
+    return {"status": "ready"}
