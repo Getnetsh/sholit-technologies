@@ -1,15 +1,27 @@
+from app.ai_insights import router as ai_insights_router
+from app.ai_business import router as ai_business_router
 from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI
+
+import app.crm_models
+import app.pm_models
+import app.audit_models
 
 from app.admin import router as admin_router
 from app.analytics import router as analytics_router
 from app.assistant import router as assistant_router
 from app.careers import router as careers_router
 from app.content import router as content_router
+from app.crm import router as crm_router
+from app.pm import router as pm_router
+from app.pm_work import router as pm_work_router
+from app.pm_team import router as pm_team_router
 from app.inquiries import initialize_local_database, router, verify_storage
 from app.request_limits import RequestLimits
+from app.audit_context import AuditRequestContext
+from app.audit import router as audit_router
 
 
 @asynccontextmanager
@@ -20,9 +32,17 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Sholit Technologies API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(RequestLimits)
+app.add_middleware(AuditRequestContext)
 app.include_router(router)
 app.include_router(admin_router)
+app.include_router(audit_router)
 app.include_router(analytics_router)
+app.include_router(crm_router)
+app.include_router(pm_router)
+app.include_router(pm_work_router)
+app.include_router(pm_team_router)
+app.include_router(ai_business_router)
+app.include_router(ai_insights_router)
 app.include_router(content_router)
 app.include_router(careers_router)
 app.include_router(assistant_router)

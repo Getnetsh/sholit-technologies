@@ -16,6 +16,8 @@ const navigation = [
     label: "Business",
     items: [
       { href: "/admin#admin-inquiries", label: "Inquiries", icon: "mail" },
+      { href: "/admin/crm", label: "CRM", icon: "team" }, { href: "/admin/projects", label: "Projects", icon: "team" }, { href: "/admin/ai", label: "AI Intelligence", icon: "team" },
+      { href: "/admin/audit", label: "Audit Logs", icon: "book" },
       { href: "/admin/content/projects", label: "Projects", icon: "layers" },
     ],
   },

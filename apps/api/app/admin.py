@@ -12,6 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app import inquiries
+from app.audit_security import audit_authentication
 
 router = APIRouter(prefix="/api/v1/admin", tags=["administration"])
 bearer = HTTPBearer(auto_error=False)
@@ -25,7 +26,10 @@ def require_inquiry_access(
         raise HTTPException(403, "Your role does not allow inquiry access.")
 
 
-def verified_role(credentials: HTTPAuthorizationCredentials | None) -> str:
+@audit_authentication
+def verified_user(
+    credentials: HTTPAuthorizationCredentials | None,
+) -> dict:
     if credentials is None:
         raise HTTPException(401, "Sign-in required.", headers={"WWW-Authenticate": "Bearer"})
     url = os.getenv("SUPABASE_URL", "").rstrip("/")
@@ -46,7 +50,21 @@ def verified_role(credentials: HTTPAuthorizationCredentials | None) -> str:
     except (httpx.HTTPError, ValueError):
         raise HTTPException(503, "Administration sign-in is unavailable.") from None
 
-    metadata = user.get("app_metadata") if isinstance(user, dict) else None
+    if not isinstance(user, dict):
+        raise HTTPException(
+            503,
+            "Administration sign-in is unavailable.",
+        )
+
+    return user
+
+
+def verified_role(
+    credentials: HTTPAuthorizationCredentials | None,
+) -> str:
+    user = verified_user(credentials)
+
+    metadata = user.get("app_metadata")
     role = metadata.get("sholit_role") if isinstance(metadata, dict) else None
     return role if isinstance(role, str) else ""
 
