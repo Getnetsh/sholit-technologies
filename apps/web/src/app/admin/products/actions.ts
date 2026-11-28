@@ -61,3 +61,16 @@ export async function deleteProduct(form: FormData) {
   });
   redirect(`/admin/products?${response?.ok ? `deleted=${encodeURIComponent(slug)}` : "error=delete"}`);
 }
+
+export async function setProductArchiveState(form: FormData) {
+  const slug = value(form, "slug");
+  const action = value(form, "archive_action");
+  if (!safeSlug(slug) || !["archive", "restore"].includes(action)) redirect("/admin/products?error=archive");
+  const token = (await cookies()).get("sholit_admin_session")?.value;
+  if (!token) redirect("/admin");
+  const response = await apiRequest(`/api/v1/admin/products/${slug}/${action}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  redirect(`/admin/products?${response?.ok ? `${action === "archive" ? "archived" : "restored"}=${encodeURIComponent(slug)}` : "error=archive"}`);
+}

@@ -36,6 +36,7 @@ class Product(inquiries.Base):
     availability: Mapped[str | None] = mapped_column(String(24), nullable=True)
     verified: Mapped[bool] = mapped_column(Boolean, default=False)
     published: Mapped[bool] = mapped_column(Boolean, default=False)
+    archived: Mapped[bool] = mapped_column(Boolean, default=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
@@ -70,6 +71,7 @@ class ProductInput(BaseModel):
 
 class ProductView(ProductInput):
     slug: str
+    archived: bool = False
     updated_at: datetime
 
 
@@ -139,7 +141,7 @@ def view(row: Product) -> ProductView:
 
 @router.get("/products", response_model=ProductPage)
 def list_products() -> ProductPage:
-    query = select(Product).where(Product.published.is_(True)).order_by(Product.sort_order, Product.name)
+    query = select(Product).where(Product.published.is_(True), Product.archived.is_(False)).order_by(Product.sort_order, Product.name)
     try:
         with Session(inquiries.engine) as session:
             return ProductPage(items=[view(row) for row in session.scalars(query).all()])
@@ -152,7 +154,7 @@ def get_product(slug: Slug) -> ProductView:
     try:
         with Session(inquiries.engine) as session:
             row = session.get(Product, slug)
-            if row is None or not row.published:
+            if row is None or not row.published or row.archived:
                 raise HTTPException(404, "Product not found.")
             return view(row)
     except SQLAlchemyError:
@@ -226,3 +228,27 @@ def delete_product(slug: Slug) -> Response:
     except SQLAlchemyError:
         raise HTTPException(503, "Product registry is unavailable.") from None
     return Response(status_code=204)
+
+
+@router.post("/admin/products/{slug}/archive", response_model=ProductView, dependencies=[Depends(product_admin)])
+def archive_product(slug: Slug) -> ProductView:
+    return set_archived(slug, True)
+
+
+@router.post("/admin/products/{slug}/restore", response_model=ProductView, dependencies=[Depends(product_admin)])
+def restore_product(slug: Slug) -> ProductView:
+    return set_archived(slug, False)
+
+
+def set_archived(slug: str, archived: bool) -> ProductView:
+    try:
+        with Session(inquiries.engine) as session, session.begin():
+            row = session.get(Product, slug)
+            if row is None:
+                raise HTTPException(404, "Product not found.")
+            row.archived = archived
+            row.updated_at = datetime.now(timezone.utc)
+            session.flush()
+            return view(row)
+    except SQLAlchemyError:
+        raise HTTPException(503, "Product registry is unavailable.") from None

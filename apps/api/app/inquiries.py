@@ -113,6 +113,9 @@ def initialize_local_database() -> None:
             for name, column_type in translations.items():
                 if name not in columns:
                     connection.exec_driver_sql(f"ALTER TABLE content_entries ADD COLUMN {name} {column_type}")
+            product_columns = {column["name"] for column in inspect(connection).get_columns("products")}
+            if "archived" not in product_columns:
+                connection.exec_driver_sql("ALTER TABLE products ADD COLUMN archived BOOLEAN NOT NULL DEFAULT 0")
 
 
 def verify_storage() -> None:

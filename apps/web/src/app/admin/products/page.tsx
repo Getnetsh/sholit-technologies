@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { apiRequest } from "../../content-api";
-import { deleteProduct, saveProduct } from "./actions";
+import { deleteProduct, saveProduct, setProductArchiveState } from "./actions";
 
 type ProductRecord = {
   slug: string;
@@ -21,6 +21,7 @@ type ProductRecord = {
   availability: string | null;
   verified: boolean;
   published: boolean;
+  archived: boolean;
   sort_order: number;
 };
 
@@ -56,7 +57,7 @@ function ProductForm({ product }: { product?: ProductRecord }) {
   </form>;
 }
 
-export default async function ProductsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string; deleted?: string; error?: string }> }) {
+export default async function ProductsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string; deleted?: string; archived?: string; restored?: string; error?: string }> }) {
   const token = (await cookies()).get("sholit_admin_session")?.value;
   if (!token) redirect("/admin");
   const query = await searchParams;
@@ -70,13 +71,20 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
     <p>Registry entries come from the draft SRS. Confirm each product’s details and destination before marking it verified.</p>
     {query.saved && <p role="status">Saved {query.saved}.</p>}
     {query.deleted && <p role="status">Deleted {query.deleted}.</p>}
+    {query.archived && <p role="status">Archived {query.archived}; it is hidden from the public directory.</p>}
+    {query.restored && <p role="status">Restored {query.restored}.</p>}
     {query.error && <p role="alert">{query.error === "permissions" ? "Only a super administrator can verify product details." : "The product could not be saved. Check its fields and approved destination URL."}</p>}
     {!products && <p role="alert">Product registry is unavailable. {response?.status === 403 ? "Your role cannot manage products." : "Try again later."}</p>}
     {products && <div className="page-details">
       <details className="service"><summary>Add a product</summary><ProductForm /></details>
       {products.map((product) => <details className="service" key={product.slug}>
-        <summary>{product.name} · {product.verified ? "Verified" : "Needs verification"} · {product.published ? "Published" : "Hidden"}</summary>
+        <summary>{product.name} · {product.archived ? "Archived" : product.verified ? "Verified" : "Needs verification"} · {product.published ? "Published" : "Hidden"}</summary>
         <ProductForm product={product} />
+        <form action={setProductArchiveState}>
+          <input type="hidden" name="slug" value={product.slug} />
+          <input type="hidden" name="archive_action" value={product.archived ? "restore" : "archive"} />
+          <button className="button button-secondary" type="submit">{product.archived ? "Restore to registry" : "Archive and hide from directory"}</button>
+        </form>
         <details className="page-details"><summary>Delete product permanently</summary>
           <p>This permanently removes the registry entry. The product application and its data are not affected.</p>
           <form action={deleteProduct}><input type="hidden" name="slug" value={product.slug} /><button className="button button-secondary" type="submit">Confirm permanent deletion</button></form>

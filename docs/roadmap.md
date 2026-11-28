@@ -7,6 +7,7 @@ The attached SRS defines the target product ecosystem. This repository already c
 - **In progress:** Create a database-backed product registry seeded with the eight names and proposed domains from the SRS.
 - **In progress:** Add admin create, edit, order, publish, verify and delete controls; show unverified records without enabling their outbound destinations.
 - **In progress:** Add the public product directory, product detail pages and guarded launch routes, including the temporary Afalig redirect.
+- **In progress:** Archive and restore product records without losing their registry data.
 - **Pending:** Confirm product facts and domain ownership with each product owner, then add approved descriptions, audience, benefits, imagery, availability and destinations.
 - **Pending:** Verify all product flows using acceptance case AT-01.
 

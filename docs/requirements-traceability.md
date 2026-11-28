@@ -19,11 +19,11 @@ Status values follow the SRS: **Pending**, **In progress**, **Blocked**, **Imple
 | CMS-04 | In progress | Engineering / Product | Product descriptions, benefits and media URL fields exist; services remain static and no managed media library exists. |
 | CMS-05 | In progress | Content owner | Projects, insights and careers are editable; company/about, contact, FAQ, help, news and legal content are not fully managed. |
 | CMS-06 | In progress | Engineering / Content | Basic metadata and Amharic content fields exist; CMS SEO, canonical, social metadata and alt-text controls remain. |
-| CMS-07 | In progress | Engineering | Admin can CRUD product entries and existing content. Duplicate, reorder, archive, restore and full page/menu control are missing. |
+| CMS-07 | In progress | Engineering | Admin can CRUD, reorder, archive and restore product entries; existing content supports CRUD. Duplicate and full page/menu control are missing. |
 | CMS-08 | Pending | Engineering / Design | No visual page builder, reusable component catalog or responsive preview. |
 | CMS-09 | Pending | Engineering / Security | No media library or upload/reference lifecycle; current product media fields accept validated HTTPS URLs only. |
 | CMS-10 | In progress | Engineering / Content | Draft/publish flags exist; review, approval, preview, scheduling and archiving workflows are missing. |
-| CMS-11 | In progress | Engineering / Content | Destructive product/content deletes have a confirmation step; revisions, authorship history, diff, rollback and restore are missing. |
+| CMS-11 | In progress | Engineering / Content | Products can be archived/restored and permanent deletes have a confirmation step; content revisions, authorship history, diff, rollback and restore remain missing. |
 | CMS-12 | In progress | Security / Engineering | API enforces current roles; product management is limited to `admin`/`super_admin`, but reviewer, publisher and scoped product roles are not implemented. |
 | CMS-13 | In progress | Engineering / Content | Product slugs, approved launch hosts and optional Amharic fields exist; general redirect, menu hierarchy and SEO controls are missing. |
 | CMS-14 | In progress | Engineering | Existing content API supports search and pagination; no bulk operations, content-wide inventory or audit log. |
