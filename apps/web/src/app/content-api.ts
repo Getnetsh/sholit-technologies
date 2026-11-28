@@ -8,6 +8,9 @@ export type ContentEntry = {
   title: string;
   summary: string;
   body: string;
+  title_am?: string | null;
+  summary_am?: string | null;
+  body_am?: string | null;
   published: boolean;
 };
 

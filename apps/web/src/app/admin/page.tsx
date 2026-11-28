@@ -34,7 +34,7 @@ async function loadInquiries(token: string, page: number): Promise<RecordPage | 
 
 export default async function AdminPage({
   searchParams,
-}: { searchParams: Promise<{ error?: string; page?: string }> }) {
+}: { searchParams: Promise<{ error?: string; page?: string; recovery?: string; password?: string }> }) {
   const query = await searchParams;
   const requested = Number(query.page ?? "1");
   const page = Number.isInteger(requested) && requested >= 1 && requested <= 10000 ? requested : 1;
@@ -56,6 +56,8 @@ export default async function AdminPage({
   if (!token) {
     return <AdminLogin
       error={query.error}
+      recovery={query.recovery}
+      password={query.password}
       configured={configured}
     />;
   }
@@ -77,7 +79,7 @@ export default async function AdminPage({
               {result.items.length === 0 && <p>No inquiries on this page.</p>}
               {result.items.map((item) => (
                 <details className="service" key={item.id}>
-                  <summary>{item.kind === "project" ? "Project request" : "Contact message"} Â· {item.created_at.slice(0, 10)}</summary>
+                  <summary>{item.kind === "project" ? "Project request" : "Contact message"} · {item.created_at.slice(0, 10)}</summary>
                   <dl className="form-review page-details">
                     {Object.entries(item.details).map(([key, value]) => value && typeof value === "string"
                       ? <div key={key}><dt>{key.replaceAll("_", " ")}</dt><dd>{value}</dd></div>
