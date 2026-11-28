@@ -5,6 +5,7 @@ import { InquiryForm } from "./inquiry-form";
 import { apiRequest, isContentKind, parsePage } from "../content-api";
 import type { ContentPage } from "../content-api";
 import { PageIntro } from "../page-intro";
+import { FounderCards } from "../founder-cards";
 import Image from "next/image";
 import { HomeIcon } from "../home-icon";
 import { services } from "../services";
@@ -87,10 +88,7 @@ export default async function SectionPage({ params, searchParams }: Props) {
         </div>
       )}
       {section === "leadership" && (
-        <div className="page-details founder-grid">
-          <article className="public-panel"><span aria-hidden="true">ZS</span><div><h2>Zinaw Shiferaw</h2><p>Founder</p></div></article>
-          <article className="public-panel"><span aria-hidden="true">GS</span><div><h2>Getnet Shiferaw</h2><p>Co-Founder</p></div></article>
-        </div>
+        <div className="page-details"><FounderCards /></div>
       )}
       {section === "solutions" && (
         <div className="page-details">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { HomeIcon } from "../home-icon";
+import { FounderCards, founders } from "../founder-cards";
 import { services } from "../services";
 import "./about.css";
 
@@ -19,11 +20,6 @@ const values = [
   ["bulb", "Innovation"], ["shield", "Integrity"], ["code", "Engineering Excellence"],
   ["team", "Collaboration"], ["support", "Customer Success"], ["lock", "Security"],
   ["growth", "Continuous Improvement"],
-];
-
-const founders = [
-  { name: "Zinaw Shiferaw", role: "Founder", initials: "ZS" },
-  { name: "Getnet Shiferaw", role: "Co-Founder", initials: "GS" },
 ];
 
 const facts = [
@@ -91,14 +87,7 @@ export default function AboutPage() {
             <h2 id="about-leadership-title">Meet Our Founders</h2>
             <p>The vision and leadership behind Sholit Technologies PLC.</p>
           </div>
-          <div className="about-founders">
-            {founders.map(({ name, role, initials }) => (
-              <article key={name}>
-                <span className="about-monogram" aria-hidden="true">{initials}</span>
-                <div><h3>{name}</h3><p>{role}</p></div>
-              </article>
-            ))}
-          </div>
+          <FounderCards headingLevel={3} />
         </div>
       </section>
 

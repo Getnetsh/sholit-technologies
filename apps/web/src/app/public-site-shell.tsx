@@ -5,8 +5,10 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { HomeTheme } from "./home-theme";
 import { HomeIcon } from "./home-icon";
+import BrandMark from "./brand-mark";
 import { MobileNavigation } from "./mobile-navigation";
 import { DesktopNavigation } from "./desktop-navigation";
+import { isAmharicPath, languageSwitchPath, localizedPath } from "./navigation-links";
 
 export default function PublicSiteShell({
   children,
@@ -18,6 +20,8 @@ export default function PublicSiteShell({
   const isAdmin =
     pathname === "/admin" ||
     pathname.startsWith("/admin/");
+  const amharic = isAmharicPath(pathname);
+  const languageHref = languageSwitchPath(pathname);
 
   if (isAdmin) {
     return (
@@ -29,10 +33,10 @@ export default function PublicSiteShell({
 
   return (
     <>
-        <header className="site-header">
+        <header className="site-header" lang={amharic ? "am" : "en"}>
           <div className="shell header-inner">
-            <Link className="wordmark" href="/" aria-label="Sholit Technologies PLC home">
-              <span className="brand-mark" aria-hidden="true">S</span>
+            <Link className="wordmark" href={amharic ? "/am" : "/"} aria-label="Sholit Technologies PLC home" lang="en">
+              <BrandMark />
               <span>Sholit<span className="brand-detail">Technologies PLC</span><span className="brand-tagline">Engineering the Digital Future.</span></span>
             </Link>
             <DesktopNavigation />
@@ -45,34 +49,46 @@ export default function PublicSiteShell({
                 </form>
               </details>
               <details className="header-languages">
-                <summary aria-label="Choose language">EN <span className="mockup-chevron" aria-hidden="true" /></summary>
-                <div><Link href="/">English</Link><Link href="/am" hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link></div>
+                <summary aria-label="Choose language">{amharic ? "አማ" : "EN"} <span className="mockup-chevron" aria-hidden="true" /></summary>
+                <div>
+                  <Link href={amharic ? languageHref : pathname} hrefLang="en" lang="en">English</Link>
+                  <Link href={amharic ? pathname : languageHref} hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link>
+                </div>
               </details>
               <HomeTheme />
-              <Link className="header-project" href="/request-a-project">Request a Project <span aria-hidden="true">{"\u2192"}</span></Link>
+              <Link className="header-project" href={localizedPath("/request-a-project", amharic)}>
+                {amharic ? "ፕሮጀክት ይጀምሩ" : "Request a Project"} <span aria-hidden="true">{"\u2192"}</span>
+              </Link>
             </div>
             <MobileNavigation />
           </div>
         </header>
         {children}
-        <footer className="site-footer">
+        <footer className="site-footer" lang={amharic ? "am" : "en"}>
           <div className="shell footer-directory">
             <div className="footer-brand">
-              <Link href="/">Sholit Technologies PLC</Link>
-              <p>Software engineering, AI, and secure digital platforms.</p>
-              <Link className="header-project" href="/request-a-project">Request a Project <span aria-hidden="true">{"\u2192"}</span></Link>
+              <Link href={amharic ? "/am" : "/"} lang="en">Sholit Technologies PLC</Link>
+              <p>{amharic ? "ለድርጅቶች የሶፍትዌር፣ የሰው ሰራሽ አስተውሎት እና ዲጂታል መፍትሔዎች።" : "Software engineering, AI, and secure digital platforms."}</p>
+              <Link className="header-project" href={localizedPath("/request-a-project", amharic)}>
+                {amharic ? "ፕሮጀክት ይጀምሩ" : "Request a Project"} <span aria-hidden="true">{"\u2192"}</span>
+              </Link>
             </div>
-            <nav aria-label="Explore Sholit services"><h2>Explore</h2>
-              <Link href="/services">Services</Link><Link href="/solutions">Solutions</Link>
-              <Link href="/projects">Projects</Link><Link href="/insights">Blog &amp; Insights</Link>
+            <nav aria-label={amharic ? "የሾሊት አገልግሎቶች" : "Explore Sholit services"}><h2>{amharic ? "አስስ" : "Explore"}</h2>
+              <Link href={localizedPath("/services", amharic)}>{amharic ? "አገልግሎቶች" : "Services"}</Link>
+              <Link href={localizedPath("/solutions", amharic)}>{amharic ? "መፍትሔዎች" : "Solutions"}</Link>
+              <Link href={localizedPath("/projects", amharic)}>{amharic ? "ፕሮጀክቶች" : "Projects"}</Link>
+              <Link href={localizedPath("/insights", amharic)}>{amharic ? "ጽሑፎች" : "Blog & Insights"}</Link>
             </nav>
-            <nav aria-label="Company links"><h2>Company</h2>
-              <Link href="/about">About Us</Link><Link href="/leadership">Leadership</Link>
-              <Link href="/careers">Careers</Link><Link href="/technologies">Technologies</Link>
+            <nav aria-label={amharic ? "የኩባንያ መረጃ" : "Company links"}><h2>{amharic ? "ኩባንያ" : "Company"}</h2>
+              <Link href={localizedPath("/about", amharic)}>{amharic ? "ስለ እኛ" : "About Us"}</Link>
+              <Link href={localizedPath("/leadership", amharic)}>{amharic ? "አመራር" : "Leadership"}</Link>
+              <Link href={localizedPath("/careers", amharic)}>{amharic ? "ሥራዎች" : "Careers"}</Link>
+              <Link href={localizedPath("/technologies", amharic)}>{amharic ? "ቴክኖሎጂዎች" : "Technologies"}</Link>
             </nav>
-            <nav aria-label="Get in touch"><h2>Get in Touch</h2>
-              <Link href="/contact">Contact</Link><Link href="/assistant">Sholit Assistant</Link>
-              <Link href="/am" hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link>
+            <nav aria-label={amharic ? "ያግኙን" : "Get in touch"}><h2>{amharic ? "ያግኙን" : "Get in Touch"}</h2>
+              <Link href={localizedPath("/contact", amharic)}>{amharic ? "ያግኙን" : "Contact"}</Link>
+              <Link href={amharic ? "/assistant?lang=am" : "/assistant"}>{amharic ? "የሾሊት ረዳት" : "Sholit Assistant"}</Link>
+              <Link href={languageHref} hrefLang={amharic ? "en" : "am"} lang={amharic ? "en" : "am"}>{amharic ? "English" : "\u12a0\u121b\u122d\u129b"}</Link>
             </nav>
           </div>
         </footer>

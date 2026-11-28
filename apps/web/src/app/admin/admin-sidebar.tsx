@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { HomeIcon } from "../home-icon";
+import BrandMark from "../brand-mark";
 
 const navigation = [
   {
@@ -16,14 +17,16 @@ const navigation = [
     label: "Business",
     items: [
       { href: "/admin#admin-inquiries", label: "Inquiries", icon: "mail" },
-      { href: "/admin/crm", label: "CRM", icon: "team" }, { href: "/admin/projects", label: "Projects", icon: "team" }, { href: "/admin/ai", label: "AI Intelligence", icon: "team" },
-      { href: "/admin/audit", label: "Audit Logs", icon: "book" },
-      { href: "/admin/content/projects", label: "Projects", icon: "layers" },
+      { href: "/admin/crm", label: "CRM", icon: "growth" },
+      { href: "/admin/projects", label: "Project management", icon: "layers" },
+      { href: "/admin/ai", label: "AI Intelligence", icon: "bulb" },
+      { href: "/admin/audit", label: "Audit Logs", icon: "shield" },
     ],
   },
   {
     label: "Content & Recruitment",
     items: [
+      { href: "/admin/content/projects", label: "Project content", icon: "grid" },
       { href: "/admin/content/insights", label: "Blog & Insights", icon: "book" },
       { href: "/admin/content/careers", label: "Careers", icon: "team" },
       { href: "/admin/applications", label: "Applications", icon: "calendar" },
@@ -38,11 +41,18 @@ export default function AdminSidebar() {
 
   return (
     <aside className={`sholit-admin-sidebar${collapsed ? " is-collapsed" : ""}`}>
-      <Link href="/admin" className="sholit-admin-brand">
-        <span className="sholit-admin-logo">S</span>
-        <span>
+      <Link
+        href="/admin"
+        className="sholit-admin-brand"
+        aria-label="Sholit Technologies administration home"
+      >
+        <BrandMark className="sholit-admin-logo" />
+        <span className="sholit-admin-brand-copy">
           <strong>Sholit</strong>
-          <small>Admin Workspace</small>
+          <small>Technologies PLC</small>
+          <small className="sholit-admin-brand-tagline">
+            Engineering the Digital Future.
+          </small>
         </span>
       </Link>
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import BrandMark from "../brand-mark";
 import { requestPasswordReset, signIn } from "./session";
 
 export default function AdminLogin({
@@ -20,14 +21,21 @@ export default function AdminLogin({
   return (
     <main id="main" className="enterprise-login">
       <section className="enterprise-login-brand">
-        <Link href="/" className="enterprise-login-logo">
-          <span>S</span>
-          <strong>Sholit Technologies</strong>
+        <Link
+          href="/"
+          className="enterprise-login-logo"
+          aria-label="Sholit Technologies PLC home"
+        >
+          <BrandMark className="enterprise-login-logo-mark" />
+          <span className="enterprise-login-wordmark">
+            <strong>Sholit</strong>
+            <small>Technologies PLC</small>
+          </span>
         </Link>
 
         <div className="enterprise-login-brand-content">
           <p>SHOLIT ADMINISTRATION</p>
-          <h1>Engineering the digital future.</h1>
+          <h1>Engineering the Digital Future.</h1>
           <p>
             One secure workspace to manage your business,
             customers, projects and digital operations.
