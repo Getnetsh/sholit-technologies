@@ -74,7 +74,7 @@ The [assistant](http://localhost:3000/assistant) answers a limited set of public
 
 ## Implementation status
 
-The homepage, Amharic entry page, service and company pages, contact and project inquiries, staff inbox, publishing for projects, insights and careers, job applications with private PDF resumes, and bilingual assistant are in place. The [roadmap](docs/roadmap.md) tracks the remaining full-site localization, extended content administration, account recovery, security controls, and deployment work.
+The homepage, Amharic routes, service and company pages, contact and project inquiries, staff inbox, content publishing and deletion, staff password recovery, job applications with private PDF resumes, and bilingual assistant are in place. Content editors can add Amharic translations for published entries. The [roadmap](docs/roadmap.md) lists remaining production setup, owner approval, and human translation work.
 
 Keep local credentials in ignored environment files. [`.env.example`](.env.example) documents the API URL and database connection settings.
 

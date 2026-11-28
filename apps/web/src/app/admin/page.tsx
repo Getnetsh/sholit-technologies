@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { signIn, signOut } from "./session";
+import { requestPasswordReset, signIn, signOut } from "./session";
 import { services } from "../services";
 
 export const metadata: Metadata = { title: "Administration | Sholit Technologies", robots: { index: false, follow: false } };
@@ -32,7 +32,7 @@ async function loadInquiries(token: string, page: number): Promise<RecordPage | 
 
 export default async function AdminPage({
   searchParams,
-}: { searchParams: Promise<{ error?: string; page?: string }> }) {
+}: { searchParams: Promise<{ error?: string; page?: string; recovery?: string; password?: string }> }) {
   const query = await searchParams;
   const requested = Number(query.page ?? "1");
   const page = Number.isInteger(requested) && requested >= 1 && requested <= 10000 ? requested : 1;
@@ -45,12 +45,22 @@ export default async function AdminPage({
       <h1>{token ? "Dashboard" : "Administration"}</h1>
       {!configured && <p>Administration is unavailable until the sign-in provider is configured.</p>}
       {configured && !token && (
+        <>
+        {query.recovery && <p role="status">If that address belongs to a staff account, a password reset email will arrive shortly.</p>}
+        {query.password && <p role="status">Password updated. Sign in with your new password.</p>}
         <form className="inquiry-form" action={signIn}>
           <label>Email<input name="email" type="email" required maxLength={254} autoComplete="username" /></label>
           <label>Password<input name="password" type="password" required maxLength={1024} autoComplete="current-password" /></label>
           {query.error && <p role="alert">{query.error === "unavailable" ? "The sign-in service is temporarily unavailable." : "Sign-in failed. Check your email and password."}</p>}
           <button className="button" type="submit">Sign in</button>
         </form>
+        <details className="page-details"><summary>Forgot your password?</summary>
+          <form className="inquiry-form" action={requestPasswordReset}>
+            <label>Email<input name="email" type="email" required maxLength={254} autoComplete="username" /></label>
+            <button className="button button-secondary" type="submit">Send reset link</button>
+          </form>
+        </details>
+        </>
       )}
       {token && (
         <div className="page-details">
