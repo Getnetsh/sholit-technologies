@@ -43,5 +43,5 @@ export function HomeTheme() {
     }
   }
 
-  return <button className="mockup-theme site-theme-switch" type="button" onClick={toggle} aria-label="Light theme" aria-pressed={light}><HomeIcon name="sun" /></button>;
+  return <button className="mockup-theme site-theme-switch" type="button" onClick={toggle} aria-label="Toggle light theme" aria-pressed={light}><HomeIcon name="sun" /></button>;
 }

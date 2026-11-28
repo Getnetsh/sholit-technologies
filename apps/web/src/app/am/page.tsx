@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { amharicServices } from "./am-content";
+import { ProductsShowcase } from "../products/components";
 
 export const metadata: Metadata = {
   title: "ሾሊት ቴክኖሎጂስ | Sholit Technologies PLC",
@@ -11,19 +13,18 @@ export const metadata: Metadata = {
 export default function AmharicHome() {
   return (
     <main id="main" lang="am">
-      <section className="hero">
-        <div className="shell section subpage">
-          <Link href="/" hrefLang="en" lang="en">English</Link>
-          <nav aria-label="የሾሊት ገጾች" className="form-actions page-details">
-            <Link href="/am/about">ስለ እኛ</Link><Link href="/am/services">አገልግሎቶች</Link>
-            <Link href="/am/projects">ፕሮጀክቶች</Link><Link href="/am/insights">ጽሑፎች</Link>
-            <Link href="/am/careers">ሥራዎች</Link><Link href="/am/contact">ያግኙን</Link>
-          </nav>
-          <h1>ዲጂታላዊውን የወደፊት ዓለም እንገነባለን።</h1>
-          <p>ለድርጅቶች ተግባራዊ ችግሮችን የሚፈቱ ሶፍትዌሮችን፣ የሰው ሰራሽ አስተውሎት መፍትሔዎችን እና ደህንነታቸው የተጠበቀ ዲጂታል መድረኮችን እንገነባለን።</p>
-          <div className="form-actions page-details">
-            <Link className="button" href="/am/request-a-project">ፕሮጀክት ይጀምሩ</Link>
-            <Link className="button button-secondary" href="/assistant?lang=am">በአማርኛ ይጠይቁ</Link>
+      <section className="hero am-home-hero">
+        <div className="shell section subpage am-home-hero-inner">
+          <div className="am-home-hero-copy">
+            <h1>ዲጂታላዊውን የወደፊት ዓለም እንገነባለን።</h1>
+            <p>ለድርጅቶች ተግባራዊ ችግሮችን የሚፈቱ ሶፍትዌሮችን፣ የሰው ሰራሽ አስተውሎት መፍትሔዎችን እና ደህንነታቸው የተጠበቀ ዲጂታል መድረኮችን እንገነባለን።</p>
+            <div className="form-actions page-details">
+              <Link className="button" href="/am/request-a-project">ፕሮጀክት ይጀምሩ</Link>
+              <Link className="button button-secondary" href="/assistant?lang=am">በአማርኛ ይጠይቁ</Link>
+            </div>
+          </div>
+          <div className="am-home-hero-art" aria-hidden="true">
+            <Image src="/images/sholit-globe.webp" alt="" fill priority sizes="(max-width: 800px) 100vw, 48vw" />
           </div>
         </div>
       </section>
@@ -42,6 +43,7 @@ export default function AmharicHome() {
         <h2>ተጨማሪ መረጃ</h2>
         <p><Link href="/am/solutions">መፍትሔዎቻችን</Link> · <Link href="/am/leadership">አመራራችን</Link> · <Link href="/am/technologies">ቴክኖሎጂዎች</Link></p>
       </section>
+      <ProductsShowcase locale="am" />
     </main>
   );
 }

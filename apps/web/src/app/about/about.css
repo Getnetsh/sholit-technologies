@@ -16,8 +16,8 @@
 .about-hero-picture { position: absolute; inset: 0; overflow: hidden; border-radius: 1.45rem; clip-path: polygon(7% 18%, 55% 0, 100% 0, 100% 76%, 61% 100%, 0 100%); }
 .about-hero-picture img { object-fit: cover; object-position: center 45%; }
 
-.about-principles, .about-founders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; }
-.about-principles article, .about-founders article, .about-facts li, .about-values li {
+.about-principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; }
+.about-principles article, .about-facts li, .about-values li {
   border: 1px solid #e1e8fb; border-radius: 1.05rem; background: #fff; box-shadow: 0 3px 5px #101d4710;
 }
 .about-principles article { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: clamp(2.5rem, 6vw, 4.5rem) 1fr; gap: .8rem; min-height: 10.1rem; padding: clamp(1rem, 3vw, 2rem); }
@@ -47,11 +47,6 @@
 .about-values li { min-height: 6.5rem; }
 
 .about-leadership { border-radius: 3rem 3rem 0 0; padding-block: 1.05rem 1.75rem; background: linear-gradient(117deg, #e9f0fd, #f7f8fd 55%, #ece5ff); }
-.about-founders article { display: grid; grid-template-columns: minmax(4.1rem, .45fr) 1fr; align-items: center; gap: 1.1rem; min-height: 8.5rem; padding: 1rem; border-left: .28rem solid #1261ff; }
-.about-founders article:nth-child(2) { border-left-color: #7745ff; }
-.about-monogram { display: grid; place-items: center; min-height: 6.4rem; border-radius: .85rem; background: linear-gradient(135deg, #eaf1ff, #dfdcfd); color: #114cdd; font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 850; }
-.about-founders h3 { font-size: clamp(1.08rem, 2.2vw, 1.4rem); }
-.about-founders p { display: inline-block; margin-top: .45rem; padding: .2rem .55rem; border-radius: 999px; background: #0b53ff; color: #fff; font-size: .82rem; }
 
 .about-cta { position: relative; isolation: isolate; display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; min-height: 13rem; margin-top: 1.15rem; overflow: hidden; border-radius: 1.25rem; background: linear-gradient(106deg, #03142f 24%, #0b1242 57%, #5130bc); color: #fff; }
 .about-cta-art { position: relative; align-self: stretch; min-height: 12rem; overflow: hidden; }
@@ -69,7 +64,7 @@
   .about-hero, .about-who, .about-cta { grid-template-columns: 1fr; }
   .about-hero { padding-block: 1.5rem; }
   .about-desktop-break { display: none; }
-  .about-principles, .about-founders { grid-template-columns: 1fr; gap: .8rem; }
+  .about-principles { grid-template-columns: 1fr; gap: .8rem; }
   .about-facts, .about-values ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-cta-art { min-height: 11rem; }
   .about-cta-art img { mask-image: linear-gradient(#000 60%, transparent); }
