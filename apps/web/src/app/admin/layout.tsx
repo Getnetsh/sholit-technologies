@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { getStaffSession } from "./session-verification";
 import type { ReactNode } from "react";
 import AdminSidebar from "./admin-sidebar";
 import AdminHeader from "./admin-header";
@@ -9,9 +9,7 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const signedIn = Boolean(
-    (await cookies()).get("sholit_admin_session")?.value
-  );
+  const signedIn = Boolean(await getStaffSession());
 
   if (!signedIn) {
     return (

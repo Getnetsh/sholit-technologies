@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { verifyStaffToken } from "./session-verification";
 
 export async function signIn(form: FormData) {
   const url = process.env.SUPABASE_URL;
@@ -31,10 +32,14 @@ export async function signIn(form: FormData) {
   } catch {
     redirect("/admin?error=unavailable");
   }
-  if (typeof token !== "string" || typeof expiresIn !== "number" || expiresIn <= 0) {
+  if (typeof token !== "string" || typeof expiresIn !== "number" || !Number.isFinite(expiresIn) || expiresIn < 1) {
     redirect("/admin?error=signin");
   }
   const jar = await cookies();
+  if (!(await verifyStaffToken(token))) {
+    redirect("/admin?error=signin");
+  }
+
   jar.set("sholit_admin_session", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
