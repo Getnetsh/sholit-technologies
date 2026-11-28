@@ -30,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!origin) return [];
   const contentPaths = await publishedContentPaths();
   const pages = [
-    "/", "/about", "/leadership", "/services", "/solutions", "/projects", "/technologies", "/insights", "/careers", "/contact", "/request-a-project", "/assistant",
+    "/", "/products", "/about", "/leadership", "/services", "/solutions", "/projects", "/technologies", "/insights", "/careers", "/contact", "/request-a-project", "/assistant",
     ...guides.map(({ slug }) => `/insights/guides/${slug}`),
     ...services.map(({ slug }) => `/services/${slug}`),
     ...contentPaths.english,
