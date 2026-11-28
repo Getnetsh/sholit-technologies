@@ -102,7 +102,7 @@ def seed_initial_products() -> None:
         now = datetime.now(timezone.utc)
         session.add_all([
             Product(slug=slug, name=name, sholit_domain=domain, destination_url=destination, benefits=[], availability=None,
-                    landing_page_available=slug in {"dagu", "melaex", "afalig", "yeneguday"},
+                    landing_page_available=slug in {"dagu", "melaex", "afalig", "yeneguday", "yeneta", "zmove", "zflow"},
                     external_enabled=slug != "yeneguday", verified=False, published=True, sort_order=index, updated_at=now)
             for index, (slug, name, domain, destination) in enumerate(INITIAL_PRODUCTS)
         ])

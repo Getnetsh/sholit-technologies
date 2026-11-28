@@ -123,7 +123,25 @@ def initialize_local_database() -> None:
                 connection.exec_driver_sql("ALTER TABLE products ADD COLUMN landing_page_available BOOLEAN NOT NULL DEFAULT 0")
                 connection.exec_driver_sql(
                     "UPDATE products SET landing_page_available = 1 "
-                    "WHERE slug IN ('dagu', 'melaex', 'afalig', 'yeneguday')"
+                    "WHERE slug IN ('dagu', 'melaex', 'afalig', 'yeneguday', 'yeneta', 'zmove', 'zflow')"
+                )
+            # Apply this data repair once to existing SQLite deployments. Later admin changes
+            # to the landing-page switch must remain authoritative across restarts.
+            connection.exec_driver_sql(
+                "CREATE TABLE IF NOT EXISTS sholit_data_migrations "
+                "(revision VARCHAR(80) PRIMARY KEY, applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+            )
+            revision = "0009_product_landing_pages"
+            already_applied = connection.exec_driver_sql(
+                "SELECT 1 FROM sholit_data_migrations WHERE revision = ?", (revision,)
+            ).first()
+            if not already_applied:
+                connection.exec_driver_sql(
+                    "UPDATE products SET landing_page_available = 1 "
+                    "WHERE slug IN ('yeneta', 'zmove', 'zflow') AND destination_url IS NOT NULL"
+                )
+                connection.exec_driver_sql(
+                    "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
                 )
 
 

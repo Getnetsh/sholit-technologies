@@ -28,7 +28,7 @@
 .insights-card-copy h3 { margin-top: .28rem; font-size: clamp(.98rem, 1.4vw, 1.15rem); line-height: 1.12; letter-spacing: -.02em; }
 .insights-card-copy > p:not(.insights-topic) { margin: .5rem 0 .65rem; font-size: .86rem; }
 .insights-card-copy > a { margin-top: auto; color: #034ce1; text-decoration: none; font-size: .82rem; font-weight: 750; }
-.insights-card-copy > a:hover { text-decoration: underline; }
+.insights-card-copy > a:hover { color: #66c5ff; }
 .insights-topic { display: inline-block; padding: .16rem .55rem; border-radius: 999px; background: #e2edff; color: #0947bb; font-size: .73rem; font-weight: 750; }
 .insights-tile { position: relative; isolation: isolate; display: grid; place-items: center; overflow: hidden; min-height: 6.35rem; background: radial-gradient(ellipse at 85% 10%, #0676fe, transparent 65%), #081e51; color: #a6e2ff; }
 .insights-tile::before { content: ""; position: absolute; z-index: -1; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 17px, #a7d1ff54 18px 19px), repeating-linear-gradient(90deg, transparent 0 17px, #a7d1ff54 18px 19px); mask-image: linear-gradient(130deg, #000, transparent 88%); }

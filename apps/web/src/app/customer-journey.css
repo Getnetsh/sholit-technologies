@@ -2,7 +2,7 @@
 .customer-section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .8rem 1.4rem; margin-bottom: 1.4rem; }
 .customer-section h2 { max-width: 24ch; font-size: clamp(1.65rem, 3vw, 2.6rem); letter-spacing: -.04em; }
 .customer-section-heading p, .customer-cta p { margin-top: .45rem; color: #c9dcf5; }
-.customer-text-link { color: #a7dbff; font-weight: 750; text-underline-offset: .25em; }
+.customer-text-link { color: #a7dbff; font-weight: 750; }
 .customer-concepts, .customer-steps { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
 .customer-concepts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .customer-concepts a { display: grid; grid-template-columns: 2.55rem minmax(0, 1fr) auto; align-items: start; gap: .7rem; height: 100%; padding: clamp(.8rem, 2vw, 1.25rem); border: 1px solid #355785; border-radius: .8rem; background: #112b4f; color: #f0f7ff; text-decoration: none; }

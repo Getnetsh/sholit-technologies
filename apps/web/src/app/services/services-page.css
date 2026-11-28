@@ -16,7 +16,7 @@
 .services-hero-inner { display: grid; grid-template-columns: .98fr 1.02fr; align-items: center; gap: clamp(.75rem, 3vw, 2.7rem); min-height: clamp(23rem, 27vw, 28rem); padding: 1.25rem clamp(0rem, 3vw, 2.7rem) 1.75rem; }
 .services-breadcrumb { display: flex; align-items: center; gap: .8rem; font-size: .9rem; }
 .services-breadcrumb a { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none; }
-.services-breadcrumb a:hover { text-decoration: underline; }
+.services-breadcrumb a:hover { color: #78caff; }
 .services-breadcrumb svg { width: 1.05rem; height: 1.05rem; color: #143bcf; }
 .services-breadcrumb > span[aria-hidden] { color: #63769d; }
 .services-hero-copy h1 { margin: 1.35rem 0 .32rem; font-size: clamp(3rem, 5.1vw, 4.5rem); letter-spacing: -.05em; }
@@ -55,7 +55,7 @@
 .services-card-grid li:first-child .services-card-icon { color: #fff; background: linear-gradient(145deg, #479cfc, #3554ac); }
 .services-card-grid li:first-child .services-card-arrow { color: #fff; border-color: #d3ccff; background: #6d40f2; }
 .services-additional { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .8rem 2rem; margin-top: 1.3rem; }
-.services-additional a { color: #1648d6; font-weight: 650; text-underline-offset: .2em; }
+.services-additional a { color: #1648d6; font-weight: 650; }
 .services-results { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-bottom: .9rem; }
 .services-results a { color: #1648d6; }
 
