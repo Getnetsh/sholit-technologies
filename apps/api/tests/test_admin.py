@@ -22,7 +22,7 @@ def test_inquiry_access_depends_on_verified_app_metadata(monkeypatch):
             return httpx.Response(401, request=request)
         return httpx.Response(
             200,
-            json={"app_metadata": {"sholit_role": token}, "user_metadata": {"sholit_role": "admin"}},
+            json={"id": "12345678-1234-4234-8234-123456789abc", "app_metadata": {"sholit_role": token}, "user_metadata": {"sholit_role": "admin"}},
             request=request,
         )
 

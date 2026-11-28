@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { getStaffSession } from "./session-verification";
 import Link from "next/link";
 import AdminLogin from "./admin-login";
 import DashboardOverview from "./dashboard-overview";
@@ -38,7 +39,11 @@ export default async function AdminPage({
   const query = await searchParams;
   const requested = Number(query.page ?? "1");
   const page = Number.isInteger(requested) && requested >= 1 && requested <= 10000 ? requested : 1;
-  const token = (await cookies()).get("sholit_admin_session")?.value;
+  const session = await getStaffSession();
+
+  const token = session
+    ? (await cookies()).get("sholit_admin_session")?.value
+    : undefined;
   const configured = !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY;
   const [result, analytics] = token
     ? await Promise.all([
