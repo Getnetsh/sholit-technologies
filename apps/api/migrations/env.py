@@ -2,6 +2,7 @@ from alembic import context
 
 import app.careers
 import app.crm_models
+import app.pm_models
 from app.inquiries import Base, engine
 
 
