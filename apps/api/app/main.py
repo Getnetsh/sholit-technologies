@@ -1,3 +1,5 @@
+from app.ai_insights import router as ai_insights_router
+from app.ai_business import router as ai_business_router
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -34,6 +36,8 @@ app.include_router(crm_router)
 app.include_router(pm_router)
 app.include_router(pm_work_router)
 app.include_router(pm_team_router)
+app.include_router(ai_business_router)
+app.include_router(ai_insights_router)
 app.include_router(content_router)
 app.include_router(careers_router)
 app.include_router(assistant_router)
