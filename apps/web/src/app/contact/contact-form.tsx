@@ -1,5 +1,7 @@
 "use client";
 
+import { InquiryReceipt } from "../inquiry-receipt";
+
 import { startTransition, useActionState, useState } from "react";
 import { submitInquiry } from "../[section]/submit-inquiry";
 import { HomeIcon } from "../home-icon";
@@ -11,7 +13,7 @@ export function ContactForm() {
   const [result, action, pending] = useActionState(submitInquiry.bind(null, "contact"), { success: false, message: "" });
   const [length, setLength] = useState(0);
 
-  if (result.success) return <p className="contact-receipt" role="status">{result.message}</p>;
+  if (result.success) return <InquiryReceipt title="Message sent" reference={result.reference} />;
 
   return (
     <form className="contact-form" action={action} onSubmit={(event) => {

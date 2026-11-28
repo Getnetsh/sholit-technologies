@@ -43,7 +43,7 @@ From the repository root, open a second terminal and run:
 Set-Location apps/api
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+..\..\scripts\start-api.ps1 -Python '.\.venv\Scripts\python.exe' -Reload
 ```
 
 Check [API health](http://localhost:8000/health) or open [interactive API documentation](http://localhost:8000/docs).
@@ -58,7 +58,7 @@ From the repository root, run `docker compose up -d --build --wait` to start bot
 
 ### Inquiry administration
 
-Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in both app environments. Create staff accounts through Supabase Auth and set their server-controlled `app_metadata.sholit_role`. Administrators can access all modules. Use `support_manager` for inquiries, `content_editor` for projects and insights, and `hr_manager` for job publishing and applications. Visit [http://localhost:3000/admin](http://localhost:3000/admin) in frontend development mode. Deployed admin sign-in requires HTTPS.
+For local development, the web app and API startup script read Supabase credentials from the repository-root `.env.local`. It can contain `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, or their `NEXT_PUBLIC_`-prefixed equivalents. The API startup script passes these to the API without printing them. For Docker or deployment, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the environment. Create staff accounts through Supabase Auth and set their server-controlled `app_metadata.sholit_role`. Administrators can access all modules. Use `support_manager` for inquiries, `content_editor` for projects and insights, and `hr_manager` for job publishing and applications. Visit [http://localhost:3000/admin](http://localhost:3000/admin) in frontend development mode. Deployed admin sign-in requires HTTPS.
 
 ### Assistant
 

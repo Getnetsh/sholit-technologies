@@ -1,6 +1,6 @@
 "use server";
 
-type Result = { message: string; success: boolean };
+type Result = { message: string } & ({ success: false } | { success: true; reference: string });
 type Kind = "contact" | "project";
 
 function field(form: FormData, name: string) {
@@ -48,7 +48,7 @@ export async function submitInquiry(kind: Kind, _previous: Result, form: FormDat
     if (response.status === 201) {
       const { reference } = await response.json();
       if (typeof reference === "string") {
-        return { success: true, message: "Your inquiry was received. Reference: " + reference };
+        return { success: true, message: "Your inquiry was received.", reference };
       }
     }
   } catch {

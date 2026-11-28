@@ -42,6 +42,12 @@ Test-Page $Website '/contact' 'Send Message'
 Test-Page $Website '/request-a-project' 'Request a Project'
 Test-Page $Website '/careers' 'Search careers'
 Test-Page $Website '/assistant' 'Sholit Assistant'
+Test-Page $Website '/projects' 'Concept portfolio'
+Test-Page $Website '/insights/guides/practical-cicd' 'CI/CD'
+$siteMap = Invoke-WebRequest -Uri ([uri]::new($Website, "/sitemap.xml")) -UseBasicParsing -TimeoutSec 15
+if ($siteMap.Content -match '<loc>' -and $siteMap.Content -notmatch '/insights/guides/practical-cicd</loc>') {
+    throw 'The sitemap is missing the CI/CD guide.'
+}
 
 if ($SubmitExamples) {
     $examples = [ordered]@{

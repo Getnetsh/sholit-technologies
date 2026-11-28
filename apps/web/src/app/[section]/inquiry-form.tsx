@@ -1,23 +1,32 @@
 "use client";
 
-import { startTransition, useActionState, useRef, useState } from "react";
+import { InquiryReceipt } from "../inquiry-receipt";
+
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { submitInquiry } from "./submit-inquiry";
 
 const projectSteps = ["Your details", "Project type", "Requirements", "Budget and timeline", "Review"];
-const reviewFields = [
-  ["name", "Full name"], ["email", "Email"], ["company", "Company"], ["telephone", "Phone number"], ["project_type", "Project type"],
-  ["requirements", "Requirements"], ["budget", "Budget"], ["timeline", "Timeline"],
+const reviewGroups = [
+  [["name", "Full name"], ["email", "Email"], ["company", "Company"], ["telephone", "Phone number"]],
+  [["project_type", "Project type"]],
+  [["requirements", "Requirements"]],
+  [["budget", "Budget"], ["timeline", "Timeline"]],
 ];
 
 export function InquiryForm({ kind, initialProjectType }: { kind: "contact" | "project"; initialProjectType?: string }) {
   const [result, action, pending] = useActionState(submitInquiry.bind(null, kind), { success: false, message: "" });
   const [step, setStep] = useState(0);
+  const [editing, setEditing] = useState(false);
   const [review, setReview] = useState<FormData | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const stepHeading = useRef<HTMLParagraphElement>(null);
   const isProject = kind === "project";
   const last = projectSteps.length - 1;
+
+  useEffect(() => {
+    if (step !== 0 || editing) stepHeading.current?.focus();
+  }, [step, editing]);
 
   function move(next: number) {
     const form = formRef.current;
@@ -27,29 +36,47 @@ export function InquiryForm({ kind, initialProjectType }: { kind: "contact" | "p
         `[data-step="${step}"] input, [data-step="${step}"] textarea`,
       );
       for (const field of fields) {
+        const value = field.value.trim();
+        const minimum = field.minLength;
+        let error = "";
+        if (field.required && field.value && !value) {
+          error = "Enter a value other than spaces.";
+        } else if (value && minimum > 0 && Array.from(value).length < minimum) {
+          error = `Enter at least ${minimum} characters, excluding leading and trailing spaces.`;
+        }
+        field.setCustomValidity(error);
         if (!field.reportValidity()) return;
       }
-      if (next === last) setReview(new FormData(form));
+      if (next === last) {
+        setReview(new FormData(form));
+        setEditing(false);
+      }
     }
     setStep(next);
-    stepHeading.current?.focus();
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     if (isProject && step < last) {
-      move(step + 1);
+      move(editing ? last : step + 1);
       return;
     }
+    if (!event.currentTarget.reportValidity()) return;
     const data = new FormData(event.currentTarget);
     startTransition(() => action(data));
   }
 
-  if (result.success) return <p className="page-details" role="status">{result.message}</p>;
+  if (result.success) return <InquiryReceipt title="Inquiry sent" reference={result.reference} />;
 
   return (
-    <form className="inquiry-form" ref={formRef} action={action} onSubmit={handleSubmit}>
+    <form className="inquiry-form" ref={formRef} action={action} noValidate={isProject} onSubmit={handleSubmit}
+      onInput={(event) => {
+        const field = event.target;
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+          field.setCustomValidity("");
+        }
+      }}>
       {isProject && <>
         <ol className="project-progress" aria-label="Project request progress">
           {projectSteps.map((title, index) => (
@@ -79,30 +106,49 @@ export function InquiryForm({ kind, initialProjectType }: { kind: "contact" | "p
             <label>Project type<input name="project_type" defaultValue={initialProjectType} required maxLength={160} /></label>
           </div>
           <div className="form-group" data-step={2} hidden={step !== 2}>
-            <label>Project requirements<textarea name="requirements" required minLength={10} maxLength={5000} rows={6} /></label>
+            <label>Project requirements<textarea name="requirements" aria-describedby="requirements-help" required minLength={10} maxLength={5000} rows={6} /></label>
+            <p id="requirements-help">Describe the problem, who it affects, and what a successful result would look like. Use at least 10 characters.</p>
           </div>
           <div className="form-group" data-step={3} hidden={step !== 3}>
             <label>Estimated budget <span>(optional)</span><input name="budget" maxLength={160} /></label>
             <label>Target timeline <span>(optional)</span><input name="timeline" maxLength={160} /></label>
           </div>
           {step === last && review && (
-            <dl className="form-review">
-              {reviewFields.map(([key, label]) => {
-                const value = review.get(key);
-                return typeof value === "string" && value.trim()
-                  ? <div key={key}><dt>{label}</dt><dd>{value}</dd></div>
-                  : null;
+            <div className="project-review">
+              {reviewGroups.map((fields, index) => {
+                const answers = fields.flatMap(([key, label]) => {
+                  const value = review.get(key);
+                  return typeof value === "string" && value.trim() ? [{ key, label, value: value.trim() }] : [];
+                });
+                return (
+                  <section className="project-review-group" key={projectSteps[index]}>
+                    <header>
+                      <h3>{projectSteps[index]}</h3>
+                      <button className="button button-secondary" type="button" disabled={pending}
+                        aria-label={"Edit " + projectSteps[index].toLowerCase()}
+                        onClick={() => {
+                          setEditing(true);
+                          move(index);
+                        }}>Edit</button>
+                    </header>
+                    {answers.length ? (
+                      <dl className="form-review">
+                        {answers.map(({ key, label, value }) => <div key={key}><dt>{label}</dt><dd>{value}</dd></div>)}
+                      </dl>
+                    ) : <p>No details provided.</p>}
+                  </section>
+                );
               })}
-            </dl>
+            </div>
           )}
         </>
       )}
       {(!isProject || step === last) && <label className="consent"><input name="consent" type="checkbox" required />I agree that Sholit can store these details and use them to respond to my inquiry.</label>}
       <div className="form-actions">
-        {isProject && step > 0 && <button className="button button-secondary" type="button" disabled={pending} onClick={() => move(step - 1)}>Back</button>}
+        {isProject && step > 0 && !editing && <button className="button button-secondary" type="button" disabled={pending} onClick={() => move(step - 1)}>Back</button>}
         {isProject && step < last
-          ? <button className="button" type="button" onClick={() => move(step + 1)}>Next: {projectSteps[step + 1]}</button>
-          : <button className="button" type="submit" disabled={pending}>{pending ? "Sending…" : "Send inquiry"}</button>}
+          ? <button className="button" type="submit">{editing ? "Return to review" : "Next: " + projectSteps[step + 1]}</button>
+          : <button className="button" type="submit" disabled={pending}>{pending ? "Sending…" : isProject ? "Send project inquiry" : "Send inquiry"}</button>}
       </div>
       {result.message && <p role="alert">{result.message}</p>}
     </form>

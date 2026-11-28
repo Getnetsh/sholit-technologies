@@ -84,7 +84,17 @@ export default async function ProjectsPage({ searchParams }: {
           <div className="projects-published">
             <h2>Published case studies</h2>
             <ul className="projects-grid">
-              {published?.items.map((entry) => <li className="projects-card" key={entry.slug}><div className="project-tile project-tile-indigo" aria-hidden="true"><HomeIcon name="code" /></div><div className="projects-card-copy"><h3>{entry.title}</h3><p>{entry.summary}</p><Link href={`/projects/${entry.slug}`}>View Case Study <span aria-hidden="true">{"\u2192"}</span></Link></div></li>)}
+              {published?.items.map((entry) => (
+                <li className="projects-card" key={entry.slug}>
+                  <div className="project-tile project-tile-indigo" aria-hidden="true"><HomeIcon name="code" /></div>
+                  <div className="projects-card-copy">
+                    <p className="project-sector">Published case study</p>
+                    <h3>{entry.title}</h3>
+                    <p>{entry.summary}</p>
+                    <Link href={`/projects/${entry.slug}`} aria-label={`Read case study: ${entry.title}`}>Read case study <span aria-hidden="true">→</span></Link>
+                  </div>
+                </li>
+              ))}
             </ul>
           </div>
         )}

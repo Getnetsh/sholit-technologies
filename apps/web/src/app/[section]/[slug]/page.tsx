@@ -20,6 +20,12 @@ export default async function ContentDetail({
     <main id="main" className="shell section subpage public-page">
       <PageIntro title={entry.title} description={entry.summary} backHref={`/${section}`} backLabel={section[0].toUpperCase() + section.slice(1)} />
       <article className="page-details public-panel published-body">{entry.body}</article>
+      {section === "projects" && (
+        <div className="form-actions">
+          <Link className="button" href="/request-a-project">Discuss a similar project</Link>
+          <Link href="/projects#project-list">Back to all projects</Link>
+        </div>
+      )}
       {section === "careers" && <div className="public-panel public-form-panel"><ApplicationForm slug={entry.slug} /></div>}
     </main>
   );

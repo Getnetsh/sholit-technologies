@@ -186,3 +186,37 @@ h3 { font-size: 1.25rem; }
   .service-grid, .step-grid { grid-template-columns: 1fr; }
 }
 
+
+.inquiry-receipt {
+  display: grid;
+  justify-items: start;
+  gap: .6rem;
+  overflow-wrap: anywhere;
+  color: #0a1c3e;
+}
+.inquiry-receipt button { min-height: 2.75rem; }
+.inquiry-receipt [role="status"]:empty { margin: 0; }
+
+.project-review {
+  display: grid;
+  gap: .75rem;
+}
+.project-review-group {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+  padding: clamp(.8rem, 3vw, 1.25rem);
+  border: 1px solid #cbdcf5;
+  border-radius: .75rem;
+  background: #fff;
+}
+.project-review-group header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.project-review-group .form-review {
+  gap: .65rem;
+}
