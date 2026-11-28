@@ -21,6 +21,7 @@ const securityHeaders = [
 /** @type {import("next").NextConfig} */
 const config = {
   poweredByHeader: false,
+  turbopack: { root: resolve(fileURLToPath(new URL("../..", import.meta.url))) },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
