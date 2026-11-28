@@ -9,6 +9,7 @@ from app.careers import router as careers_router
 from app.content import router as content_router
 from app.inquiries import initialize_local_database, router, verify_storage
 from app.request_limits import RequestLimits
+from app.products import router as products_router
 
 
 @asynccontextmanager
@@ -24,6 +25,7 @@ app.include_router(admin_router)
 app.include_router(content_router)
 app.include_router(careers_router)
 app.include_router(assistant_router)
+app.include_router(products_router)
 
 
 @app.get("/health", tags=["operations"])

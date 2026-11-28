@@ -5,6 +5,7 @@ import { HomeIcon } from "../home-icon";
 
 const links = [
   ["/admin", "Dashboard", "grid"],
+  ["/admin/products", "Products", "layers"],
   ["/admin/content/projects", "Projects", "layers"],
   ["/admin/content/insights", "Blog", "book"],
   ["/admin/content/careers", "Careers", "team"],

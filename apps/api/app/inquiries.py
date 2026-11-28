@@ -97,9 +97,12 @@ def store_and_notify(kind: InquiryKind, inquiry: Inquiry, background_tasks: Back
 
 def initialize_local_database() -> None:
     if engine.url.get_backend_name() == "sqlite":
-        from app import careers, content  # Register all local tables before create_all.
+        from app import careers, content, products  # Register all local tables before create_all.
 
+        had_product_table = inspect(engine).has_table("products")
         Base.metadata.create_all(engine)
+        if not had_product_table:
+            products.seed_initial_products()
         columns = {column["name"] for column in inspect(engine).get_columns("content_entries")}
         translations = {
             "title_am": "VARCHAR(160)",

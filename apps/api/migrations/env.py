@@ -1,6 +1,7 @@
 from alembic import context
 
 import app.careers
+import app.products
 from app.inquiries import Base, engine
 
 

@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link className="header-project" href="/request-a-project">Request a Project <span aria-hidden="true">{"\u2192"}</span></Link>
             </div>
             <nav aria-label="Explore Sholit services"><h2>Explore</h2>
-              <Link href="/services">Services</Link><Link href="/solutions">Solutions</Link>
+              <Link href="/products">Products</Link><Link href="/services">Services</Link><Link href="/solutions">Solutions</Link>
               <Link href="/projects">Projects</Link><Link href="/insights">Blog &amp; Insights</Link>
             </nav>
             <nav aria-label="Company links"><h2>Company</h2>
