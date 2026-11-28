@@ -45,6 +45,7 @@ from app.ai_business_service import (
 
 from app.ai_provider import generate_text
 from app.ai_monitor import usage_monitor
+from app.audit_security import record_ai_completion
 
 
 router = APIRouter(
@@ -478,10 +479,14 @@ def analyze_business(
 
     response.headers["Cache-Control"] = "no-store"
 
-    return analyze_metrics(
+    result = analyze_metrics(
         load_metrics(),
         requested=payload.use_external_ai,
     )
+
+    record_ai_completion(principal, "business_insights")
+
+    return result
 
 
 @router.get(

@@ -27,6 +27,7 @@ from app.pm_schemas import (
     ProjectUpdate,
     LeadConversion,
 )
+from app.audit_service import record_event
 
 
 PROJECT_TRANSITIONS = {
@@ -146,6 +147,15 @@ def create_project(
 
     session.flush()
 
+    record_event(
+        session,
+        category='projects',
+        action='created',
+        entity_type='project',
+        entity_id=project.id,
+        principal=principal,
+    )
+    session.flush()
     return project
 
 
@@ -220,6 +230,15 @@ def convert_lead(
 
     session.flush()
 
+    record_event(
+        session,
+        category='projects',
+        action='converted',
+        entity_type='project',
+        entity_id=project.id,
+        principal=principal,
+    )
+    session.flush()
     return project
 
 
@@ -357,6 +376,14 @@ def update_project(
 
         setattr(project, field, value)
 
+        record_event(
+            session,
+            category='projects',
+            action='status_changed' if field == 'status' else 'updated',
+            entity_type='project',
+            entity_id=project.id,
+            principal=principal,
+        )
         changed = True
 
         # Do not duplicate free-text customer or project

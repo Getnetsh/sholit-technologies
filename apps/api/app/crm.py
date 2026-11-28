@@ -37,6 +37,7 @@ from app.crm_schemas import (
     LeadStatus,
     PipelineCounts,
 )
+from app.audit_service import record_event
 
 
 router = APIRouter(
@@ -471,6 +472,14 @@ def create_lead(
 
                     session.add(customer)
                     session.flush()
+                    record_event(
+                        session,
+                        category='crm',
+                        action='created',
+                        entity_type='customer',
+                        entity_id=customer.id,
+                        principal=principal,
+                    )
 
                 lead = Lead(
                     submission_id=None,
@@ -504,6 +513,15 @@ def create_lead(
                 session.add(activity)
                 session.flush()
 
+                record_event(
+                    session,
+                    category='crm',
+                    action='created',
+                    entity_type='lead',
+                    entity_id=lead.id,
+                    principal=principal,
+                )
+                session.flush()
                 result = LeadDetailResponse(
                     **LeadResponse.model_validate(
                         lead
@@ -664,6 +682,14 @@ def update_lead(
                         )
                     )
 
+                    record_event(
+                        session,
+                        category='crm',
+                        action='status_changed' if field == 'status' else 'updated',
+                        entity_type='lead',
+                        entity_id=lead.id,
+                        principal=principal,
+                    )
                     changed = True
 
                 if changed:
@@ -763,6 +789,15 @@ def assign_lead(
 
                 if previous != target:
                     lead.assigned_to = target
+                    record_event(
+                        session,
+                        category='crm',
+                        action='assigned' if target is not None else 'unassigned',
+                        entity_type='lead',
+                        entity_id=lead.id,
+                        principal=principal,
+                    )
+
 
                     lead.updated_at = datetime.now(
                         timezone.utc
@@ -839,6 +874,15 @@ def create_activity(
 
                 session.flush()
 
+                record_event(
+                    session,
+                    category='crm',
+                    action='created',
+                    entity_type='lead_activity',
+                    entity_id=activity.id,
+                    principal=principal,
+                )
+                session.flush()
                 result = ActivityResponse.model_validate(
                     activity
                 )
