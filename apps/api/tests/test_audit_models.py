@@ -174,7 +174,7 @@ def test_single_migration_head():
         Config("alembic.ini")
     )
 
-    assert script.get_heads() == ["0010_merge_products_audit"]
+    assert script.get_heads() == ["0011_site_blocks"]
 
     revision = script.get_revision("0007_audit_logs")
 

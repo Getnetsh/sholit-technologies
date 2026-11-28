@@ -12,8 +12,10 @@ import { isAmharicPath, localizedHref } from "./navigation-links";
 
 export default function PublicSiteShell({
   children,
+  copy,
 }: {
   children: ReactNode;
+  copy: Record<"en" | "am", Record<string, string | null>>;
 }) {
   const pathname = usePathname();
 
@@ -32,6 +34,7 @@ export default function PublicSiteShell({
   const am = isAmharicPath(pathname);
   const href = (path: string) => localizedHref(path, am);
   const t = (english: string, amharic: string) => am ? amharic : english;
+  const text = copy[am ? "am" : "en"];
 
   return (
     <>
@@ -39,7 +42,7 @@ export default function PublicSiteShell({
           <div className="shell header-inner">
             <Link className="wordmark" href={href("/")} aria-label={t("Sholit Technologies PLC home", "የሾሊት ቴክኖሎጂስ መነሻ ገጽ")}>
               <span className="brand-mark" aria-hidden="true">S</span>
-              <span>Sholit<span className="brand-detail">Technologies PLC</span><span className="brand-tagline">{t("Engineering the Digital Future.", "የዲጂታል ወደፊትን እንገነባለን።")}</span></span>
+              <span>Sholit<span className="brand-detail">Technologies PLC</span>{text["header.tagline"] && <span className="brand-tagline">{text["header.tagline"]}</span>}</span>
             </Link>
             <DesktopNavigation />
             <div className="header-actions">
@@ -52,7 +55,7 @@ export default function PublicSiteShell({
               </details>
               <LanguageSwitcher />
               <HomeTheme />
-              <Link className="header-project" href={href("/request-a-project")}>{t("Request a Project", "ፕሮጀክት ይጠይቁ")} <span aria-hidden="true">{"\u2192"}</span></Link>
+              {text["header.cta"] && <Link className="header-project" href={href("/request-a-project")}>{text["header.cta"]} <span aria-hidden="true">{"\u2192"}</span></Link>}
             </div>
             <MobileNavigation />
           </div>
@@ -61,19 +64,19 @@ export default function PublicSiteShell({
         <footer className="site-footer" lang={am ? "am" : "en"}>
           <div className="shell footer-directory">
             <div className="footer-brand">
-              <Link href={href("/")}>{t("Sholit Technologies PLC", "ሾሊት ቴክኖሎጂስ ኃ.የተ.የግ.ማ.")}</Link>
-              <p>{t("Software engineering, AI, and secure digital platforms.", "የሶፍትዌር ምህንድስና፣ የሰው ሰራሽ አስተውሎት እና ደህንነታቸው የተጠበቀ ዲጂታል መድረኮች።")}</p>
-              <Link className="header-project" href={href("/request-a-project")}>{t("Request a Project", "ፕሮጀክት ይጠይቁ")} <span aria-hidden="true">{"\u2192"}</span></Link>
+              <Link href={href("/")}>{text["footer.name"] ?? "Sholit Technologies PLC"}</Link>
+              {text["footer.description"] && <p>{text["footer.description"]}</p>}
+              {text["header.cta"] && <Link className="header-project" href={href("/request-a-project")}>{text["header.cta"]} <span aria-hidden="true">{"\u2192"}</span></Link>}
             </div>
-            <nav aria-label={t("Explore Sholit services", "የሾሊት አገልግሎቶችን ያስሱ")}><h2>{t("Explore", "ያስሱ")}</h2>
+            <nav aria-label={t("Explore Sholit services", "የሾሊት አገልግሎቶችን ያስሱ")}>{text["footer.explore"] && <h2>{text["footer.explore"]}</h2>}
               <Link href={href("/products")}>{t("Products", "ምርቶች")}</Link><Link href={href("/services")}>{t("Services", "አገልግሎቶች")}</Link><Link href={href("/solutions")}>{t("Solutions", "መፍትሔዎች")}</Link>
               <Link href={href("/projects")}>{t("Projects", "ፕሮጀክቶች")}</Link><Link href={href("/insights")}>{t("Blog & Insights", "ጽሑፎችና ማስተዋሎች")}</Link>
             </nav>
-            <nav aria-label={t("Company links", "የድርጅቱ አገናኞች")}><h2>{t("Company", "ድርጅቱ")}</h2>
+            <nav aria-label={t("Company links", "የድርጅቱ አገናኞች")}>{text["footer.company"] && <h2>{text["footer.company"]}</h2>}
               <Link href={href("/about")}>{t("About Us", "ስለ እኛ")}</Link><Link href={href("/leadership")}>{t("Leadership", "አመራር")}</Link>
               <Link href={href("/careers")}>{t("Careers", "የሥራ ዕድሎች")}</Link><Link href={href("/technologies")}>{t("Technologies", "ቴክኖሎጂዎች")}</Link>
             </nav>
-            <nav aria-label={t("Get in touch", "ያግኙን")}><h2>{t("Get in Touch", "ያግኙን")}</h2>
+            <nav aria-label={t("Get in touch", "ያግኙን")}>{text["footer.contact"] && <h2>{text["footer.contact"]}</h2>}
               <Link href={href("/contact")}>{t("Contact", "መገናኛ")}</Link><Link href={href("/assistant")}>{t("Sholit Assistant", "የሾሊት ረዳት")}</Link>
               {am
                 ? <Link href={pathname.replace(/^\/am(?=\/|$)/, "") || "/"} hrefLang="en" lang="en">English</Link>

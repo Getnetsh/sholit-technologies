@@ -33,6 +33,7 @@ const navigation = [
   {
     label: "Administration",
     items: [
+      { href: "/admin/site-content", label: "Site content", icon: "book" },
       { href: "/admin/staff", label: "Staff accounts", icon: "team" },
     ],
   },

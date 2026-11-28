@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import PublicSiteShell from "./public-site-shell";
 import { siteUrl } from "./site-url";
+import { shellCopy } from "./site-copy-server";
 import "./globals.css";
 import "./mockup-home.css";
 import "./site-theme.css";
@@ -26,12 +27,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const copy = await shellCopy();
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
-        <PublicSiteShell>{children}</PublicSiteShell>
+        <PublicSiteShell copy={copy}>{children}</PublicSiteShell>
       </body>
     </html>
   );
