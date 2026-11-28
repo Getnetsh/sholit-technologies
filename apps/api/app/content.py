@@ -26,6 +26,9 @@ class Entry(inquiries.Base):
     title: Mapped[str] = mapped_column(String(160))
     summary: Mapped[str] = mapped_column(String(500))
     body: Mapped[str] = mapped_column(Text)
+    title_am: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    summary_am: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    body_am: Mapped[str | None] = mapped_column(Text, nullable=True)
     published: Mapped[bool] = mapped_column(Boolean)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
@@ -36,6 +39,9 @@ class EntryInput(BaseModel):
     title: inquiries.ShortText
     summary: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
     body: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)]
+    title_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)] = None
+    summary_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] = None
+    body_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)] = None
     published: bool = False
 
 
@@ -68,7 +74,12 @@ def listing(kind: Kind, page: int, public: bool, search: str = "") -> EntryPage:
     if public:
         query = query.where(Entry.published.is_(True))
     if search:
-        query = query.where(Entry.title.icontains(search, autoescape=True) | Entry.summary.icontains(search, autoescape=True))
+        query = query.where(
+            Entry.title.icontains(search, autoescape=True)
+            | Entry.summary.icontains(search, autoescape=True)
+            | Entry.title_am.icontains(search, autoescape=True)
+            | Entry.summary_am.icontains(search, autoescape=True)
+        )
     query = query.order_by(Entry.updated_at.desc(), Entry.slug).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1)
     try:
         with Session(inquiries.engine) as session:

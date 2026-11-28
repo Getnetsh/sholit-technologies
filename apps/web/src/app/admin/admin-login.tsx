@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { signIn } from "./session";
+import { requestPasswordReset, signIn } from "./session";
 
 export default function AdminLogin({
   error,
+  recovery,
+  password,
   configured,
 }: {
   error?: string;
+  recovery?: string;
+  password?: string;
   configured: boolean;
 }) {
   const [visible, setVisible] = useState(false);
@@ -53,6 +57,19 @@ export default function AdminLogin({
           <p className="enterprise-login-description">
             Sign in to your administration workspace.
           </p>
+
+          {recovery === "sent" && (
+            <p role="status">
+              If that address belongs to a staff account,
+              a password reset email will arrive shortly.
+            </p>
+          )}
+
+          {password === "updated" && (
+            <p role="status">
+              Password updated. Sign in with your new password.
+            </p>
+          )}
 
           {!configured ? (
             <p role="alert" className="enterprise-login-error">
@@ -113,6 +130,37 @@ export default function AdminLogin({
                 Sign in
               </button>
             </form>
+          )}
+
+          {configured && (
+            <details className="enterprise-login-recovery">
+              <summary>Forgot your password?</summary>
+
+              <form
+                action={requestPasswordReset}
+                className="enterprise-login-form"
+              >
+                <label htmlFor="recovery-email">
+                  Email address
+                </label>
+
+                <input
+                  id="recovery-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                />
+
+                <button
+                  type="submit"
+                  className="enterprise-login-submit"
+                >
+                  Send reset link
+                </button>
+              </form>
+            </details>
           )}
 
           <div className="enterprise-login-footer">
