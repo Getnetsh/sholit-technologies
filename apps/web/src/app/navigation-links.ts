@@ -1,5 +1,5 @@
 export const mainLinks = [
-  ["/", "Home"], ["/about", "About Us"], ["/services", "Services"],
+  ["/", "Home"], ["/products", "Products"], ["/about", "About Us"], ["/services", "Services"],
   ["/solutions", "Solutions"], ["/projects", "Projects"], ["/careers", "Careers"],
   ["/insights", "Blog"], ["/contact", "Contact"],
 ] as const;
