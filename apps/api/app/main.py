@@ -4,6 +4,7 @@ from typing import Literal
 from fastapi import FastAPI
 
 from app.admin import router as admin_router
+from app.analytics import router as analytics_router
 from app.assistant import router as assistant_router
 from app.careers import router as careers_router
 from app.content import router as content_router
@@ -22,6 +23,7 @@ app = FastAPI(title="Sholit Technologies API", version="0.1.0", lifespan=lifespa
 app.add_middleware(RequestLimits)
 app.include_router(router)
 app.include_router(admin_router)
+app.include_router(analytics_router)
 app.include_router(content_router)
 app.include_router(careers_router)
 app.include_router(assistant_router)
