@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { apiRequest } from "../content-api";
+import { productBranding } from "./product-branding";
 
 export const metadata: Metadata = {
   title: "Products | Sholit Technologies",
@@ -44,7 +45,9 @@ export default async function ProductsPage() {
     {products?.length === 0 && <p>No products have been published yet.</p>}
     {products && <div className="product-directory page-details">
       {products.map((product) => <article className="product-card public-panel" key={product.slug}>
-        <div className="product-card-top"><span className="product-monogram" aria-hidden="true">{product.name.slice(0, 1)}</span>
+        <div className="product-card-top"><span className="product-icon-frame" aria-hidden="true">
+          {productBranding[product.slug]?.icon ? <img className="product-icon" src={productBranding[product.slug].icon} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}
+        </span>
           <span className="product-state">{product.verified ? (product.availability?.replaceAll("_", " ") ?? "Listed") : "Sholit product"}</span></div>
         {product.category && <p className="customer-category">{product.category}</p>}
         <h2>{product.name}</h2>
@@ -52,7 +55,7 @@ export default async function ProductsPage() {
         <p className="product-description">{product.verified && product.description ? product.description : directoryDescriptions[product.slug] ?? "A product in the Sholit ecosystem."}</p>
         <div className="product-card-actions">
           {product.external_enabled && product.destination_url
-            ? <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">Visit {product.name}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>
+            ? <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{productBranding[product.slug]?.cta ?? `Open ${product.name}`}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>
             : <span className="product-link-disabled" role="status">External link unavailable</span>}
           <Link className="product-overview-link" href={`/products/${product.slug}`}>Product overview <span aria-hidden="true">→</span></Link>
         </div>

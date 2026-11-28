@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apiRequest } from "../../content-api";
+import { productBranding } from "../product-branding";
 
 type Product = {
   slug: string;
@@ -60,10 +61,13 @@ export default async function ProductDetail({ params }: Props) {
   const product = await loadProduct(slug);
   if (!product) notFound();
   const launchable = product.external_enabled && Boolean(product.destination_url);
+  const cta = productBranding[product.slug]?.cta ?? `Open ${product.name}`;
   return <main id="main" className="shell section subpage public-page">
     <p><Link href="/products">← All products</Link></p>
-    <p className="eyebrow">{product.verified ? (product.availability?.replaceAll("_", " ") ?? "Availability not set") : "Details pending verification"}</p>
-    <h1>{product.name}</h1>
+    <div className="product-detail-title"><span className="product-detail-icon-frame" aria-hidden="true">
+      {productBranding[product.slug]?.icon ? <img src={productBranding[product.slug].icon} alt="" /> : <span>{product.name.slice(0, 1)}</span>}
+    </span><div><p className="eyebrow">{product.verified ? (product.availability?.replaceAll("_", " ") ?? "Availability not set") : "Details pending verification"}</p>
+      <h1>{product.name}</h1></div></div>
     {product.verified ? <>
       {product.category && <p className="customer-category">{product.category}</p>}
       {product.tagline && <p>{product.tagline}</p>}
@@ -72,12 +76,12 @@ export default async function ProductDetail({ params }: Props) {
       {!!product.benefits.length && <section className="page-details"><h2>Benefits</h2><ul>{product.benefits.map((benefit) => <li key={benefit}>{benefit}</li>)}</ul></section>}
       {product.logo_url && <img src={product.logo_url} alt={product.logo_alt || `${product.name} logo`} width={160} height={100} />}
       {product.image_url && <img src={product.image_url} alt={product.image_alt ?? ""} className="page-details" />}
-      {launchable && <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">Visit {product.name}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>}
+      {launchable && <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>}
       {!launchable && <p role="status">This product’s external link is disabled by Sholit.</p>}
     </> : <section className="public-panel page-details">
       <p>The registry contains the product name and proposed Sholit address. A product owner still needs to confirm its description, availability, audience, benefits, and destination.</p>
       <p>Proposed address: <code>{product.sholit_domain}</code></p>
-      {launchable && <p><a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">Visit {product.name}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a></p>}
+      {launchable && <p><a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a></p>}
       {!launchable && <p>No external product link is available.</p>}
     </section>}
   </main>;
