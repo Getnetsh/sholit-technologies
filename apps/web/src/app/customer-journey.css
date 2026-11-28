@@ -48,7 +48,25 @@
 .product-carousel-controls button:hover:not(:disabled) { border-color: #8fcaff; background: #1a3e68; }
 .product-carousel-controls button:disabled { cursor: not-allowed; opacity: .42; }
 .product-carousel-controls button:focus-visible { outline: 2px solid #ffad45; outline-offset: 3px; }
-.product-carousel-track { display: grid; grid-auto-columns: minmax(17rem, 22rem); grid-auto-flow: column; gap: .9rem; overflow-x: auto; overscroll-behavior-inline: contain; padding: .2rem .1rem .8rem; scroll-snap-type: inline mandatory; scrollbar-color: #58749a transparent; scrollbar-width: thin; }
+.product-carousel-track { display: grid; grid-auto-columns: minmax(17rem, 22rem); grid-auto-flow: column; gap: .9rem; overflow-x: auto; overscroll-behavior-inline: contain; padding: .45rem .1rem .9rem; scroll-snap-type: inline mandatory; scrollbar-color: #58749a transparent; scrollbar-width: thin; }
+.product-carousel-track { position: relative; }
+.product-carousel-track:focus-visible { outline: 2px solid #ffad45; outline-offset: 4px; border-radius: 1rem; }
+.product-carousel-track.fade-end { mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); }
+.product-carousel-track.fade-start { mask-image: linear-gradient(90deg, transparent, #000 3rem); }
+.product-carousel-track.fade-start.fade-end { mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent); }
+.product-carousel { position: relative; }
+.product-carousel-progress { height: 3px; margin: -.25rem 0 .9rem; overflow: hidden; border-radius: 3px; background: #ffffff14; }
+.product-carousel-progress span { display: block; height: 100%; transform-origin: left; background: linear-gradient(90deg, #ffad45, #74daff); animation: product-carousel-progress linear forwards; }
+.product-carousel.is-paused .product-carousel-progress span { animation-play-state: paused; }
+@keyframes product-carousel-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.product-carousel-controls .product-carousel-play { width: 2.65rem; color: #ffbd69; }
+.product-showcase-card { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease, border-color .35s ease; }
+.product-showcase-card:hover, .product-showcase-card:focus-within { transform: translateY(-4px); border-color: #5f8fc4; box-shadow: 0 18px 40px -18px #000c, 0 0 0 1px #74daff22; }
+.product-showcase-image { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.product-showcase-card:hover .product-showcase-image { transform: scale(1.045); }
+.site-light .product-carousel-progress { background: #0c2c5514; }
+.site-light .product-carousel-controls .product-carousel-play { color: #c26a12; }
+.site-light .product-showcase-card:hover, .site-light .product-showcase-card:focus-within { border-color: #7fa8d8; box-shadow: 0 18px 36px -20px #0c2c5566; }
 .product-showcase-card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid #35547b; border-radius: 1rem; background: #0c2445; scroll-snap-align: start; }
 .product-showcase-art { position: relative; display: flex; min-height: 9rem; align-items: flex-start; justify-content: space-between; gap: .7rem; overflow: hidden; padding: .8rem; background: radial-gradient(ellipse at 80% 20%, #1b5a96, transparent 54%), linear-gradient(135deg, #092044, #1c4c7c); }
 .product-showcase-image, .product-showcase-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -64,6 +82,9 @@
 .product-showcase-card-actions .button { padding: .6rem .75rem; font-size: .82rem; }
 .product-showcase-card-actions .product-share-button { min-height: 2.5rem; border-color: #49688e; background: #102b4e; color: #e7f1ff; }
 .product-showcase-am .showcase-eyebrow { letter-spacing: 0; text-transform: none; }
+.product-showcase-card-actions .product-overview-link { color: #8fcaff; }
+.product-showcase-card-actions .product-overview-link:hover { color: #c4e4ff; }
+.site-light .product-showcase-card-actions .product-overview-link { color: #124e91; }
 .site-light .product-showcase { background: #e9f1fc; }
 .site-light .product-carousel-controls { color: #415a78; }
 .site-light .product-carousel-controls button { border-color: #b8cce5; background: #fff; color: #173b63; }

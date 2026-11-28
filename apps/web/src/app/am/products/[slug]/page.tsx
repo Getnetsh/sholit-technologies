@@ -1,3 +1,4 @@
+import { productShareImage } from "../../../og/og-card";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,8 +14,8 @@ async function loadProduct(slug: string): Promise<Product | undefined> { const r
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params; const product = await loadProduct(slug); if (!product) return {};
   const text = productAm[slug]?.description ?? "የምርቱ መረጃ በአማርኛ እየተዘጋጀ ነው።";
-  const image = slug === "yeneguday" ? undefined : product.image_url ?? product.logo_url ?? productBranding[slug]?.shareImage;
-  return { title: `${product.name} | ሾሊት ቴክኖሎጂስ`, description: text, alternates: { languages: { am: `/am/products/${slug}`, en: `/products/${slug}` } }, openGraph: { title: product.name, description: text, ...(image ? { images: [{ url: image, alt: `${product.name} ምስል` }] } : {}) }, twitter: { card: image ? "summary_large_image" : "summary", title: product.name, description: text, ...(image ? { images: [image] } : {}) } };
+  const image = slug === "yeneguday" ? undefined : product.image_url ?? productShareImage(slug);
+  return { title: `${product.name} | ሾሊት ቴክኖሎጂስ`, description: text, alternates: { languages: { am: `/am/products/${slug}`, en: `/products/${slug}` } }, openGraph: { title: product.name, description: text, ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: `${product.name} ምስል` }] } : {}) }, twitter: { card: image ? "summary_large_image" : "summary", title: product.name, description: text, ...(image ? { images: [image] } : {}) } };
 }
 
 export default async function AmharicProductDetail({ params }: Props) {
