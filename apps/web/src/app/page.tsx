@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { HomeIcon } from "./home-icon";
+import { deliverySteps } from "./delivery-steps";
+import { projectConcepts } from "./projects/concepts";
 
 export const metadata: Metadata = {
   alternates: { languages: { en: "/", am: "/am" } },
@@ -32,7 +34,7 @@ export default function Home() {
           <div className="mockup-copy">
             <p className="mockup-label">Sholit Technologies PLC</p>
             <h1 id="hero-title">Engineering the <span>Digital Future.</span></h1>
-            <p className="mockup-lead">We transform complex challenges into intelligent, secure and scalable technology solutions that empower businesses and shape tomorrow’s digital world.</p>
+            <p className="mockup-lead">Sholit builds custom software, AI workflows, and secure cloud platforms around the way your team works.</p>
             <div className="mockup-hero-actions">
               <Link className="mockup-button" href="/request-a-project">Start Your Project <span aria-hidden="true">{"\u2192"}</span></Link>
               <Link className="mockup-button mockup-outline" href="/solutions">Explore Our Solutions</Link>
@@ -52,7 +54,7 @@ export default function Home() {
           <div className="mockup-services-heading">
             <p className="mockup-eyebrow">Our Services</p>
             <h2 id="services-title">Comprehensive Technology Services</h2>
-            <p>From custom software to AI and cloud, we deliver end-to-end solutions for your digital journey.</p>
+            <p>Build a new product, improve how your team works, or modernize the systems you rely on.</p>
           </div>
           <ul className="mockup-service-grid">
             {cards.map(([slug, icon, title, description]) => (
@@ -65,6 +67,39 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="customer-section" aria-labelledby="customer-work-title">
+        <div className="mockup-shell">
+          <div className="customer-section-heading">
+            <div><h2 id="customer-work-title">See what we could build together</h2>
+              <p>Explore solution concepts for real operational challenges.</p>
+            </div>
+            <Link className="customer-text-link" href="/projects">Explore projects <span aria-hidden="true">{"\u2192"}</span></Link>
+          </div>
+          <ul className="customer-concepts">
+            {projectConcepts.slice(0, 3).map(({ title, sector, summary, icon }) => (
+              <li key={title}>
+                <Link href={{ pathname: "/projects", query: { q: title }, hash: "project-list" }}>
+                  <span className="customer-concept-icon"><HomeIcon name={icon} /></span>
+                  <div><p className="customer-category">{sector} concept</p><h3>{title}</h3><p>{summary}</p></div>
+                  <span className="customer-concept-arrow" aria-hidden="true">{"\u2192"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="customer-section customer-delivery" aria-labelledby="customer-delivery-title">
+        <div className="mockup-shell">
+          <div className="customer-section-heading"><div><h2 id="customer-delivery-title">How we deliver a project</h2><p>See what to expect from the first conversation through launch.</p></div></div>
+          <ol className="customer-steps">
+            {deliverySteps.map(({ title, description }, index) => (
+              <li key={title}><span aria-hidden="true">{index + 1}</span><h3>{title}</h3><p>{description}</p></li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -82,6 +117,12 @@ export default function Home() {
             <div><HomeIcon name="vision" /><div><h3>Our Vision</h3><p>To become a trusted technology partner that drives sustainable digital transformation.</p></div></div>
             <div><HomeIcon name="rocket" /><div><h3>Our Mission</h3><p>To design and deliver reliable, secure and scalable technology solutions that create lasting value.</p></div></div>
           </div>
+        </div>
+      </section>
+      <section className="customer-section customer-cta" aria-labelledby="customer-cta-title">
+        <div className="mockup-shell">
+          <div><h2 id="customer-cta-title">Tell us what you’re building</h2><p>Share your goal, requirements, or the problem you need to solve.</p></div>
+          <Link className="mockup-button" href="/request-a-project">Start Your Project <span aria-hidden="true">{"\u2192"}</span></Link>
         </div>
       </section>
     </main>

@@ -11,23 +11,7 @@
 .header-languages > div a { padding: .3rem .6rem; text-decoration: none; border-radius: .3rem; }
 .header-languages > div a:hover { background: #eaf2fc; }
 
-.site-header:has(+ .mockup-home) { background: linear-gradient(100deg, #03102a, #031332 72%, #10152c); color: #fff; border-color: #152646; }
-.site-header:has(+ .mockup-home) .header-inner { width: min(100% - 3rem, 84rem); min-height: 4.25rem; padding-block: .26rem; }
-.site-header:has(+ .mockup-home) .wordmark { gap: .5rem; font-size: 2.15rem; letter-spacing: -.065em; }
-.site-header:has(+ .mockup-home) .brand-mark { position: relative; width: 4.1rem; height: 3.6rem; aspect-ratio: auto; overflow: visible; background: none; color: #03a5f1; font-size: 3.8rem; font-weight: 950; font-style: italic; text-shadow: 0 0 14px #009aff80; }
-.site-header:has(+ .mockup-home) .brand-mark::after { content: ""; position: absolute; inset: 53% 1% 11% 0; border: .25rem solid #ffad23; border-top-color: transparent; border-radius: 50%; transform: rotate(-27deg); filter: drop-shadow(0 0 4px #ff8a00); }
-.site-header:has(+ .mockup-home) .brand-detail { margin-top: .06rem; font-size: .76rem; letter-spacing: -.01em; }
-.site-header:has(+ .mockup-home) .brand-tagline { display: block; margin-top: .26rem; font-size: .52rem; font-weight: 500; line-height: 1; letter-spacing: 0; }
-.site-header:has(+ .mockup-home) nav { align-items: center; justify-content: center; gap: clamp(.7rem, 2.35vw, 2.55rem); }
-.site-header:has(+ .mockup-home) nav a { position: relative; color: #fff; font-size: .93rem; font-weight: 550; white-space: nowrap; }
-.site-header:has(+ .mockup-home) .home-nav-link::after { content: ""; position: absolute; height: 3px; inset: auto 0 -.65rem; border-radius: 4px; background: #ff8a00; }
-.site-header:has(+ .mockup-home) .about-contact-link { display: none; }
-.site-header:has(+ .mockup-home) .mockup-chevron { display: inline-block; width: .38em; height: .38em; margin: 0 .12em .17em .1em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.site-header:has(+ .mockup-home) .header-languages summary { border-color: #243452; }
-.site-header:has(+ .mockup-home) .mockup-theme[data-theme-for="home"] { width: 2.75rem; height: 2.25rem; display: grid; place-items: center; border: 0; border-radius: 999px; background: #192741; color: #fff; cursor: pointer; }
 .mockup-theme svg { width: 1.15rem; height: 1.15rem; }
-.site-header:has(+ .mockup-home) .header-project { background: #ff8a00; color: #101d37; }
-.site-header:has(+ .mockup-home) .header-project:hover { background: #ffab3f; }
 
 .mockup-home { color: #071333; line-height: 1.3; }
 .mockup-hero { isolation: isolate; overflow: hidden; color: #fff; background: radial-gradient(ellipse at 35% 125%, #073361, transparent 58%), #03122d; }
@@ -84,15 +68,12 @@
 .mockup-principles h3 { margin-block: .03rem .24rem; font-size: .93rem; }
 .mockup-principles p { font-size: .81rem; }
 
-.mockup-light .site-header:has(+ .mockup-home), .mockup-light .mockup-hero, .mockup-light .mockup-about { background: #f0f6fd; color: #071333; }
-.mockup-light .site-header:has(+ .mockup-home) nav a, .mockup-light .mockup-label, .mockup-light .mockup-featured a { color: #071333; }
+.mockup-light .mockup-hero, .mockup-light .mockup-about { background: #f0f6fd; color: #071333; }
+.mockup-light .mockup-label, .mockup-light .mockup-featured a { color: #071333; }
 .mockup-light .mockup-outline { background: #fff; color: #071333; border-color: #071333; }
 .mockup-light .mockup-globe img { border-radius: .75rem; mask-image: none; }
 
 @media (max-width: 72rem) {
-  .site-header:has(+ .mockup-home) .header-inner { flex-wrap: wrap; gap: .55rem 1rem; }
-  .site-header:has(+ .mockup-home) nav { order: 2; flex-basis: 100%; padding-block: .45rem .64rem; justify-content: flex-start; }
-  .site-header:has(+ .mockup-home) .home-nav-link::after { bottom: -.35rem; }
   .mockup-service-grid a { gap: .55rem; padding-inline: .7rem; }
 }
 @media (max-width: 58rem) {
@@ -108,10 +89,7 @@
   .mockup-featured a { justify-content: flex-start; }
 }
 @media (max-width: 42rem) {
-  .mockup-shell, .site-header:has(+ .mockup-home) .header-inner { width: calc(100% - 2rem); }
-  .site-header:has(+ .mockup-home) .header-inner { align-items: flex-start; flex-direction: row; padding-block: .65rem; }
-  .site-header:has(+ .mockup-home) .wordmark { font-size: 1.65rem; }
-  .site-header:has(+ .mockup-home) .brand-mark { width: 2.8rem; height: 2.5rem; font-size: 2.65rem; }
+  .mockup-shell { width: calc(100% - 2rem); }
   .header-actions { flex-wrap: wrap; gap: .45rem; }
   .mockup-about-inner, .mockup-principles { grid-template-columns: 1fr; }
   .mockup-building { aspect-ratio: 2.15; }

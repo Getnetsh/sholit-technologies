@@ -1,20 +1,6 @@
 .services-page { background: #fbfcff; color: #080f36; line-height: 1.38; }
 .services-shell { width: min(100% - 3rem, 88rem); margin-inline: auto; }
-.site-header:has(+ .services-page) .header-inner { width: min(100% - 3rem, 86rem); min-height: 4.5rem; padding-block: .4rem; }
-.site-header:has(+ .services-page) nav { gap: clamp(.5rem, 2vw, 2rem); }
-.site-header:has(+ .services-page) nav a { font-size: .89rem; font-weight: 600; white-space: nowrap; }
-.site-header:has(+ .services-page) .services-nav-link { position: relative; color: #0845ed; font-weight: 800; }
-.site-header:has(+ .services-page) .services-nav-link::after { content: ""; position: absolute; inset: auto 0 -.55rem; height: 3px; border-radius: 3px; background: #174aff; }
-.site-header:has(+ .services-page) .header-project { background: linear-gradient(105deg, #034cff, #5b2cf2); }
-.site-header:has(+ .services-page) .mockup-chevron { display: inline-block; width: .38em; height: .38em; margin: 0 .12em .17em .1em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.site-header:has(+ .services-page) .wordmark { gap: .45rem; font-size: 1.95rem; letter-spacing: -.055em; }
-.site-header:has(+ .services-page) .brand-mark { position: relative; width: 3.8rem; height: 3.45rem; aspect-ratio: auto; overflow: visible; background: none; color: #007ed9; font-size: 3.6rem; font-weight: 950; font-style: italic; }
-.site-header:has(+ .services-page) .brand-mark::after { content: ""; position: absolute; inset: 52% 0 12%; border: .25rem solid #ff9b0d; border-top-color: transparent; border-radius: 50%; transform: rotate(-27deg); }
-.site-header:has(+ .services-page) .brand-detail { margin-top: .1rem; font-size: .76rem; letter-spacing: -.01em; }
-.site-header:has(+ .services-page) .brand-tagline { display: block; margin-top: .25rem; font-size: .52rem; font-weight: 550; line-height: 1; letter-spacing: 0; white-space: nowrap; }
-.site-header:has(+ .services-page) .mockup-theme[data-theme-for="services"],
 .site-header:has(+ .services-page) .services-header-search { display: grid; place-items: center; }
-.site-header:has(+ .services-page) .mockup-theme[data-theme-for="services"],
 .services-header-search summary { width: 2.45rem; height: 2.45rem; border: 0; border-radius: 50%; background: #eef0ff; color: #101943; cursor: pointer; }
 .services-header-search { position: relative; }
 .services-header-search summary { display: grid; place-items: center; list-style: none; background: transparent; }
@@ -73,17 +59,6 @@
 .services-results { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-bottom: .9rem; }
 .services-results a { color: #1648d6; }
 
-.services-dark .services-page, .services-dark .site-header:has(+ .services-page) { background: #081730; color: #f4f7ff; }
-.services-dark .site-header:has(+ .services-page) nav a { color: #f4f7ff; }
-.services-dark .site-header:has(+ .services-page) .services-nav-link,
-.services-dark .services-section-heading > p:first-child,
-.services-dark .services-additional a,
-.services-dark .services-results a { color: #9bbdff; }
-.services-dark .services-hero { background: radial-gradient(ellipse at 78% 48%, #213b71, transparent 62%), #081730; }
-.services-dark .services-art img { mix-blend-mode: normal; }
-.services-dark .services-card-grid li:not(:first-child) a, .services-dark .services-process { background: #13284b; border-color: #344f7c; }
-.services-dark .services-process p { color: #c1cfee; }
-
 .services-process { padding: 2.5rem 0 3rem; background: #edf3ff; }
 .services-process h2 { font-size: clamp(1.65rem, 3.2vw, 2.45rem); }
 .services-process ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; padding-inline-start: 1.35rem; margin: 1rem 0 0; }
@@ -93,8 +68,6 @@
 .services-process p { color: #405574; }
 
 @media (max-width: 67rem) {
-  .site-header:has(+ .services-page) .header-inner { flex-wrap: wrap; }
-  .site-header:has(+ .services-page) nav { order: 2; flex-basis: 100%; padding-bottom: .4rem; }
   .services-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 50rem) {
@@ -103,7 +76,7 @@
   .services-process ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 37rem) {
-  .services-shell, .site-header:has(+ .services-page) .header-inner { width: calc(100% - 2rem); }
+  .services-shell { width: calc(100% - 2rem); }
   .services-card-grid { grid-template-columns: 1fr; gap: .8rem; }
   .services-card-grid a { min-height: 0; }
   .services-section-heading { margin-bottom: 1.25rem; }

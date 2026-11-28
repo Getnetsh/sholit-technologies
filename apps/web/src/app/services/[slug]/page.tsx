@@ -33,8 +33,9 @@ export default async function ServicePage({ params }: Props) {
         </section>
         <aside className="public-panel public-panel-accent">
           <h2>Discuss a project</h2>
-          <p>Share your goals and requirements with the Sholit team.</p>
-          <Link className="button" href="/request-a-project">Start your project</Link>
+          <p>Tell us what you want to improve, what’s in place today, and any deadlines or constraints.</p>
+          <Link className="button" href={{ pathname: "/request-a-project", query: { service: service.slug } }}>Start your project</Link>
+          <p><Link href="/services#process">See how we deliver projects</Link></p>
         </aside>
       </div>
     </main>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { HomeIcon } from "../home-icon";
+import { deliverySteps } from "../delivery-steps";
 import "./services-page.css";
 
 export const metadata: Metadata = {
@@ -16,13 +17,6 @@ const featured = [
   ["artificial-intelligence", "chip", "Artificial Intelligence & Data Analytics", "Use AI, machine learning, and analytics to gain insights, automate processes, and support better decisions."],
   ["it-consulting", "team", "IT Consulting & Support", "Get technical guidance on architecture, implementation, maintenance, and ongoing support."],
   ["digital-transformation", "layers", "Digital Transformation", "Modernize your operations, simplify processes, and improve how your teams work."],
-];
-
-const steps = [
-  ["Discover", "Discuss your goals, needs, and constraints."],
-  ["Plan", "Agree on the scope and how to measure success."],
-  ["Build", "Develop, test, and review the solution with your team."],
-  ["Support", "Prepare for launch and plan ongoing improvements."],
 ];
 
 const additional = [
@@ -72,6 +66,10 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
           <h2 id="services-list-title">Comprehensive Technology Services</h2>
           <p>We design, build, and deliver intelligent, secure, and scalable digital solutions for businesses, institutions, and enterprises.</p>
         </div>
+        <form action="/services#services-list-title" method="get" className="services-mobile-search" role="search" aria-label="Search services">
+          <input aria-label="Search services" name="q" type="search" placeholder="Search services…" defaultValue={query} maxLength={80} />
+          <button type="submit">Search</button>
+        </form>
         {query && <div className="services-results"><p>{results.length} {results.length === 1 ? "result" : "results"} for “{query}”</p><Link href="/services#services-list-title">Clear search</Link></div>}
         <ul className="services-card-grid">
           {results.map(([slug, icon, title, description]) => (
@@ -92,7 +90,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
       <section className="services-process" id="process" aria-labelledby="services-process-title">
         <div className="services-shell">
           <h2 id="services-process-title">Our Process</h2>
-          <ol>{steps.map(([title, description]) => <li key={title}><h3>{title}</h3><p>{description}</p></li>)}</ol>
+          <ol>{deliverySteps.map(({ title, description }) => <li key={title}><h3>{title}</h3><p>{description}</p></li>)}</ol>
         </div>
       </section>
     </main>

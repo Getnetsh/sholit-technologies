@@ -5,9 +5,11 @@ import { siteUrl } from "./site-url";
 import { HomeTheme } from "./home-theme";
 import { HomeIcon } from "./home-icon";
 import { MobileNavigation } from "./mobile-navigation";
+import { DesktopNavigation } from "./desktop-navigation";
 import "./globals.css";
 import "./mockup-home.css";
 import "./site-theme.css";
+import "./customer-journey.css";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
@@ -17,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <header className="site-header">
@@ -26,16 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <span className="brand-mark" aria-hidden="true">S</span>
               <span>Sholit<span className="brand-detail">Technologies PLC</span><span className="brand-tagline">Engineering the Digital Future.</span></span>
             </Link>
-            <nav aria-label="Main navigation">
-              <Link href="/" className="home-nav-link">Home</Link>
-              <Link href="/about" className="about-nav-link">About Us</Link>
-              <Link href="/services" className="services-nav-link">Services <span className="mockup-chevron" aria-hidden="true" /></Link>
-              <Link href="/solutions">Solutions <span className="mockup-chevron" aria-hidden="true" /></Link>
-              <Link href="/projects" className="projects-nav-link">Projects</Link>
-              <Link href="/careers">Careers</Link>
-              <Link href="/insights" className="insights-nav-link">Blog</Link>
-              <Link href="/contact" className="about-contact-link contact-nav-link">Contact</Link>
-            </nav>
+            <DesktopNavigation />
             <div className="header-actions">
               <details className="services-header-search">
                 <summary aria-label="Search services"><HomeIcon name="search" /></summary>
@@ -49,7 +42,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <div><Link href="/">English</Link><Link href="/am" hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link></div>
               </details>
               <HomeTheme />
-              <HomeTheme page="services" />
               <Link className="header-project" href="/request-a-project">Request a Project <span aria-hidden="true">{"\u2192"}</span></Link>
             </div>
             <MobileNavigation />
@@ -57,15 +49,23 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </header>
         {children}
         <footer className="site-footer">
-          <div className="shell footer-inner">
-            <span>Sholit Technologies PLC</span>
-            <nav aria-label="Footer navigation">
-              <Link href="/projects">Projects</Link>
-              <Link href="/technologies">Technologies</Link>
-              <Link href="/insights">Insights</Link>
-              <Link href="/leadership">Leadership</Link>
-              <Link href="/assistant">Assistant</Link>
-              <Link href="/contact">Contact</Link>
+          <div className="shell footer-directory">
+            <div className="footer-brand">
+              <Link href="/">Sholit Technologies PLC</Link>
+              <p>Software engineering, AI, and secure digital platforms.</p>
+              <Link className="header-project" href="/request-a-project">Request a Project <span aria-hidden="true">{"\u2192"}</span></Link>
+            </div>
+            <nav aria-label="Explore Sholit services"><h2>Explore</h2>
+              <Link href="/services">Services</Link><Link href="/solutions">Solutions</Link>
+              <Link href="/projects">Projects</Link><Link href="/insights">Blog &amp; Insights</Link>
+            </nav>
+            <nav aria-label="Company links"><h2>Company</h2>
+              <Link href="/about">About Us</Link><Link href="/leadership">Leadership</Link>
+              <Link href="/careers">Careers</Link><Link href="/technologies">Technologies</Link>
+            </nav>
+            <nav aria-label="Get in touch"><h2>Get in Touch</h2>
+              <Link href="/contact">Contact</Link><Link href="/assistant">Sholit Assistant</Link>
+              <Link href="/am" hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link>
             </nav>
           </div>
         </footer>

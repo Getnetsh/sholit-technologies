@@ -1,16 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { HomeIcon } from "./home-icon";
 
-export function HomeTheme({ page = "home" }: { page?: "home" | "services" }) {
-  const [active, setActive] = useState(false);
+const themeClasses = ["site-light", "mockup-light", "services-light"];
+const themeEvent = "sholit-theme-change";
+
+function applyTheme(light: boolean) {
+  for (const themeClass of themeClasses) {
+    document.documentElement.classList.toggle(themeClass, light);
+  }
+  window.dispatchEvent(new Event(themeEvent));
+}
+
+function subscribe(callback: () => void) {
+  window.addEventListener(themeEvent, callback);
+  return () => window.removeEventListener(themeEvent, callback);
+}
+
+function getLightTheme() {
+  return document.documentElement.classList.contains("site-light");
+}
+
+export function HomeTheme() {
+  const light = useSyncExternalStore(subscribe, getLightTheme, () => false);
+
+  useEffect(() => {
+    try {
+      applyTheme(window.localStorage.getItem("sholit-theme") === "light");
+    } catch {
+      // Keep the default when browser storage is unavailable.
+    }
+  }, []);
 
   function toggle() {
-    const next = !active;
-    document.documentElement.classList.toggle(page === "home" ? "mockup-light" : "services-light", next);
-    setActive(next);
+    const next = !getLightTheme();
+    applyTheme(next);
+    try {
+      window.localStorage.setItem("sholit-theme", next ? "light" : "navy");
+    } catch {
+      // The theme remains active for the current visit.
+    }
   }
 
-  return <button className="mockup-theme" data-theme-for={page} type="button" onClick={toggle} aria-label={page === "home" ? "Light homepage theme" : "Light Services theme"} aria-pressed={active}><HomeIcon name="sun" /></button>;
+  return <button className="mockup-theme site-theme-switch" type="button" onClick={toggle} aria-label="Light theme" aria-pressed={light}><HomeIcon name="sun" /></button>;
 }

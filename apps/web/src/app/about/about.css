@@ -1,12 +1,5 @@
 .about-page { padding-bottom: 1.25rem; background: #fbfcff; color: #0b133a; line-height: 1.38; }
 .about-shell { width: min(100% - 3rem, 76rem); margin-inline: auto; }
-.site-header:has(+ .about-page) .header-inner { min-height: 4rem; padding-block: .4rem; gap: .75rem; }
-.site-header:has(+ .about-page) nav { gap: clamp(.65rem, 2vw, 1.85rem); }
-.site-header:has(+ .about-page) nav a { font-size: .87rem; font-weight: 600; }
-.site-header:has(+ .about-page) .about-nav-link { position: relative; color: #0b133a; font-weight: 800; }
-.site-header:has(+ .about-page) .about-nav-link::after { content: ""; position: absolute; inset: auto 0 -.4rem; height: 2px; border-radius: 2px; background: #0b54ff; }
-.site-header:has(+ .about-page) .header-project { background: linear-gradient(110deg, #0154f6, #703cff); }
-.site-header:has(+ .about-page) .mockup-chevron { display: inline-block; width: .38em; height: .38em; margin: 0 .12em .17em .1em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 
 .about-hero { display: grid; grid-template-columns: .88fr 1.12fr; align-items: center; gap: clamp(1.3rem, 4vw, 3.4rem); padding: 2rem clamp(0rem, 2vw, 1.8rem) 2.75rem; }
 .about-hero h1 { margin-block: .65rem .6rem; font-size: clamp(2rem, 4vw, 3.45rem); line-height: 1.06; letter-spacing: -.05em; }
@@ -69,8 +62,6 @@
 .about-cta .about-button { background: linear-gradient(95deg, #007ce8, #6941ff); border-color: #638aff; }
 
 @media (max-width: 64rem) {
-  .site-header:has(+ .about-page) .header-inner { flex-wrap: wrap; }
-  .site-header:has(+ .about-page) nav { order: 2; flex-basis: 100%; padding-bottom: .4rem; }
   .about-values ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 46rem) {

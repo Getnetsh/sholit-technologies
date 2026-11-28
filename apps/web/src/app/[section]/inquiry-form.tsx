@@ -10,7 +10,7 @@ const reviewFields = [
   ["requirements", "Requirements"], ["budget", "Budget"], ["timeline", "Timeline"],
 ];
 
-export function InquiryForm({ kind }: { kind: "contact" | "project" }) {
+export function InquiryForm({ kind, initialProjectType }: { kind: "contact" | "project"; initialProjectType?: string }) {
   const [result, action, pending] = useActionState(submitInquiry.bind(null, kind), { success: false, message: "" });
   const [step, setStep] = useState(0);
   const [review, setReview] = useState<FormData | null>(null);
@@ -76,7 +76,7 @@ export function InquiryForm({ kind }: { kind: "contact" | "project" }) {
       ) : (
         <>
           <div className="form-group" data-step={1} hidden={step !== 1}>
-            <label>Project type<input name="project_type" required maxLength={160} /></label>
+            <label>Project type<input name="project_type" defaultValue={initialProjectType} required maxLength={160} /></label>
           </div>
           <div className="form-group" data-step={2} hidden={step !== 2}>
             <label>Project requirements<textarea name="requirements" required minLength={10} maxLength={5000} rows={6} /></label>

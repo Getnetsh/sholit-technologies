@@ -7,6 +7,7 @@ import type { ContentPage } from "../content-api";
 import { PageIntro } from "../page-intro";
 import Image from "next/image";
 import { HomeIcon } from "../home-icon";
+import { services } from "../services";
 
 const solutionAreas = [
   { title: "Enterprise Systems", icon: "layers", description: "Connect workflows, records, and reporting in one place.", service: "digital-transformation" },
@@ -28,7 +29,7 @@ const sections = {
 type Section = keyof typeof sections;
 type Props = {
   params: Promise<{ section: string }>;
-  searchParams: Promise<{ page?: string | string[]; q?: string | string[] }>;
+  searchParams: Promise<{ page?: string | string[]; q?: string | string[]; service?: string | string[] }>;
 };
 
 function isSection(value: string): value is Section {
@@ -49,6 +50,7 @@ export default async function SectionPage({ params, searchParams }: Props) {
   if (!isSection(section)) notFound();
   const { title, description } = sections[section];
   const query = await searchParams;
+  const projectService = section === "request-a-project" ? services.find(({ slug }) => slug === query.service) : undefined;
   const page = parsePage(query.page);
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
   const pagination = (number: number) => `/${section}?${new URLSearchParams({ page: String(number), q: search })}`;
@@ -110,8 +112,22 @@ export default async function SectionPage({ params, searchParams }: Props) {
         <ul className="page-details"><li>Next.js, React, and TypeScript</li><li>Python and FastAPI</li><li>SQLAlchemy and PostgreSQL support</li></ul>
       )}
       {section === "request-a-project" && (
-        <div className="public-panel public-form-panel">
-          <InquiryForm kind="project" />
+        <div className="project-brief-layout">
+          <div className="public-panel public-form-panel">
+            <InquiryForm kind="project" initialProjectType={projectService?.name} key={projectService?.slug ?? "general"} />
+          </div>
+          <aside className="public-panel project-brief-aside" aria-labelledby="project-brief-title">
+            <h2 id="project-brief-title">What to include</h2>
+            <ul className="public-list">
+              <li>The result you want to achieve and who will use the solution.</li>
+              <li>Any systems, data, or processes the solution needs to work with.</li>
+              <li>A target date or budget range, if you know it.</li>
+            </ul>
+            {projectService && <p>Selected service: <Link href={`/services/${projectService.slug}`}>{projectService.name}</Link></p>}
+            <h3>What happens after you submit?</h3>
+            <p>You’ll receive a reference number. We’ll use the details you share to follow up about scope and next steps.</p>
+            <Link href="/contact">Have a general question? Contact us</Link>
+          </aside>
         </div>
       )}
     </main>

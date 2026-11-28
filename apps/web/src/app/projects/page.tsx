@@ -4,6 +4,7 @@ import Link from "next/link";
 import { apiRequest, parsePage } from "../content-api";
 import type { ContentPage } from "../content-api";
 import { HomeIcon } from "../home-icon";
+import { projectConcepts } from "./concepts";
 import "./projects.css";
 
 export const metadata: Metadata = {
@@ -17,15 +18,6 @@ const filters = [
   ["cloud", "Cloud & DevOps", "cloud"], ["platform", "Platform", "grid"],
 ];
 
-const concepts = [
-  { title: "Timetable Generator", sector: "Education", icon: "calendar", color: "ocean", categories: ["web", "enterprise"], service: "custom-software", summary: "An academic scheduling concept for universities and colleges.", technologies: ["Next.js", "FastAPI", "PostgreSQL"] },
-  { title: "AddisGo Platform", sector: "Transportation", icon: "bus", color: "sky", categories: ["mobile", "platform"], service: "custom-software", summary: "An urban mobility concept for route planning, live tracking, and digital ticketing.", technologies: ["React", "FastAPI", "Supabase"] },
-  { title: "Document Intelligence", sector: "Artificial Intelligence", icon: "chip", color: "violet", categories: ["ai-data", "enterprise"], service: "artificial-intelligence", summary: "An AI concept for extracting information from documents and automating review.", technologies: ["Python", "PyTorch", "OpenAI"] },
-  { title: "Health Management System", sector: "Healthcare", icon: "heart", color: "teal", categories: ["web", "enterprise"], service: "custom-software", summary: "A platform concept for appointments, patient records, and care coordination.", technologies: ["React", "FastAPI", "PostgreSQL"] },
-  { title: "Business Analytics Hub", sector: "Data & Analytics", icon: "growth", color: "indigo", categories: ["ai-data", "cloud", "platform"], service: "data-analytics", summary: "A dashboard concept for turning business data into actionable insights.", technologies: ["Python", "Supabase", "Next.js"] },
-  { title: "Smart Commerce Platform", sector: "E-Commerce", icon: "cart", color: "orchid", categories: ["web", "platform"], service: "product-design", summary: "An e-commerce concept for catalog management, payments, and order tracking.", technologies: ["Next.js", "Stripe", "PostgreSQL"] },
-];
-
 export default async function ProjectsPage({ searchParams }: {
   searchParams: Promise<{ q?: string | string[]; category?: string | string[]; page?: string | string[] }>;
 }) {
@@ -35,7 +27,7 @@ export default async function ProjectsPage({ searchParams }: {
   const category = typeof requestedCategory === "string" && filters.some(([key]) => key === requestedCategory)
     ? requestedCategory : "all";
   const page = category === "all" ? parsePage(input.page) : 1;
-  const matchingConcepts = concepts.filter(({ categories, title, sector, summary, technologies }) =>
+  const matchingConcepts = projectConcepts.filter(({ categories, title, sector, summary, technologies }) =>
     (category === "all" || categories.includes(category)) &&
     (!query || `${title} ${sector} ${summary} ${technologies.join(" ")}`.toLowerCase().includes(query.toLowerCase())),
   );
