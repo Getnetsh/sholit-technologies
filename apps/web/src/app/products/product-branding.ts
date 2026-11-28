@@ -8,3 +8,14 @@ export const productBranding: Record<string, { icon?: string; cta?: string }> = 
   afalig: { icon: "/products/afalig.png", cta: "Browse Listings" },
   sholgo: { icon: "/products/sholgo.svg", cta: "Search routes" },
 };
+
+export const productDescriptions: Record<string, string> = {
+  dagu: "Private messaging, voice and video calls, and online meetings.",
+  yeneta: "An offline-first way to learn Amharic Fidel, Ge’ez numerals, and the Ethiopian calendar.",
+  yeneguday: "Product information is being prepared for the Sholit directory.",
+  melaex: "Send parcels, carry cargo, and share rides with verified people.",
+  zmove: "Ride booking and driver services for Addis Ababa.",
+  zflow: "Create documents, spreadsheets, presentations, and work with PDFs online.",
+  afalig: "Browse local homes, vehicles, jobs, and marketplace listings.",
+  sholgo: "A bus travel service for discovering departures and managing journeys.",
+};

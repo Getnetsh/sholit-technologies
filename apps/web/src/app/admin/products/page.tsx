@@ -20,6 +20,7 @@ type ProductRecord = {
   image_alt: string | null;
   availability: string | null;
   external_enabled: boolean;
+  landing_page_available: boolean;
   verified: boolean;
   published: boolean;
   archived: boolean;
@@ -51,6 +52,7 @@ function ProductForm({ product }: { product?: ProductRecord }) {
       <option value="">Not confirmed</option>
       {Object.entries(availabilityLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>
+    <label className="consent"><input name="landing_page_available" type="checkbox" defaultChecked={product?.landing_page_available ?? false} />A public landing page is live for this product</label>
     {product?.slug === "yeneguday" ? <><input type="hidden" name="external_enabled" value="off" /><p role="note">External linking is disabled for this product in the public directory.</p></> : <label className="consent"><input name="external_enabled" type="checkbox" defaultChecked={product?.external_enabled ?? true} />Allow visitors to open this external product page in a new tab</label>}
     <label>Sort order<input name="sort_order" type="number" defaultValue={product?.sort_order ?? 0} min={0} max={100000} step={1} required /></label>
     <label className="consent"><input name="verified" type="checkbox" defaultChecked={product?.verified} />Product details and destination verified by an owner</label>
@@ -70,7 +72,7 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
   return <main id="main" className="shell section subpage">
     <Link href="/admin">Back to administration</Link>
     <h1>Product registry</h1>
-    <p>Registry entries come from the draft SRS. Confirm each product’s details and destination before marking it verified.</p>
+    <p>Set “landing page is live” only after its public destination works. Otherwise, visitors see the Sholit coming-soon page and can request an update.</p>
     {query.saved && <p role="status">Saved {query.saved}.</p>}
     {query.deleted && <p role="status">Deleted {query.deleted}.</p>}
     {query.archived && <p role="status">Archived {query.archived}; it is hidden from the public directory.</p>}
@@ -80,7 +82,7 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
     {products && <div className="page-details">
       <details className="service"><summary>Add a product</summary><ProductForm /></details>
       {products.map((product) => <details className="service" key={product.slug}>
-        <summary>{product.name} · {product.archived ? "Archived" : product.verified ? "Verified" : "Needs verification"} · {product.published ? "Published" : "Hidden"}</summary>
+        <summary>{product.name} · {product.archived ? "Archived" : product.verified ? "Verified" : "Needs verification"} · {product.landing_page_available ? "Landing page live" : "Coming soon"} · {product.published ? "Published" : "Hidden"}</summary>
         <ProductForm product={product} />
         <form action={setProductArchiveState}>
           <input type="hidden" name="slug" value={product.slug} />

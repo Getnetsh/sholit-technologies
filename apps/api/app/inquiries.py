@@ -119,6 +119,12 @@ def initialize_local_database() -> None:
             if "external_enabled" not in product_columns:
                 connection.exec_driver_sql("ALTER TABLE products ADD COLUMN external_enabled BOOLEAN NOT NULL DEFAULT 1")
                 connection.exec_driver_sql("UPDATE products SET external_enabled = 0 WHERE slug = 'yeneguday'")
+            if "landing_page_available" not in product_columns:
+                connection.exec_driver_sql("ALTER TABLE products ADD COLUMN landing_page_available BOOLEAN NOT NULL DEFAULT 0")
+                connection.exec_driver_sql(
+                    "UPDATE products SET landing_page_available = 1 "
+                    "WHERE slug IN ('dagu', 'melaex', 'afalig', 'yeneguday')"
+                )
 
 
 def verify_storage() -> None:

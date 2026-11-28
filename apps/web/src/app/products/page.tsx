@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { apiRequest } from "../content-api";
-import { productBranding } from "./product-branding";
+import { productBranding, productDescriptions } from "./product-branding";
 
 export const metadata: Metadata = {
   title: "Products | Sholit Technologies",
@@ -21,17 +21,7 @@ type Product = {
   availability: string | null;
   verified: boolean;
   external_enabled: boolean;
-};
-
-const directoryDescriptions: Record<string, string> = {
-  dagu: "Private messaging, voice and video calls, and online meetings.",
-  yeneta: "An offline-first way to learn Amharic Fidel, Ge’ez numerals, and the Ethiopian calendar.",
-  yeneguday: "This listing is managed by Sholit. Its external page is not linked from this directory.",
-  melaex: "Send parcels, carry cargo, and share rides with verified people.",
-  zmove: "Ride booking and driver services for Addis Ababa.",
-  zflow: "Create documents, spreadsheets, presentations, and work with PDFs online.",
-  afalig: "Browse local homes, vehicles, jobs, and marketplace listings.",
-  sholgo: "A bus travel service for discovering departures and managing journeys.",
+  landing_page_available: boolean;
 };
 
 export default async function ProductsPage() {
@@ -48,15 +38,17 @@ export default async function ProductsPage() {
         <div className="product-card-top"><span className="product-icon-frame" aria-hidden="true">
           {productBranding[product.slug]?.icon ? <img className="product-icon" src={productBranding[product.slug].icon} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}
         </span>
-          <span className="product-state">{product.verified ? (product.availability?.replaceAll("_", " ") ?? "Listed") : "Sholit product"}</span></div>
+          <span className="product-state">{product.landing_page_available && product.destination_url ? "Product website" : "Coming soon"}</span></div>
         {product.category && <p className="customer-category">{product.category}</p>}
         <h2>{product.name}</h2>
         {product.tagline && <p className="product-tagline">{product.tagline}</p>}
-        <p className="product-description">{product.verified && product.description ? product.description : directoryDescriptions[product.slug] ?? "A product in the Sholit ecosystem."}</p>
+        <p className="product-description">{product.verified && product.description ? product.description : productDescriptions[product.slug] ?? "A product in the Sholit ecosystem."}</p>
         <div className="product-card-actions">
-          {product.external_enabled && product.destination_url
+          {product.external_enabled && product.landing_page_available && product.destination_url
             ? <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{productBranding[product.slug]?.cta ?? `Open ${product.name}`}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>
-            : <span className="product-link-disabled" role="status">External link unavailable</span>}
+            : !product.landing_page_available || !product.destination_url
+              ? <Link className="button" href={`/products/${product.slug}/coming-soon`}>Coming soon <span aria-hidden="true">→</span></Link>
+              : <span className="product-link-disabled" role="status">External link unavailable</span>}
           <Link className="product-overview-link" href={`/products/${product.slug}`}>Product overview <span aria-hidden="true">→</span></Link>
         </div>
       </article>)}

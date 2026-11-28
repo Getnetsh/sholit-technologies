@@ -35,6 +35,7 @@ class Product(inquiries.Base):
     image_alt: Mapped[str | None] = mapped_column(String(200), nullable=True)
     availability: Mapped[str | None] = mapped_column(String(24), nullable=True)
     external_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    landing_page_available: Mapped[bool] = mapped_column(Boolean, default=False)
     verified: Mapped[bool] = mapped_column(Boolean, default=False)
     published: Mapped[bool] = mapped_column(Boolean, default=False)
     archived: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -59,6 +60,7 @@ class ProductInput(BaseModel):
     image_alt: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
     availability: Availability | None = None
     external_enabled: bool = True
+    landing_page_available: bool = False
     verified: bool = False
     published: bool = False
     sort_order: int = Field(default=0, ge=0, le=100000)
@@ -100,6 +102,7 @@ def seed_initial_products() -> None:
         now = datetime.now(timezone.utc)
         session.add_all([
             Product(slug=slug, name=name, sholit_domain=domain, destination_url=destination, benefits=[], availability=None,
+                    landing_page_available=slug in {"dagu", "melaex", "afalig", "yeneguday"},
                     external_enabled=slug != "yeneguday", verified=False, published=True, sort_order=index, updated_at=now)
             for index, (slug, name, domain, destination) in enumerate(INITIAL_PRODUCTS)
         ])
@@ -184,6 +187,8 @@ def save_product(
         raise HTTPException(403, "Only a super administrator can verify product details.")
     if slug == "yeneguday" and data.external_enabled:
         raise HTTPException(422, "External linking is disabled for this product in the public directory.")
+    if data.landing_page_available and data.destination_url is None:
+        raise HTTPException(422, "Products with a live landing page need an approved destination URL.")
     approved_destination(slug, data.sholit_domain, data.destination_url)
     if data.verified:
         if data.availability is None or not data.description:

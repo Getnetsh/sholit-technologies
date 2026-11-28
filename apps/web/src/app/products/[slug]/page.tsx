@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apiRequest } from "../../content-api";
-import { productBranding } from "../product-branding";
+import { productBranding, productDescriptions } from "../product-branding";
 
 type Product = {
   slug: string;
@@ -21,6 +21,7 @@ type Product = {
   availability: string | null;
   verified: boolean;
   external_enabled: boolean;
+  landing_page_available: boolean;
 };
 
 type Props = { params: Promise<{ slug: string }> };
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await loadProduct(slug);
   if (!product) return {};
   const card = productCards[product.slug];
-  const description = product.verified ? product.description ?? product.tagline ?? card?.description : card?.description ?? "Explore a Sholit ecosystem product.";
+  const description = product.verified ? product.description ?? product.tagline ?? card?.description : card?.description ?? productDescriptions[product.slug] ?? "Explore a Sholit ecosystem product.";
   const image = product.image_url ?? product.logo_url ?? card?.image;
   return {
     title: `${product.name} | Sholit Technologies`,
@@ -60,7 +61,8 @@ export default async function ProductDetail({ params }: Props) {
   const { slug } = await params;
   const product = await loadProduct(slug);
   if (!product) notFound();
-  const launchable = product.external_enabled && Boolean(product.destination_url);
+  const hasLandingPage = product.landing_page_available && Boolean(product.destination_url);
+  const launchable = product.external_enabled && hasLandingPage;
   const cta = productBranding[product.slug]?.cta ?? `Open ${product.name}`;
   return <main id="main" className="shell section subpage public-page">
     <p><Link href="/products">← All products</Link></p>
@@ -77,12 +79,14 @@ export default async function ProductDetail({ params }: Props) {
       {product.logo_url && <img src={product.logo_url} alt={product.logo_alt || `${product.name} logo`} width={160} height={100} />}
       {product.image_url && <img src={product.image_url} alt={product.image_alt ?? ""} className="page-details" />}
       {launchable && <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>}
-      {!launchable && <p role="status">This product’s external link is disabled by Sholit.</p>}
+      {!hasLandingPage && <p><Link className="button" href={`/products/${product.slug}/coming-soon`}>See what’s coming <span aria-hidden="true">→</span></Link></p>}
+      {hasLandingPage && !launchable && <p role="status">This product’s external link is disabled by Sholit.</p>}
     </> : <section className="public-panel page-details">
       <p>The registry contains the product name and proposed Sholit address. A product owner still needs to confirm its description, availability, audience, benefits, and destination.</p>
       <p>Proposed address: <code>{product.sholit_domain}</code></p>
       {launchable && <p><a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a></p>}
-      {!launchable && <p>No external product link is available.</p>}
+      {!hasLandingPage && <p><Link className="button" href={`/products/${product.slug}/coming-soon`}>See what’s coming <span aria-hidden="true">→</span></Link></p>}
+      {hasLandingPage && !launchable && <p>No external product link is available.</p>}
     </section>}
   </main>;
 }

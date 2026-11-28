@@ -5,8 +5,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80) return new Response("Not found", { status: 404 });
   const response = await apiRequest(`/api/v1/products/${slug}`);
   if (!response?.ok) return new Response("Product is unavailable", { status: response?.status ?? 503 });
-  const product = await response.json() as { slug: string; destination_url: string | null; external_enabled: boolean };
-  if (!product.external_enabled || !product.destination_url) {
+  const product = await response.json() as { slug: string; destination_url: string | null; external_enabled: boolean; landing_page_available: boolean };
+  if (!product.external_enabled || !product.landing_page_available || !product.destination_url) {
     return new Response("Product is not currently available", { status: 404 });
   }
   let target: URL;
