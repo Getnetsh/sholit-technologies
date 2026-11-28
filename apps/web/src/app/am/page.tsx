@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { amharicServices } from "./am-content";
+import { ProductShowcase } from "../product-showcase";
 
 export const metadata: Metadata = {
   title: "ሾሊት ቴክኖሎጂስ | Sholit Technologies PLC",
@@ -42,6 +43,7 @@ export default function AmharicHome() {
         <h2>ተጨማሪ መረጃ</h2>
         <p><Link href="/am/solutions">መፍትሔዎቻችን</Link> · <Link href="/am/leadership">አመራራችን</Link> · <Link href="/am/technologies">ቴክኖሎጂዎች</Link></p>
       </section>
+      <ProductShowcase locale="am" />
     </main>
   );
 }

@@ -2,6 +2,8 @@
 
 The attached SRS defines the target product ecosystem. This repository already contains the corporate site, API, inquiry flows and staff publishing tools. The new product registry is the first implementation slice. The SRS is still marked as a draft, and product capabilities, domains, identity systems and service targets must be confirmed before they are described as live or approved.
 
+The latest platform UI pass compacts the Sholit header, adds system/light/dark preference handling for the umbrella site, stores unauthenticated theme/language choices in shared `sholit.com` cookies, and adds a responsive bottom-of-home product carousel in English and Amharic. Independent product apps have not yet been wired to consume those shared preferences. See [platform-ui-audit.md](platform-ui-audit.md) for source discovery and known integration gaps.
+
 ## Phase 1 — Corporate product discovery
 
 - **In progress:** Create a database-backed product registry seeded with the eight names and proposed domains from the SRS.

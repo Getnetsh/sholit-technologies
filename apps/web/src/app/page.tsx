@@ -71,8 +71,6 @@ export default function Home() {
         </div>
       </section>
 
-      <ProductShowcase />
-
       <section className="customer-section" aria-labelledby="customer-work-title">
         <div className="mockup-shell">
           <div className="customer-section-heading">
@@ -128,6 +126,7 @@ export default function Home() {
           <Link className="mockup-button" href="/request-a-project">Start Your Project <span aria-hidden="true">{"\u2192"}</span></Link>
         </div>
       </section>
+      <ProductShowcase />
     </main>
   );
 }

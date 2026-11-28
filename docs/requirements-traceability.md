@@ -6,10 +6,10 @@ Status values follow the SRS: **Pending**, **In progress**, **Blocked**, **Imple
 
 | ID | Status | Owner | Evidence or remaining work |
 | --- | --- | --- | --- |
-| WEB-01 | In progress | Engineering / Design | Responsive Next.js site exists in `apps/web/src/app`; benchmark and accessibility sign-off remain. |
+| WEB-01 | In progress | Engineering / Design | Responsive Next.js site exists in `apps/web/src/app`; compact responsive header, three-mode site theme, and reduced-motion support are implemented. Full viewport, accessibility, and visual benchmark sign-off remain; see `platform-ui-audit.md`. |
 | WEB-02 | In progress | Product / Content | Company and service pages exist; product, news, resources and support content need verified source material and CMS coverage. |
-| WEB-03 | In progress | Engineering / Product | Products link added to `navigation-links.ts`; navigation is still code-configured and has no product mega-menu or account links. |
-| WEB-04 | In progress | Product / Content | Product cards and details use `apps/api/app/products.py`; unverified records hide claims. Approved logo, tagline, audience, benefit and image data remain. |
+| WEB-03 | In progress | Engineering / Product | Shared compact navigation and route-aware English/Amharic switching exist. Navigation remains code-configured and there is no account menu, product mega-menu, or cross-product identity. |
+| WEB-04 | In progress | Product / Content | Product cards, detail pages, share previews, and the bottom-of-home product carousel read `apps/api/app/products.py`; product owner review of copy, brand assets, and destinations remains. |
 | WEB-05 | In progress | Engineering / Product | Product registry API/admin supports create, edit, delete, sort order, publish, verification and five availability states. CRUD and authorization acceptance is pending. |
 | WEB-06 | In progress | Product owner / Engineering | `/afalig` uses a guarded 307 to `https://afalig.com` only after verification and active/beta availability. DNS, destination ownership and redirect acceptance remain unverified. |
 | WEB-07 | In progress | Engineering | Registry-backed directory and detail routes exist; reusable landing-page sections and verified product data remain. |
@@ -56,7 +56,7 @@ Status values follow the SRS: **Pending**, **In progress**, **Blocked**, **Imple
 | ARC-04 | In progress | Operations / Engineering | Backup/restore guidance and health/readiness endpoints exist; scheduled backups, monitoring and tested rollback are outstanding. |
 | NFR-01 | In progress | Security / Engineering | API role checks, bounded request limits, secure recovery and upload scanning support exist; integrated security verification remains. |
 | NFR-02 | In progress | Privacy / Product owner | Consent text exists; approved privacy notice, purpose/retention/deletion rules and cross-product sharing controls remain. |
-| NFR-03 | In progress | Design / QA | Accessibility-oriented components exist; no WCAG 2.2 AA audit or assistive-technology evidence. |
+| NFR-03 | In progress | Design / QA | Focus outlines, responsive controls, keyboard carousel actions, and reduced-motion handling exist; no WCAG 2.2 AA audit or assistive-technology evidence. |
 | NFR-04 | In progress | Engineering / QA | Next image optimization and error states exist; performance measurement and product-outage isolation tests remain. |
 | NFR-05 | In progress | Engineering / SEO | Metadata, robots and sitemap exist; complete SEO controls and indexing verification remain. |
 | NFR-06 | Pending | Operations / Security | Monitoring, incident handling, broken-link checks and operational alerts are not configured. |
