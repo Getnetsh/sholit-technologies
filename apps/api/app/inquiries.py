@@ -68,12 +68,19 @@ def store(kind: str, inquiry: Inquiry) -> Receipt:
     reference = uuid4()
     try:
         with Session(engine) as session, session.begin():
-            session.add(Submission(
+            submission = Submission(
                 id=reference,
                 kind=kind,
                 details=inquiry.model_dump(mode="json"),
                 created_at=datetime.now(timezone.utc),
-            ))
+            )
+
+            session.add(submission)
+
+            if kind in {"contact", "project"}:
+                from app.crm_service import capture_submission
+
+                capture_submission(session, submission)
     except SQLAlchemyError:
         raise HTTPException(503, "Submission storage is currently unavailable.") from None
     return Receipt(reference=reference)
