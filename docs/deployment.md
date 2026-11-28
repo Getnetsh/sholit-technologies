@@ -10,6 +10,12 @@
 6. For optional inquiry alerts, set `RESEND_API_KEY`, `SHOLIT_NOTIFICATION_FROM` (a sender on a verified domain), and `SHOLIT_NOTIFICATION_TO` (a staff inbox) in the API environment. Alerts contain the reference and inquiry type. Review the full submission in the staff inbox. Failed alerts are logged and submissions remain available. Delivery is best-effort.
 7. For job applications, provide a private ClamAV daemon reachable by the API and set `CLAMAV_HOST`, optional `CLAMAV_PORT` (default `3310`), and `RESUME_SCAN_REQUIRED=true`. The API fails closed when scanning is required but unavailable, rejects flagged PDFs, and only stores clean uploads. Keep the scanner network-private. Without these settings, local development accepts structurally valid PDFs without malware scanning.
 
+## Hostinger VPS
+
+The repository includes `scripts/deploy-hostinger.sh`, adapted from the existing SholGo product deployment pattern. It syncs this app to `/opt/sholit`, builds and starts its Docker Compose services, waits for the API and website health checks, then adds an HTTPS route to the shared Caddy instance after validating the candidate configuration. It backs up the current Caddyfile before changing it and leaves existing containers and data directories alone. By default it targets `root@2.25.240.19` and `https://sholit.com`; override `DEPLOY_HOST` or `SHOLIT_SITE_URL` when needed. SSH key access is required; do not put a server password in the repository.
+
+The deployment uses the persistent Compose volume for the local SQLite database and binds the site/API to localhost ports `3033`/`3034`, leaving the shared Caddy container as the only public web entry point. It sets `RESUME_SCAN_REQUIRED=true`; until a private scanner is configured, resume submissions fail closed. Staff administration also needs this Sholit deployment's Supabase Auth URL and publishable key configured in `/opt/sholit/.env`; credentials from another product are not interchangeable. Add those values directly on the server, never to Git.
+
 ## Website
 
 1. Import the repository into Vercel with `apps/web` as the root directory and Next.js as the framework.
