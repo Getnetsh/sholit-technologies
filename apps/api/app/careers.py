@@ -1,5 +1,8 @@
 import base64
 import binascii
+import os
+import socket
+import struct
 from datetime import datetime, timezone
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
@@ -17,6 +20,38 @@ from app.content import Entry, Page, Slug
 
 router = APIRouter(prefix="/api/v1", tags=["careers"])
 MAX_PDF = 512 * 1024
+
+
+def scan_resume(data: bytes) -> None:
+    host = os.getenv("CLAMAV_HOST", "").strip()
+    required = os.getenv("RESUME_SCAN_REQUIRED", "").strip().lower() in {"1", "true", "yes"}
+    if not host:
+        if required:
+            raise HTTPException(503, "Resume scanning is unavailable.")
+        return
+    try:
+        port = int(os.getenv("CLAMAV_PORT", "3310"))
+        if not 1 <= port <= 65535:
+            raise ValueError("invalid ClamAV port")
+        with socket.create_connection((host, port), timeout=4) as scanner:
+            scanner.settimeout(4)
+            scanner.sendall(b"zINSTREAM\0")
+            scanner.sendall(struct.pack("!I", len(data)) + data + b"\0\0\0\0")
+            result = bytearray()
+            while len(result) < 4096:
+                chunk = scanner.recv(1024)
+                if not chunk:
+                    break
+                result.extend(chunk)
+                if b"\0" in result or b"\n" in result:
+                    break
+        response = result.decode("utf-8", errors="replace").strip("\0\r\n")
+    except (OSError, ValueError, TimeoutError):
+        raise HTTPException(503, "Resume scanning is unavailable.") from None
+    if response.endswith(" FOUND"):
+        raise HTTPException(422, "The resume did not pass the security scan.")
+    if not response.endswith(" OK"):
+        raise HTTPException(503, "Resume scanning is unavailable.")
 
 
 class Resume(inquiries.Base):
@@ -49,6 +84,7 @@ def apply(slug: Slug, application: Application) -> inquiries.Receipt:
         raise HTTPException(422, "Upload a valid PDF resume.") from None
     if len(data) > MAX_PDF or not data.startswith(b"%PDF-") or not data.rstrip().endswith(b"%%EOF"):
         raise HTTPException(422, "Upload a PDF resume of 512 KiB or less.")
+    scan_resume(data)
 
     reference = uuid4()
     try:

@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel, ConfigDict, StringConstraints
-from sqlalchemy import JSON, DateTime, String, Uuid, create_engine, select
+from sqlalchemy import JSON, DateTime, String, Uuid, create_engine, inspect, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
@@ -104,7 +104,19 @@ def store_and_notify(kind: InquiryKind, inquiry: Inquiry, background_tasks: Back
 
 def initialize_local_database() -> None:
     if engine.url.get_backend_name() == "sqlite":
+        from app import careers, content  # Register all local tables before create_all.
+
         Base.metadata.create_all(engine)
+        columns = {column["name"] for column in inspect(engine).get_columns("content_entries")}
+        translations = {
+            "title_am": "VARCHAR(160)",
+            "summary_am": "VARCHAR(500)",
+            "body_am": "TEXT",
+        }
+        with engine.begin() as connection:
+            for name, column_type in translations.items():
+                if name not in columns:
+                    connection.exec_driver_sql(f"ALTER TABLE content_entries ADD COLUMN {name} {column_type}")
 
 
 def verify_storage() -> None:

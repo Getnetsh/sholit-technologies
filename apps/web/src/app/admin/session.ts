@@ -71,3 +71,56 @@ export async function signOut() {
   }
   redirect("/admin");
 }
+
+export async function requestPasswordReset(form: FormData) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const email = form.get("email");
+  if (!url?.startsWith("https://") || !key || typeof email !== "string" || email.length > 254) {
+    redirect("/admin?recovery=sent");
+  }
+  const siteOrigin = process.env.SHOLIT_SITE_URL ?? "http://localhost:3000";
+  try {
+    const recoveryUrl = new URL("/auth/v1/recover", url);
+    recoveryUrl.searchParams.set("redirect_to", new URL("/admin/reset-password", siteOrigin).href);
+    await fetch(recoveryUrl, {
+      method: "POST",
+      headers: { apikey: key, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), gotrue_meta_security: {} }),
+      signal: AbortSignal.timeout(8000),
+      redirect: "error",
+    });
+  } catch {
+    // Keep the response identical for known and unknown accounts.
+  }
+  redirect("/admin?recovery=sent");
+}
+
+export async function updatePassword(form: FormData) {
+  const password = form.get("password");
+  const confirmation = form.get("confirmation");
+  if (typeof password !== "string" || password.length < 12 || password.length > 1024 || password !== confirmation) {
+    redirect("/admin/reset-password?error=invalid");
+  }
+  const token = (await cookies()).get("sholit_admin_session")?.value;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!token || !url?.startsWith("https://") || !key) redirect("/admin/reset-password?error=expired");
+  let updated = false;
+  try {
+    const response = await fetch(new URL("/auth/v1/user", url), {
+      method: "PUT",
+      headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+      signal: AbortSignal.timeout(8000),
+      redirect: "error",
+    });
+    updated = response.ok;
+  } catch {
+    redirect("/admin/reset-password?error=unavailable");
+  }
+  if (!updated) redirect("/admin/reset-password?error=invalid");
+  const jar = await cookies();
+  jar.set("sholit_admin_session", "", { maxAge: 0, path: "/admin", httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" });
+  redirect("/admin?password=updated");
+}
