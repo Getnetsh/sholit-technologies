@@ -1,12 +1,12 @@
-export const productBranding: Record<string, { icon?: string; cta?: string }> = {
-  dagu: { icon: "/products/dagu.png", cta: "Get started free" },
-  yeneta: { icon: "/products/yeneta.svg", cta: "Start learning free" },
+export const productBranding: Record<string, { icon?: string; cta?: string; shareImage?: string }> = {
+  dagu: { icon: "/products/dagu.png", cta: "Get started free", shareImage: "/products/dagu.png" },
+  yeneta: { icon: "/products/yeneta.svg", cta: "Start learning free", shareImage: "/products/yeneta-share.png" },
   // Yeneguday is intentionally left without an outbound CTA in this public directory.
-  melaex: { icon: "/products/melaex.png", cta: "Create account" },
-  zmove: { icon: "/products/zmove.svg", cta: "Get the app" },
-  zflow: { icon: "/products/zflow.svg", cta: "Open the web app" },
-  afalig: { icon: "/products/afalig.png", cta: "Browse Listings" },
-  sholgo: { icon: "/products/sholgo.svg", cta: "Search routes" },
+  melaex: { icon: "/products/melaex.png", cta: "Create account", shareImage: "/products/melaex.png" },
+  zmove: { icon: "/products/zmove.svg", cta: "Get the app", shareImage: "/products/zmove-share.png" },
+  zflow: { icon: "/products/zflow.svg", cta: "Open the web app", shareImage: "/products/zflow-share.png" },
+  afalig: { icon: "/products/afalig.png", cta: "Browse Listings", shareImage: "/products/afalig-share.jpeg" },
+  sholgo: { icon: "/products/sholgo.svg", cta: "Search routes", shareImage: "/products/sholgo-share.png" },
 };
 
 export const productDescriptions: Record<string, string> = {

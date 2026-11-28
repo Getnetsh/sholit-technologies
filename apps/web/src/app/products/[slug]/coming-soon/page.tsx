@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apiRequest } from "../../../content-api";
 import { productBranding, productDescriptions } from "../../product-branding";
+import { ShareProductButton } from "../../share-product-button";
 import { ProductInterestForm } from "./product-interest-form";
 
 type Product = {
@@ -27,10 +28,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await loadProduct(slug);
   if (!product) return {};
+  const image = slug === "yeneguday" ? undefined : productBranding[slug]?.shareImage;
   return {
     title: `${product.name} is coming soon | Sholit Technologies`,
     description: `A dedicated ${product.name} landing page is being prepared. Request an update from Sholit and return when it is ready.`,
     robots: { index: false, follow: true },
+    openGraph: { title: `${product.name} is coming soon`, description: `A dedicated ${product.name} landing page is being prepared.`, ...(image ? { images: [{ url: image, alt: `${product.name} preview` }] } : {}) },
+    twitter: { card: image ? "summary_large_image" : "summary", title: `${product.name} is coming soon`, description: `A dedicated ${product.name} landing page is being prepared.`, ...(image ? { images: [image] } : {}) },
   };
 }
 
@@ -72,6 +76,8 @@ export default async function ProductComingSoon({ params }: Props) {
         <small className="coming-soon-privacy">Your details are used to respond to this product request.</small>
       </aside>
     </div>
-    <footer className="coming-soon-footer"><span>Part of the Sholit Technologies ecosystem</span><Link href="/">Return to sholit.com <span aria-hidden="true">↗</span></Link></footer>
+    <footer className="coming-soon-footer"><span>Part of the Sholit Technologies ecosystem</span>
+      <span className="coming-soon-footer-actions">{product.slug !== "yeneguday" && <ShareProductButton name={product.name} description={description} path={`/products/${product.slug}/coming-soon`} />}<Link href="/">Return to sholit.com <span aria-hidden="true">↗</span></Link></span>
+    </footer>
   </main>;
 }

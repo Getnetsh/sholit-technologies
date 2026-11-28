@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apiRequest } from "../../content-api";
 import { productBranding, productDescriptions } from "../product-branding";
+import { ShareProductButton } from "../share-product-button";
 
 type Product = {
   slug: string;
@@ -26,16 +27,6 @@ type Product = {
 
 type Props = { params: Promise<{ slug: string }> };
 
-const productCards: Record<string, { description: string; image?: string }> = {
-  dagu: { description: "Private messaging, voice and video calls, and online meetings.", image: "https://dagu.sholit.com/icon-512.png" },
-  yeneta: { description: "An offline-first way to learn Amharic Fidel, Ge’ez numerals, and the Ethiopian calendar.", image: "https://yeneta.sholit.com/assets/og-image.png" },
-  melaex: { description: "Send parcels, carry cargo, and share rides with verified people." },
-  zmove: { description: "Ride booking and driver services for Addis Ababa.", image: "https://zerider.dwell-drive.com/assets/og-image.png" },
-  zflow: { description: "Create documents, spreadsheets, presentations, and work with PDFs online.", image: "https://zflow.sholit.com/og-image.png?v=3" },
-  afalig: { description: "Browse local homes, vehicles, jobs, and marketplace listings.", image: "https://afalig.com/social-preview.jpeg" },
-  sholgo: { description: "A bus travel service for discovering departures and managing journeys." },
-};
-
 async function loadProduct(slug: string): Promise<Product | undefined> {
   const response = await apiRequest(`/api/v1/products/${slug}`);
   if (!response?.ok) return;
@@ -46,9 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await loadProduct(slug);
   if (!product) return {};
-  const card = productCards[product.slug];
-  const description = product.verified ? product.description ?? product.tagline ?? card?.description : card?.description ?? productDescriptions[product.slug] ?? "Explore a Sholit ecosystem product.";
-  const image = product.image_url ?? product.logo_url ?? card?.image;
+  const description = product.verified ? product.description ?? product.tagline ?? productDescriptions[product.slug] : productDescriptions[product.slug] ?? "Explore a Sholit ecosystem product.";
+  const image = product.slug === "yeneguday" ? undefined : product.image_url ?? product.logo_url ?? productBranding[product.slug]?.shareImage;
   return {
     title: `${product.name} | Sholit Technologies`,
     description,
@@ -64,6 +54,8 @@ export default async function ProductDetail({ params }: Props) {
   const hasLandingPage = product.landing_page_available && Boolean(product.destination_url);
   const launchable = product.external_enabled && hasLandingPage;
   const cta = productBranding[product.slug]?.cta ?? `Open ${product.name}`;
+  const shareDescription = product.verified ? product.description ?? product.tagline ?? productDescriptions[product.slug] ?? "Explore a Sholit ecosystem product." : productDescriptions[product.slug] ?? "Explore a Sholit ecosystem product.";
+  const sharePath = hasLandingPage ? `/products/${product.slug}` : `/products/${product.slug}/coming-soon`;
   return <main id="main" className="shell section subpage public-page">
     <p><Link href="/products">← All products</Link></p>
     <div className="product-detail-title"><span className="product-detail-icon-frame" aria-hidden="true">
@@ -78,15 +70,21 @@ export default async function ProductDetail({ params }: Props) {
       {!!product.benefits.length && <section className="page-details"><h2>Benefits</h2><ul>{product.benefits.map((benefit) => <li key={benefit}>{benefit}</li>)}</ul></section>}
       {product.logo_url && <img src={product.logo_url} alt={product.logo_alt || `${product.name} logo`} width={160} height={100} />}
       {product.image_url && <img src={product.image_url} alt={product.image_alt ?? ""} className="page-details" />}
-      {launchable && <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>}
-      {!hasLandingPage && <p><Link className="button" href={`/products/${product.slug}/coming-soon`}>See what’s coming <span aria-hidden="true">→</span></Link></p>}
-      {hasLandingPage && !launchable && <p role="status">This product’s external link is disabled by Sholit.</p>}
+      <div className="product-detail-actions">
+        {launchable && <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>}
+        {!hasLandingPage && <Link className="button" href={`/products/${product.slug}/coming-soon`}>See what’s coming <span aria-hidden="true">→</span></Link>}
+        {hasLandingPage && !launchable && <p role="status">This product’s external link is disabled by Sholit.</p>}
+        {product.slug !== "yeneguday" && <ShareProductButton name={product.name} description={shareDescription} path={sharePath} />}
+      </div>
     </> : <section className="public-panel page-details">
       <p>The registry contains the product name and proposed Sholit address. A product owner still needs to confirm its description, availability, audience, benefits, and destination.</p>
       <p>Proposed address: <code>{product.sholit_domain}</code></p>
-      {launchable && <p><a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a></p>}
-      {!hasLandingPage && <p><Link className="button" href={`/products/${product.slug}/coming-soon`}>See what’s coming <span aria-hidden="true">→</span></Link></p>}
-      {hasLandingPage && !launchable && <p>No external product link is available.</p>}
+      <div className="product-detail-actions">
+        {launchable && <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>}
+        {!hasLandingPage && <Link className="button" href={`/products/${product.slug}/coming-soon`}>See what’s coming <span aria-hidden="true">→</span></Link>}
+        {hasLandingPage && !launchable && <p>No external product link is available.</p>}
+        {product.slug !== "yeneguday" && <ShareProductButton name={product.name} description={shareDescription} path={sharePath} />}
+      </div>
     </section>}
   </main>;
 }
