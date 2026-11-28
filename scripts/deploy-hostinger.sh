@@ -94,4 +94,11 @@ echo "Caddy route installed (backup: $CADDYFILE.bak-sholit-$stamp)."
 REMOTE
 
 echo "Checking the public HTTPS site"
-curl --fail --silent --show-error --output /dev/null --write-out 'HTTPS %{http_code}\n' "$SHOLIT_SITE_URL/"
+for attempt in $(seq 1 12); do
+  if curl --fail --silent --output /dev/null --write-out 'HTTPS %{http_code}\n' "$SHOLIT_SITE_URL/"; then
+    exit 0
+  fi
+  sleep 5
+done
+echo "The site is healthy on the VPS, but its public HTTPS check did not pass." >&2
+exit 1
