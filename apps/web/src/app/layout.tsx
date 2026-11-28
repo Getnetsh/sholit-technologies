@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import PublicSiteShell from "./public-site-shell";
 import { siteUrl } from "./site-url";
 import { HomeTheme } from "./home-theme";
 import { HomeIcon } from "./home-icon";
