@@ -24,6 +24,7 @@ from app.products import router as products_router
 from app.audit_context import AuditRequestContext
 from app.audit import router as audit_router
 from app.staff_accounts import router as staff_router
+from app.site_blocks import router as site_blocks_router
 
 
 @asynccontextmanager
@@ -38,6 +39,7 @@ app.add_middleware(AuditRequestContext)
 app.include_router(router)
 app.include_router(admin_router)
 app.include_router(staff_router)
+app.include_router(site_blocks_router)
 app.include_router(audit_router)
 app.include_router(analytics_router)
 app.include_router(crm_router)

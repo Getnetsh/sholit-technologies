@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { apiRequest, contentKinds, isContentKind, parsePage } from "../../content-api";
 import type { ContentEntry, ContentPage } from "../../content-api";
 import { amharicSections, amharicServices } from "../am-content";
+import { InquiryForm } from "../../[section]/inquiry-form";
+import { services as serviceList } from "../../services";
 
-type Props = { params: Promise<{ section: string }>; searchParams: Promise<{ page?: string; q?: string }> };
+type Props = { params: Promise<{ section: string }>; searchParams: Promise<{ page?: string; q?: string; service?: string }> };
 type StaticSection = keyof typeof amharicSections;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -59,8 +61,8 @@ export default async function AmharicSection({ params, searchParams }: Props) {
       </nav>
     </div>}
     {section === "assistant" && <p><Link className="button" href="/assistant?lang=am">በአማርኛ ጥያቄ ይጠይቁ</Link></p>}
-    {(section === "contact" || section === "request-a-project") && <p><Link className="button" href={`${section === "contact" ? "/contact" : "/request-a-project"}?lang=am`}>ወደ ቅጹ ይሂዱ</Link></p>}
-    {section === "careers" && <p><Link href="/careers" lang="en">የሥራ ማመልከቻ ወደ እንግሊዝኛ ገጽ ይወስድዎታል።</Link></p>}
-    {!contentKinds.includes(section as typeof contentKinds[number]) && section !== "services" && <p className="page-details"><Link href="/am/contact">ጥያቄ አለዎት? ያግኙን</Link></p>}
+    {section === "contact" && <div className="public-panel public-form-panel page-details"><InquiryForm kind="contact" locale="am" /></div>}
+    {section === "request-a-project" && <div className="public-panel public-form-panel page-details"><InquiryForm kind="project" locale="am" initialProjectType={amharicServices.find(([slug]) => slug === paramsQuery.service)?.[1] ?? serviceList.find(({ slug }) => slug === paramsQuery.service)?.name} key={paramsQuery.service ?? "general"} /></div>}
+    {!contentKinds.includes(section as typeof contentKinds[number]) && !["services", "contact", "request-a-project"].includes(section) && <p className="page-details"><Link href="/am/contact">ጥያቄ አለዎት? ያግኙን</Link></p>}
   </main>;
 }

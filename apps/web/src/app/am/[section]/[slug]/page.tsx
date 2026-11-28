@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ApplicationForm } from "../../../[section]/[slug]/application-form";
 import { notFound } from "next/navigation";
 import { apiRequest, isContentKind } from "../../../content-api";
 import type { ContentEntry } from "../../../content-api";
@@ -29,7 +30,7 @@ export default async function AmharicDetail({ params }: Props) {
     return <main id="main" className="shell section subpage public-page" lang="am">
       <Link href="/am/services">← ወደ አገልግሎቶች</Link><h1>{service[1]}</h1><p>{service[2]}</p>
       <section className="public-panel page-details"><h2>የምናቀርበው</h2><p>{service[3]}</p>
-        <Link className="button" href="/am/request-a-project">ስለ ፕሮጀክት ይወያዩ</Link>
+        <Link className="button" href={`/am/request-a-project?service=${service[0]}`}>ስለ ፕሮጀክት ይወያዩ</Link>
       </section>
     </main>;
   }
@@ -44,6 +45,6 @@ export default async function AmharicDetail({ params }: Props) {
     {!translated && <p lang="am">ይህ ይዘት በእንግሊዝኛ ነው።</p>}
     <h1>{translated ? entry.title_am : entry.title}</h1><p>{translated ? entry.summary_am : entry.summary}</p>
     <article className="page-details public-panel published-body">{translated ? entry.body_am : entry.body}</article>
-    {section === "careers" && <p lang="am"><Link href={`/${section}/${slug}`} lang="en">የሥራ ማመልከቻ በእንግሊዝኛ ይገኛል።</Link></p>}
+    {section === "careers" && <div className="public-panel public-form-panel page-details" lang="am"><ApplicationForm slug={entry.slug} locale="am" /></div>}
   </main>;
 }

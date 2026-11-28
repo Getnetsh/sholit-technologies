@@ -1,5 +1,7 @@
 "use server";
 
+import { formStrings, type Locale } from "../form-strings";
+
 type Result = { message: string } & ({ success: false } | { success: true; reference: string });
 type Kind = "contact" | "project";
 
@@ -8,9 +10,10 @@ function field(form: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function submitInquiry(kind: Kind, _previous: Result, form: FormData): Promise<Result> {
+export async function submitInquiry(kind: Kind, locale: Locale, _previous: Result, form: FormData): Promise<Result> {
+  const r = formStrings(locale === "am" ? "am" : "en").result;
   if (kind !== "contact" && kind !== "project") {
-    return { success: false, message: "Invalid submission type." };
+    return { success: false, message: r.invalid };
   }
 
   const optional = (name: string) => field(form, name) || null;
@@ -40,19 +43,19 @@ export async function submitInquiry(kind: Kind, _previous: Result, form: FormDat
       signal: AbortSignal.timeout(10000),
     });
     if (response.status === 422) {
-      return { success: false, message: "Check the required fields, enter a valid email, and confirm consent." };
+      return { success: false, message: r.validation };
     }
     if (response.status === 429) {
-      return { success: false, message: "Too many submissions right now. Wait a minute and try again." };
+      return { success: false, message: r.rate };
     }
     if (response.status === 201) {
       const { reference } = await response.json();
       if (typeof reference === "string") {
-        return { success: true, message: "Your inquiry was received.", reference };
+        return { success: true, message: r.received, reference };
       }
     }
   } catch {
-    return { success: false, message: "We could not confirm your submission. Check your connection and try again." };
+    return { success: false, message: r.network };
   }
-  return { success: false, message: "The inquiry service is temporarily unavailable. Try again later." };
+  return { success: false, message: r.unavailable };
 }
