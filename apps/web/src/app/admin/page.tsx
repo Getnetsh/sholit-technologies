@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { signIn, signOut } from "./session";
+import AdminLogin from "./admin-login";
+import DashboardOverview from "./dashboard-overview";
+import { loadAnalytics } from "./analytics-client";
 import { services } from "../services";
 
 export const metadata: Metadata = { title: "Administration | Sholit Technologies", robots: { index: false, follow: false } };
@@ -38,38 +40,44 @@ export default async function AdminPage({
   const page = Number.isInteger(requested) && requested >= 1 && requested <= 10000 ? requested : 1;
   const token = (await cookies()).get("sholit_admin_session")?.value;
   const configured = !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY;
-  const result = token ? await loadInquiries(token, page) : null;
+  const [result, analytics] = token
+    ? await Promise.all([
+        loadInquiries(token, page),
+        loadAnalytics(),
+      ])
+    : [
+        null,
+        {
+          status: "unauthenticated" as const,
+          message: "Please sign in to view analytics.",
+        },
+      ];
+
+  if (!token) {
+    return <AdminLogin
+      error={query.error}
+      configured={configured}
+    />;
+  }
 
   return (
     <main id="main" className="shell section subpage">
-      <h1>{token ? "Dashboard" : "Administration"}</h1>
-      {!configured && <p>Administration is unavailable until the sign-in provider is configured.</p>}
-      {configured && !token && (
-        <form className="inquiry-form" action={signIn}>
-          <label>Email<input name="email" type="email" required maxLength={254} autoComplete="username" /></label>
-          <label>Password<input name="password" type="password" required maxLength={1024} autoComplete="current-password" /></label>
-          {query.error && <p role="alert">{query.error === "unavailable" ? "The sign-in service is temporarily unavailable." : "Sign-in failed. Check your email and password."}</p>}
-          <button className="button" type="submit">Sign in</button>
-        </form>
-      )}
+      <h1 className={token ? "sholit-sr-only" : undefined}>{token ? "Dashboard" : "Administration"}</h1>
       {token && (
         <div className="page-details">
-          <form action={signOut}><button className="button button-secondary" type="submit">Sign out</button></form>
-          {result && typeof result !== "string" && (
-            <dl className="admin-metrics" aria-label="Dashboard summary">
-              <div><dt>Service areas</dt><dd>{services.length}</dd></div>
-              <div><dt>Inquiries on this page</dt><dd>{result.items.length}</dd></div>
-              <div><dt>Project requests on this page</dt><dd>{result.items.filter((item) => item.kind === "project").length}</dd></div>
-            </dl>
-          )}
-          <h2 id="admin-inquiries">Recent Inquiries</h2>
+
+          <DashboardOverview
+            serviceCount={services.length}
+            analytics={analytics}
+          />
+          <h2 id="admin-inquiries" className="sholit-inquiries-title">Recent Inquiries</h2>
           {typeof result === "string" && <p role="alert">{result}</p>}
           {result && typeof result !== "string" && (
             <>
               {result.items.length === 0 && <p>No inquiries on this page.</p>}
               {result.items.map((item) => (
                 <details className="service" key={item.id}>
-                  <summary>{item.kind === "project" ? "Project request" : "Contact message"} · {item.created_at.slice(0, 10)}</summary>
+                  <summary>{item.kind === "project" ? "Project request" : "Contact message"} Â· {item.created_at.slice(0, 10)}</summary>
                   <dl className="form-review page-details">
                     {Object.entries(item.details).map(([key, value]) => value && typeof value === "string"
                       ? <div key={key}><dt>{key.replaceAll("_", " ")}</dt><dd>{value}</dd></div>
