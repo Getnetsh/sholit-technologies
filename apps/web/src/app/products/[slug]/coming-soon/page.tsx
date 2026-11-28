@@ -1,3 +1,4 @@
+import { productShareImage } from "../../../og/og-card";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,12 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await loadProduct(slug);
   if (!product) return {};
-  const image = slug === "yeneguday" ? undefined : productBranding[slug]?.shareImage;
+  const image = slug === "yeneguday" ? undefined : productShareImage(slug);
   return {
     title: `${product.name} is coming soon | Sholit Technologies`,
     description: `A dedicated ${product.name} landing page is being prepared. Request an update from Sholit and return when it is ready.`,
     robots: { index: false, follow: true },
-    openGraph: { title: `${product.name} is coming soon`, description: `A dedicated ${product.name} landing page is being prepared.`, ...(image ? { images: [{ url: image, alt: `${product.name} preview` }] } : {}) },
+    openGraph: { title: `${product.name} is coming soon`, description: `A dedicated ${product.name} landing page is being prepared.`, ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: `${product.name} preview` }] } : {}) },
     twitter: { card: image ? "summary_large_image" : "summary", title: `${product.name} is coming soon`, description: `A dedicated ${product.name} landing page is being prepared.`, ...(image ? { images: [image] } : {}) },
   };
 }

@@ -1,6 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { isAmharicPath } from "./navigation-links";
 import { HomeIcon } from "./home-icon";
 import { applyThemePreference, preferenceEvent, readThemePreference, saveThemePreference, type ThemePreference } from "./site-preferences";
 
@@ -10,8 +12,15 @@ const labels: Record<ThemePreference, string> = {
   light: "Theme: light. Activate to use dark theme.",
   dark: "Theme: dark. Activate to follow system preference.",
 };
+const amLabels: Record<ThemePreference, string> = {
+  system: "ገጽታ፦ የመሣሪያው ምርጫ። ወደ ብሩህ ገጽታ ለመቀየር ይጫኑ።",
+  light: "ገጽታ፦ ብሩህ። ወደ ጨለማ ገጽታ ለመቀየር ይጫኑ።",
+  dark: "ገጽታ፦ ጨለማ። የመሣሪያውን ምርጫ ለመከተል ይጫኑ።",
+};
 
 export function HomeTheme() {
+  const am = isAmharicPath(usePathname() || "/");
+  const text = am ? amLabels : labels;
   const [preference, setPreference] = useState<ThemePreference>("system");
 
   useEffect(() => {
@@ -37,7 +46,7 @@ export function HomeTheme() {
     saveThemePreference(next);
   }
 
-  return <button className="mockup-theme site-theme-switch" type="button" onClick={cycle} aria-label={labels[preference]} title={labels[preference]}>
-    <HomeIcon name={preference === "system" ? "screen" : preference === "light" ? "sun" : "moon"} /><span className="visually-hidden">Theme: {preference}</span>
+  return <button className="mockup-theme site-theme-switch" type="button" onClick={cycle} aria-label={text[preference]} title={text[preference]}>
+    <HomeIcon name={preference === "system" ? "screen" : preference === "light" ? "sun" : "moon"} /><span className="visually-hidden">{text[preference]}</span>
   </button>;
 }

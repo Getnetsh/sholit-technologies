@@ -1,0 +1,44 @@
+.sholit-staff { display: grid; min-width: 0; gap: 20px; color: var(--admin-text, #172033); }
+.sholit-staff :is(h1, h2, p) { margin: 0; }
+.staff-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.staff-heading h1 { margin: 6px 0; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.035em; }
+.staff-eyebrow { color: var(--admin-muted, #64748b); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.staff-muted { color: var(--admin-muted, #64748b); font-size: 13px; line-height: 1.6; }
+.staff-panel, .staff-metrics article { display: grid; min-width: 0; gap: 16px; padding: 20px; border: 1px solid var(--admin-border, #e2e8f0); border-radius: 12px; background: var(--admin-card, #fff); }
+.staff-panel h2 { font-size: 18px; }
+.staff-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.staff-metrics article { gap: 6px; }
+.staff-metrics span { color: var(--admin-muted, #64748b); font-size: 12px; }
+.staff-metrics strong { font-size: 26px; letter-spacing: -.03em; }
+.staff-notice { padding: 12px 16px; border: 1px solid color-mix(in srgb, #16a34a 40%, transparent); border-radius: 10px; background: color-mix(in srgb, #16a34a 10%, var(--admin-card, #fff)); font-size: 14px; }
+.staff-notice-error { border-color: color-mix(in srgb, #dc2626 45%, transparent); background: color-mix(in srgb, #dc2626 9%, var(--admin-card, #fff)); }
+.staff-button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid var(--admin-blue, #2563eb); border-radius: 8px; background: var(--admin-blue, #2563eb); color: #fff; font: inherit; font-size: 14px; font-weight: 650; text-decoration: none; cursor: pointer; }
+.staff-button:hover { filter: brightness(1.08); }
+.staff-button-quiet { border-color: var(--admin-border, #e2e8f0); background: transparent; color: var(--admin-text, #172033); }
+.staff-invite { display: grid; gap: 16px; }
+.staff-invite > label, .staff-invite legend { display: grid; gap: 6px; font-size: 13px; font-weight: 650; }
+.staff-invite input[type="email"], .staff-row-form select { min-height: 40px; max-width: 28rem; padding: 0 12px; border: 1px solid var(--admin-border, #e2e8f0); border-radius: 8px; background: var(--admin-card, #fff); color: var(--admin-text, #172033); font: inherit; font-size: 14px; }
+.staff-invite fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.staff-invite legend { margin-bottom: 8px; }
+.staff-role-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 10px; }
+.staff-role-option { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--admin-border, #e2e8f0); border-radius: 10px; cursor: pointer; }
+.staff-role-option:has(input:checked) { border-color: var(--admin-blue, #2563eb); background: color-mix(in srgb, var(--admin-blue, #2563eb) 8%, transparent); }
+.staff-role-option input { margin-top: 3px; accent-color: var(--admin-blue, #2563eb); }
+.staff-role-option span { display: grid; gap: 3px; }
+.staff-role-option strong { font-size: 14px; }
+.staff-role-option small { color: var(--admin-muted, #64748b); font-size: 12px; line-height: 1.45; }
+.staff-invite .staff-button { justify-self: start; }
+.staff-table-wrap { overflow-x: auto; }
+.staff-table-wrap table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.staff-table-wrap th { color: var(--admin-muted, #64748b); font-size: 12px; font-weight: 650; text-align: left; }
+.staff-table-wrap :is(th, td) { padding: 10px 12px; border-bottom: 1px solid var(--admin-border, #e2e8f0); white-space: nowrap; }
+.staff-you { color: var(--admin-muted, #64748b); }
+.staff-role, .staff-status { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 650; background: color-mix(in srgb, var(--admin-muted, #64748b) 14%, transparent); }
+.staff-role-super_admin { background: color-mix(in srgb, #f28a36 22%, transparent); }
+.staff-role-admin { background: color-mix(in srgb, var(--admin-blue, #2563eb) 18%, transparent); }
+.staff-status-active { background: color-mix(in srgb, #16a34a 18%, transparent); }
+.staff-status-invited { background: color-mix(in srgb, #eab308 22%, transparent); }
+.staff-row-form { display: flex; gap: 8px; align-items: center; }
+.staff-row-form .staff-button { min-height: 36px; padding: 0 12px; }
+.sholit-staff :is(a, button, input, select):focus-visible { outline: 2px solid var(--admin-orange, #f28a36); outline-offset: 2px; }
+@media (max-width: 720px) { .staff-metrics { grid-template-columns: 1fr; } }

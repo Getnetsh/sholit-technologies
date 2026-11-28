@@ -30,6 +30,12 @@ const navigation = [
       { href: "/admin/applications", label: "Applications", icon: "calendar" },
     ],
   },
+  {
+    label: "Administration",
+    items: [
+      { href: "/admin/staff", label: "Staff accounts", icon: "team" },
+    ],
+  },
 ];
 
 export default function AdminSidebar() {
