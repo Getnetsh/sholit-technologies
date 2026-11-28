@@ -33,6 +33,7 @@ from app.pm_schemas import (
     MilestoneCreate,
     MilestoneUpdate,
 )
+from app.audit_service import record_event
 
 
 TASK_TRANSITIONS = {
@@ -246,6 +247,15 @@ def create_task(
     touch_project(project)
     session.flush()
 
+    record_event(
+        session,
+        category='projects',
+        action='created',
+        entity_type='task',
+        entity_id=task.id,
+        principal=principal,
+    )
+    session.flush()
     return task
 
 
@@ -306,6 +316,14 @@ def update_task(
             continue
 
         setattr(task, field, value)
+        record_event(
+            session,
+            category='projects',
+            action='status_changed' if field == 'status' else 'updated',
+            entity_type='task',
+            entity_id=task.id,
+            principal=principal,
+        )
         changed = True
 
         description = f"Task {task.id}: {field} updated."
@@ -397,6 +415,15 @@ def update_task_progress(
         previous = task.status
 
         task.status = target
+        record_event(
+            session,
+            category='projects',
+            action='status_changed',
+            entity_type='task',
+            entity_id=task.id,
+            principal=principal,
+        )
+
         task.updated_at = datetime.now(timezone.utc)
 
         record_activity(
@@ -447,6 +474,15 @@ def create_milestone(
     touch_project(project)
     session.flush()
 
+    record_event(
+        session,
+        category='projects',
+        action='created',
+        entity_type='milestone',
+        entity_id=milestone.id,
+        principal=principal,
+    )
+    session.flush()
     return milestone
 
 
@@ -518,6 +554,14 @@ def update_milestone(
             continue
 
         setattr(milestone, field, value)
+        record_event(
+            session,
+            category='projects',
+            action='status_changed' if field == 'status' else 'updated',
+            entity_type='milestone',
+            entity_id=milestone.id,
+            principal=principal,
+        )
         changed = True
 
         description = (
