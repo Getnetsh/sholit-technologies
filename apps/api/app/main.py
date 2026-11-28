@@ -3,11 +3,14 @@ from typing import Literal
 
 from fastapi import FastAPI
 
+import app.crm_models
+
 from app.admin import router as admin_router
 from app.analytics import router as analytics_router
 from app.assistant import router as assistant_router
 from app.careers import router as careers_router
 from app.content import router as content_router
+from app.crm import router as crm_router
 from app.inquiries import initialize_local_database, router, verify_storage
 from app.request_limits import RequestLimits
 
@@ -23,6 +26,7 @@ app.add_middleware(RequestLimits)
 app.include_router(router)
 app.include_router(admin_router)
 app.include_router(analytics_router)
+app.include_router(crm_router)
 app.include_router(content_router)
 app.include_router(careers_router)
 app.include_router(assistant_router)

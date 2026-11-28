@@ -16,6 +16,7 @@ const navigation = [
     label: "Business",
     items: [
       { href: "/admin#admin-inquiries", label: "Inquiries", icon: "mail" },
+      { href: "/admin/crm", label: "CRM", icon: "team" },
       { href: "/admin/content/projects", label: "Projects", icon: "layers" },
     ],
   },
