@@ -38,12 +38,24 @@ class RequestLimits:
             return True
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http" or scope["method"] != "POST":
+        if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
 
         path = scope["path"].rstrip("/")
-        if path in {"/api/v1/contact", "/api/v1/project-inquiries"}:
+        method = scope["method"]
+
+        if path.startswith("/api/v1/admin/"):
+            group, limit, maximum = "admin", 1024 * 1024, 300
+
+            if method in {"POST", "PUT", "PATCH", "DELETE"}:
+                group, limit, maximum = "admin-write", 1024 * 1024, 60
+
+        elif method != "POST":
+            await self.app(scope, receive, send)
+            return
+
+        elif path in {"/api/v1/contact", "/api/v1/project-inquiries"}:
             group, limit, maximum = "inquiries", 32 * 1024, 30
         elif path.startswith("/api/v1/careers/") and path.endswith("/apply"):
             group, limit, maximum = "applications", 768 * 1024, 20
