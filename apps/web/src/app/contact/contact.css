@@ -33,7 +33,7 @@
 .contact-details dt, .contact-channels strong { display: block; font-weight: 780; }
 .contact-details dd { margin: .1rem 0 0; overflow-wrap: anywhere; }
 .contact-channels small { display: block; font-size: .83rem; }
-.contact-channels a:hover strong { color: #0446dc; text-decoration: underline; }
+.contact-channels a:hover strong { color: #0446dc; }
 .contact-privacy { display: grid; grid-template-columns: 2.45rem minmax(0, 1fr); align-items: start; gap: .85rem; padding: 1.2rem; background: #eaf2ff; }
 .contact-privacy svg { width: 2rem; height: 2rem; color: #1653f9; }
 .contact-privacy h2 { margin-bottom: .32rem; font-size: 1.12rem; }

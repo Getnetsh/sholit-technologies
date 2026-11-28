@@ -4,6 +4,7 @@ import Link from "next/link";
 import { HomeIcon } from "./home-icon";
 import { deliverySteps } from "./delivery-steps";
 import { projectConcepts } from "./projects/concepts";
+import { ProductShowcase } from "./product-showcase";
 
 export const metadata: Metadata = {
   alternates: { languages: { en: "/", am: "/am" } },
@@ -125,6 +126,7 @@ export default function Home() {
           <Link className="mockup-button" href="/request-a-project">Start Your Project <span aria-hidden="true">{"\u2192"}</span></Link>
         </div>
       </section>
+      <ProductShowcase />
     </main>
   );
 }
