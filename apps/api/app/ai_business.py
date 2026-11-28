@@ -40,6 +40,7 @@ from app.ai_business_service import (
     analyze_lead,
     plan_project,
 )
+from app.audit_security import record_ai_completion
 
 
 router = APIRouter(
@@ -94,10 +95,14 @@ def analyze_crm_lead(
             "CRM information is temporarily unavailable.",
         ) from error
 
-    return analyze_lead(
+    result = analyze_lead(
         lead,
         requested=payload.use_external_ai,
     )
+
+    record_ai_completion(principal, "lead", lead_id)
+
+    return result
 
 
 @router.post(
@@ -138,8 +143,12 @@ def generate_project_plan(
             "Project information is temporarily unavailable.",
         ) from error
 
-    return plan_project(
+    result = plan_project(
         project,
         progress,
         requested=payload.use_external_ai,
     )
+
+    record_ai_completion(principal, "project", project_id)
+
+    return result

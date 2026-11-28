@@ -12,6 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app import inquiries
+from app.audit_security import audit_authentication
 
 router = APIRouter(prefix="/api/v1/admin", tags=["administration"])
 bearer = HTTPBearer(auto_error=False)
@@ -25,6 +26,7 @@ def require_inquiry_access(
         raise HTTPException(403, "Your role does not allow inquiry access.")
 
 
+@audit_authentication
 def verified_user(
     credentials: HTTPAuthorizationCredentials | None,
 ) -> dict:

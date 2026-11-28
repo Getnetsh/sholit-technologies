@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.admin import bearer, verified_user
 from app.pm_models import ManagedProject, ProjectMember, ProjectTask
+from app.audit_security import record_denied_access
 
 
 PM_ADMIN_ROLES = frozenset({
@@ -96,6 +97,7 @@ def require_pm_admin(
 ) -> PMPrincipal:
 
     if not is_pm_admin(principal):
+        record_denied_access()
 
         raise HTTPException(
             status_code=403,
