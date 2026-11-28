@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { HomeTheme } from "./home-theme";
+import { LanguageSwitcher } from "./language-switcher";
 import { HomeIcon } from "./home-icon";
 import { MobileNavigation } from "./mobile-navigation";
 import { DesktopNavigation } from "./desktop-navigation";
@@ -44,10 +45,7 @@ export default function PublicSiteShell({
                   <div><input id="service-query" name="q" type="search" required maxLength={80} /><button type="submit">Search</button></div>
                 </form>
               </details>
-              <details className="header-languages">
-                <summary aria-label="Choose language">EN <span className="mockup-chevron" aria-hidden="true" /></summary>
-                <div><Link href="/">English</Link><Link href="/am" hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link></div>
-              </details>
+              <LanguageSwitcher />
               <HomeTheme />
               <Link className="header-project" href="/request-a-project">Request a Project <span aria-hidden="true">{"\u2192"}</span></Link>
             </div>
@@ -63,7 +61,7 @@ export default function PublicSiteShell({
               <Link className="header-project" href="/request-a-project">Request a Project <span aria-hidden="true">{"\u2192"}</span></Link>
             </div>
             <nav aria-label="Explore Sholit services"><h2>Explore</h2>
-              <Link href="/services">Services</Link><Link href="/solutions">Solutions</Link>
+              <Link href="/products">Products</Link><Link href="/services">Services</Link><Link href="/solutions">Solutions</Link>
               <Link href="/projects">Projects</Link><Link href="/insights">Blog &amp; Insights</Link>
             </nav>
             <nav aria-label="Company links"><h2>Company</h2>
