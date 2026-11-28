@@ -6,6 +6,7 @@ import { HomeTheme } from "./home-theme";
 import { HomeIcon } from "./home-icon";
 import { MobileNavigation } from "./mobile-navigation";
 import { DesktopNavigation } from "./desktop-navigation";
+import { LanguageSwitcher } from "./language-switcher";
 import "./globals.css";
 import "./mockup-home.css";
 import "./site-theme.css";
@@ -37,10 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   <div><input id="service-query" name="q" type="search" required maxLength={80} /><button type="submit">Search</button></div>
                 </form>
               </details>
-              <details className="header-languages">
-                <summary aria-label="Choose language">EN <span className="mockup-chevron" aria-hidden="true" /></summary>
-                <div><Link href="/">English</Link><Link href="/am" hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link></div>
-              </details>
+              <LanguageSwitcher />
               <HomeTheme />
               <Link className="header-project" href="/request-a-project">Request a Project <span aria-hidden="true">{"\u2192"}</span></Link>
             </div>

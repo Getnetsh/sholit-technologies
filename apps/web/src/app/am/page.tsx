@@ -15,7 +15,7 @@ export default function AmharicHome() {
         <div className="shell section subpage">
           <Link href="/" hrefLang="en" lang="en">English</Link>
           <nav aria-label="የሾሊት ገጾች" className="form-actions page-details">
-            <Link href="/am/about">ስለ እኛ</Link><Link href="/am/services">አገልግሎቶች</Link>
+            <Link href="/am/about">ስለ እኛ</Link><Link href="/am/services">አገልግሎቶች</Link><Link href="/am/products">ምርቶች</Link>
             <Link href="/am/projects">ፕሮጀክቶች</Link><Link href="/am/insights">ጽሑፎች</Link>
             <Link href="/am/careers">ሥራዎች</Link><Link href="/am/contact">ያግኙን</Link>
           </nav>
