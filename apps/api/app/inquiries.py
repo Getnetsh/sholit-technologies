@@ -116,6 +116,9 @@ def initialize_local_database() -> None:
             product_columns = {column["name"] for column in inspect(connection).get_columns("products")}
             if "archived" not in product_columns:
                 connection.exec_driver_sql("ALTER TABLE products ADD COLUMN archived BOOLEAN NOT NULL DEFAULT 0")
+            if "external_enabled" not in product_columns:
+                connection.exec_driver_sql("ALTER TABLE products ADD COLUMN external_enabled BOOLEAN NOT NULL DEFAULT 1")
+                connection.exec_driver_sql("UPDATE products SET external_enabled = 0 WHERE slug = 'yeneguday'")
 
 
 def verify_storage() -> None:

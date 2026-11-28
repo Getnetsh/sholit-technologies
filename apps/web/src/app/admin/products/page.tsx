@@ -19,6 +19,7 @@ type ProductRecord = {
   image_url: string | null;
   image_alt: string | null;
   availability: string | null;
+  external_enabled: boolean;
   verified: boolean;
   published: boolean;
   archived: boolean;
@@ -50,6 +51,7 @@ function ProductForm({ product }: { product?: ProductRecord }) {
       <option value="">Not confirmed</option>
       {Object.entries(availabilityLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>
+    {product?.slug === "yeneguday" ? <><input type="hidden" name="external_enabled" value="off" /><p role="note">External linking is disabled for this product in the public directory.</p></> : <label className="consent"><input name="external_enabled" type="checkbox" defaultChecked={product?.external_enabled ?? true} />Allow visitors to open this external product page in a new tab</label>}
     <label>Sort order<input name="sort_order" type="number" defaultValue={product?.sort_order ?? 0} min={0} max={100000} step={1} required /></label>
     <label className="consent"><input name="verified" type="checkbox" defaultChecked={product?.verified} />Product details and destination verified by an owner</label>
     <label className="consent"><input name="published" type="checkbox" defaultChecked={product?.published ?? true} />Show in the public product directory</label>

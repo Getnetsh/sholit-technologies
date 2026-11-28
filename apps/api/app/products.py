@@ -34,6 +34,7 @@ class Product(inquiries.Base):
     image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     image_alt: Mapped[str | None] = mapped_column(String(200), nullable=True)
     availability: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    external_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     verified: Mapped[bool] = mapped_column(Boolean, default=False)
     published: Mapped[bool] = mapped_column(Boolean, default=False)
     archived: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -57,6 +58,7 @@ class ProductInput(BaseModel):
     image_url: Annotated[str, StringConstraints(strip_whitespace=True, min_length=8, max_length=500)] | None = None
     image_alt: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
     availability: Availability | None = None
+    external_enabled: bool = True
     verified: bool = False
     published: bool = False
     sort_order: int = Field(default=0, ge=0, le=100000)
@@ -98,7 +100,7 @@ def seed_initial_products() -> None:
         now = datetime.now(timezone.utc)
         session.add_all([
             Product(slug=slug, name=name, sholit_domain=domain, destination_url=destination, benefits=[], availability=None,
-                    verified=False, published=True, sort_order=index, updated_at=now)
+                    external_enabled=slug != "yeneguday", verified=False, published=True, sort_order=index, updated_at=now)
             for index, (slug, name, domain, destination) in enumerate(INITIAL_PRODUCTS)
         ])
 
@@ -180,6 +182,8 @@ def save_product(
 ) -> ProductView:
     if data.verified and role != "super_admin":
         raise HTTPException(403, "Only a super administrator can verify product details.")
+    if slug == "yeneguday" and data.external_enabled:
+        raise HTTPException(422, "External linking is disabled for this product in the public directory.")
     approved_destination(slug, data.sholit_domain, data.destination_url)
     if data.verified:
         if data.availability is None or not data.description:

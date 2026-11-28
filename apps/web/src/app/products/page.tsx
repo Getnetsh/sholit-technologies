@@ -11,6 +11,7 @@ type Product = {
   slug: string;
   name: string;
   sholit_domain: string;
+  destination_url: string | null;
   category: string | null;
   tagline: string | null;
   description: string | null;
@@ -18,6 +19,18 @@ type Product = {
   benefits: string[];
   availability: string | null;
   verified: boolean;
+  external_enabled: boolean;
+};
+
+const directoryDescriptions: Record<string, string> = {
+  dagu: "Private messaging, voice and video calls, and online meetings.",
+  yeneta: "An offline-first way to learn Amharic Fidel, Ge’ez numerals, and the Ethiopian calendar.",
+  yeneguday: "This listing is managed by Sholit. Its external page is not linked from this directory.",
+  melaex: "Send parcels, carry cargo, and share rides with verified people.",
+  zmove: "Ride booking and driver services for Addis Ababa.",
+  zflow: "Create documents, spreadsheets, presentations, and work with PDFs online.",
+  afalig: "Browse local homes, vehicles, jobs, and marketplace listings.",
+  sholgo: "A bus travel service for discovering departures and managing journeys.",
 };
 
 export default async function ProductsPage() {
@@ -25,19 +38,24 @@ export default async function ProductsPage() {
   const products = response?.ok ? (await response.json() as { items: Product[] }).items : undefined;
   return <main id="main" className="shell section subpage public-page">
     <header className="section-intro"><div><p className="eyebrow">Sholit ecosystem</p><h1>Products</h1>
-      <p>Explore the products listed in the Sholit registry. Product information and destinations are confirmed by an administrator before launch links are enabled.</p>
+      <p>Explore products across the Sholit ecosystem. Open a product’s landing page in a new tab or view its Sholit directory profile.</p>
     </div></header>
     {!products && <p role="status">The product directory is temporarily unavailable.</p>}
     {products?.length === 0 && <p>No products have been published yet.</p>}
-    {products && <div className="service-grid page-details">
-      {products.map((product) => <article className="service public-panel" key={product.slug}>
-        <p className="eyebrow">{product.verified ? (product.availability?.replaceAll("_", " ") ?? "Availability not set") : "Details pending verification"}</p>
+    {products && <div className="product-directory page-details">
+      {products.map((product) => <article className="product-card public-panel" key={product.slug}>
+        <div className="product-card-top"><span className="product-monogram" aria-hidden="true">{product.name.slice(0, 1)}</span>
+          <span className="product-state">{product.verified ? (product.availability?.replaceAll("_", " ") ?? "Listed") : "Sholit product"}</span></div>
         {product.category && <p className="customer-category">{product.category}</p>}
-        <h2><Link href={`/products/${product.slug}`}>{product.name}</Link></h2>
-        {product.verified && product.tagline && <p>{product.tagline}</p>}
-        <p>{product.verified && product.description ? product.description : "Product details are being confirmed with the product team."}</p>
-        {product.verified && product.audience && <p><strong>For:</strong> {product.audience}</p>}
-        <Link href={`/products/${product.slug}`}>{product.verified ? "View product" : "View registry status"}</Link>
+        <h2>{product.name}</h2>
+        {product.tagline && <p className="product-tagline">{product.tagline}</p>}
+        <p className="product-description">{product.verified && product.description ? product.description : directoryDescriptions[product.slug] ?? "A product in the Sholit ecosystem."}</p>
+        <div className="product-card-actions">
+          {product.external_enabled && product.destination_url
+            ? <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">Visit {product.name}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>
+            : <span className="product-link-disabled" role="status">External link unavailable</span>}
+          <Link className="product-overview-link" href={`/products/${product.slug}`}>Product overview <span aria-hidden="true">→</span></Link>
+        </div>
       </article>)}
     </div>}
   </main>;

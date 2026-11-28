@@ -42,6 +42,7 @@ export async function saveProduct(form: FormData) {
       image_url: optional(form, "image_url"),
       image_alt: optional(form, "image_alt"),
       availability: availability || null,
+      external_enabled: form.get("external_enabled") === "on",
       verified: form.get("verified") === "on",
       published: form.get("published") === "on",
       sort_order: sortOrder,
