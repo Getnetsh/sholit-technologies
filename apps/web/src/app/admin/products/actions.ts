@@ -17,6 +17,23 @@ function safeSlug(slug: string): boolean {
   return slug.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
 }
 
+// Turn an API error response into a short message an admin can act on.
+async function errorReason(response: Response): Promise<string> {
+  try {
+    const body = await response.json() as { detail?: unknown };
+    if (typeof body.detail === "string") return body.detail.slice(0, 300);
+    if (Array.isArray(body.detail)) {
+      return body.detail.slice(0, 3).map((item: { loc?: unknown[]; msg?: string }) => {
+        const field = Array.isArray(item.loc) ? String(item.loc[item.loc.length - 1]).replaceAll("_", " ") : "field";
+        return `${field}: ${item.msg ?? "invalid value"}`;
+      }).join("; ").slice(0, 300);
+    }
+  } catch {
+    // Fall through to the generic message.
+  }
+  return `The product could not be saved (error ${response.status}).`;
+}
+
 export async function saveProduct(form: FormData) {
   const slug = value(form, "slug");
   if (!safeSlug(slug)) redirect("/admin/products?error=slug");
@@ -49,7 +66,10 @@ export async function saveProduct(form: FormData) {
       sort_order: sortOrder,
     }),
   });
-  redirect(`/admin/products?${response?.ok ? `saved=${encodeURIComponent(slug)}` : response?.status === 403 ? "error=permissions" : "error=save"}`);
+  if (response?.ok) redirect(`/admin/products?saved=${encodeURIComponent(slug)}`);
+  if (response?.status === 403) redirect("/admin/products?error=permissions");
+  const reason = response ? await errorReason(response) : "The product service did not respond. Try again.";
+  redirect(`/admin/products?error=save&reason=${encodeURIComponent(reason)}`);
 }
 
 export async function deleteProduct(form: FormData) {
