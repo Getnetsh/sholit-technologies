@@ -34,7 +34,8 @@ const navigation = [
     label: "Administration",
     items: [
       { href: "/admin/site-content", label: "Site content", icon: "book" },
-      { href: "/admin/staff", label: "Staff accounts", icon: "team" },
+      { href: "/admin/staff", label: "Users & support", icon: "team" },
+      { href: "/admin/email", label: "Email", icon: "mail" },
     ],
   },
 ];

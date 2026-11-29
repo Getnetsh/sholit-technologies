@@ -48,7 +48,8 @@ upsert WEB_BIND_PORT "$WEB_BIND_PORT"
 upsert API_BIND_PORT "$API_BIND_PORT"
 # Keep resume uploads fail-closed until a private malware scanner is configured.
 upsert RESUME_SCAN_REQUIRED true
-docker compose --parallel 1 -p sholit up -d --build --remove-orphans
+# Read server-only settings (email credentials etc.) from the .env kept outside the synced source.
+docker compose --env-file "$REMOTE_ROOT/.env" --parallel 1 -p sholit up -d --build --remove-orphans
 for attempt in $(seq 1 60); do
   if curl -fsS http://127.0.0.1:"$API_BIND_PORT"/ready >/dev/null \
     && curl -fsS http://127.0.0.1:"$WEB_BIND_PORT"/ >/dev/null; then

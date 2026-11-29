@@ -8,3 +8,8 @@
 .product-colour-field input[type="color"] { width: 4rem; height: 2.5rem; padding: .15rem; }
 .product-admin-form small { color: var(--muted, #8aa0bb); }
 @media (max-width: 560px) { .product-image-field { grid-template-columns: 1fr; } }
+.project-icon-picker { display: flex !important; flex-wrap: wrap; gap: .4rem !important; }
+.project-icon-picker label { display: grid; width: 2.6rem; height: 2.6rem; place-items: center; border: 1px solid var(--line, #35547b66); border-radius: .55rem; cursor: pointer; }
+.project-icon-picker label:has(input:checked) { border-color: #3d9bff; background: #3d9bff22; box-shadow: 0 0 0 2px #3d9bff55; }
+.project-icon-picker input { position: absolute; opacity: 0; pointer-events: none; }
+.project-icon-picker svg { width: 1.3rem; height: 1.3rem; }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ShareProductButton } from "./products/share-product-button";
+import { ClampedText } from "./clamped-text";
 
 type ProductCarouselItem = {
   slug: string; name: string; description: string; category?: string;
@@ -114,7 +115,7 @@ export function ProductCarousel({ products, locale }: { products: ProductCarouse
         <div className="product-showcase-card-content">
           {product.category && <p className="customer-category">{product.category}</p>}
           <h3><Link href={product.detailPath}>{product.name}</Link></h3>
-          <p>{product.description}</p>
+          <ClampedText text={product.description} locale={locale} />
           <div className="product-showcase-card-actions">
             {product.actionPath && <Link className="button" href={product.actionPath} target={product.external ? "_blank" : undefined} rel={product.external ? "noopener noreferrer" : undefined}>{product.actionLabel}{product.external && <span aria-hidden="true"> ↗</span>}{product.external && <span className="visually-hidden"> (opens in a new tab)</span>}</Link>}
             {!product.actionPath && <Link className="product-overview-link" href={product.detailPath}>{am ? "የምርት መግለጫ" : "Product overview"} <span aria-hidden="true">→</span></Link>}

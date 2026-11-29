@@ -323,3 +323,12 @@ h3 { font-size: 1.25rem; }
 .project-review-group .form-review {
   gap: .65rem;
 }
+
+/* Card descriptions: three lines, then "Read more" (see clamped-text.tsx). */
+.clamped-text > p { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: .25rem; }
+.clamped-text.is-expanded > p { display: block; overflow: visible; animation: clamped-reveal .25s ease; }
+.clamped-text-toggle { display: inline-flex; align-items: center; gap: .15rem; margin: 0 0 .5rem; padding: .1rem 0; border: 0; background: none; color: #3d9bff; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.clamped-text-toggle:hover { text-decoration: underline; }
+.clamped-text-toggle:focus-visible { outline: 2px solid #3d9bff; outline-offset: 2px; border-radius: 4px; }
+@keyframes clamped-reveal { from { opacity: .6; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .clamped-text.is-expanded > p { animation: none; } }

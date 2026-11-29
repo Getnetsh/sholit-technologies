@@ -17,9 +17,10 @@ type InvitedAccount = {
 type PasswordAccount = {
   id: string; email: string; name: string | null; role: StaffRole; active: boolean; must_change_password: boolean;
   last_sign_in_at: string | null; created_at: string; is_self: boolean;
+  failed_attempts: number; locked_until: string | null; active_sessions: number;
 };
 type Listing<T> = { items: T[]; viewer_role: StaffRole; assignable_roles: StaffRole[] };
-type Query = Partial<Record<"invited" | "created" | "updated" | "removed" | "reset" | "deactivated" | "activated" | "error", string>>;
+type Query = Partial<Record<"invited" | "created" | "updated" | "removed" | "reset" | "deactivated" | "activated" | "error" | "q", string>>;
 
 const ERRORS: Record<string, string> = {
   permissions: "Your role can’t make that change. Only a super admin can grant or change administrator access, and nobody can change their own role or deactivate themselves.",
@@ -121,19 +122,28 @@ export default async function StaffAccountsPage({ searchParams }: { searchParams
       </section>
 
       <section className="staff-panel" aria-labelledby="team-title">
-        <h2 id="team-title">Team</h2>
+        <div className="staff-team-heading">
+          <h2 id="team-title">All users</h2>
+          <form method="get" className="staff-search" role="search">
+            <label><span className="visually-hidden">Search users</span><input name="q" type="search" defaultValue={query.q ?? ""} maxLength={100} placeholder="Search name or email" /></label>
+            <button className="staff-button staff-button-quiet" type="submit">Search</button>
+          </form>
+        </div>
         {logins.items.length === 0 ? <p className="staff-muted">No password accounts yet. Add the first one above.</p> : <div className="staff-table-wrap">
           <table>
-            <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last sign-in</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last sign-in</th><th scope="col">Signed in on</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
             <tbody>
-              {logins.items.map((account) => <tr key={account.id}>
-                <td><strong>{account.name ?? account.email}</strong>{account.is_self && <span className="staff-you"> (you)</span>}{account.name && <><br /><span className="staff-subtle-link">{account.email}</span></>}</td>
+              {logins.items.filter((account) => !query.q || `${account.name ?? ""} ${account.email}`.toLowerCase().includes(query.q.toLowerCase().trim())).map((account) => <tr key={account.id}>
+                <td><Link className="staff-user-link" href={`/admin/staff/${account.id}`}><strong>{account.name ?? account.email}</strong></Link>{account.is_self && <span className="staff-you"> (you)</span>}{account.name && <><br /><span className="staff-subtle-link">{account.email}</span></>}</td>
                 <td><span className={`staff-role staff-role-${account.role}`}>{ROLE_DETAILS[account.role].label}</span></td>
                 <td>{!account.active ? <span className="staff-status staff-status-inactive">Deactivated</span>
+                  : account.locked_until ? <span className="staff-status staff-status-inactive">Locked</span>
                   : account.must_change_password ? <span className="staff-status staff-status-invited">Temporary password</span>
                     : <span className="staff-status staff-status-active">Active</span>}</td>
                 <td>{formatDate(account.last_sign_in_at)}</td>
+                <td>{account.active_sessions} {account.active_sessions === 1 ? "device" : "devices"}</td>
                 <td>{canManage(account) ? <div className="staff-actions">
+                  <Link className="staff-button" href={`/admin/staff/${account.id}`}>Details</Link>
                   <form className="staff-row-form" action={updatePasswordAccount}>
                     <input type="hidden" name="id" value={account.id} />
                     <input type="hidden" name="email" value={account.email} />
@@ -163,7 +173,7 @@ export default async function StaffAccountsPage({ searchParams }: { searchParams
                       <button className="staff-button" type="submit">Set</button>
                     </form>
                   </details>
-                </div> : <span className="staff-muted">{account.is_self ? <Link href="/admin/account">Change your password</Link> : "Super admin only"}</span>}</td>
+                </div> : <span className="staff-muted"><Link href={`/admin/staff/${account.id}`}>View details</Link></span>}</td>
               </tr>)}
             </tbody>
           </table>

@@ -4,6 +4,7 @@ import { apiRequest } from "../../content-api";
 import { siteCopy } from "../../site-copy-server";
 import { cardBackground, productLinks, productText, type Product } from "../../products/product-display";
 import { ShareProductButton } from "../../products/share-product-button";
+import { ClampedText } from "../../clamped-text";
 
 export const metadata: Metadata = { title: "ምርቶች | ሾሊት ቴክኖሎጂስ", description: "የሾሊት ምህዳር ውስጥ ያሉ ምርቶችን ያስሱ።", alternates: { languages: { am: "/am/products", en: "/products" } } };
 
@@ -24,7 +25,7 @@ export default async function AmharicProductsPage() {
         <div className="product-card-preview" style={cardBackground(product)}>{product.image_url && <img className="product-card-preview-image" src={product.image_url} alt={product.image_alt ?? ""} />}<span className="product-card-preview-shade" aria-hidden="true" />
           <div className="product-card-preview-top"><span className="product-icon-frame" aria-hidden="true">{product.logo_url ? <img className="product-icon" src={product.logo_url} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}</span><span className="product-state">{hasLandingPage ? "የምርት ድረ ገጽ" : "በቅርቡ ይመጣል"}</span></div>
         </div><div className="product-card-content">{category && <p className="customer-category">{category}</p>}
-          <h2>{product.name}</h2>{tagline && <p className="product-tagline">{tagline}</p>}<p className="product-description">{description}</p>
+          <h2>{product.name}</h2>{tagline && <p className="product-tagline">{tagline}</p>}<ClampedText className="product-description" text={description} locale="am" />
           <div className="product-card-actions">{launchable
             ? <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (በአዲስ ትር ይከፈታል)</span></a>
             : !hasLandingPage ? <Link className="button" href={`/am/products/${product.slug}/coming-soon`}>በቅርቡ ይመጣል <span aria-hidden="true">→</span></Link> : <span className="product-link-disabled" role="status">ውጫዊ አገናኙ አልተከፈተም</span>}

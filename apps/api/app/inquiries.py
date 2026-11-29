@@ -9,7 +9,7 @@ from sqlalchemy import JSON, DateTime, String, Uuid, create_engine, inspect, sel
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
-from app.notifications import InquiryKind, notify_staff
+from app.notifications import InquiryKind, confirm_to_visitor, notify_staff
 
 router = APIRouter(prefix="/api/v1", tags=["inquiries"])
 engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///./sholit.db"), pool_pre_ping=True)
@@ -99,13 +99,15 @@ def request_project(inquiry: Project, background_tasks: BackgroundTasks) -> Rece
 def store_and_notify(kind: InquiryKind, inquiry: Inquiry, background_tasks: BackgroundTasks) -> Receipt:
     receipt = store(kind, inquiry)
     background_tasks.add_task(notify_staff, kind, receipt.reference)
+    background_tasks.add_task(confirm_to_visitor, kind, receipt.reference, inquiry.name, inquiry.email)
     return receipt
 
 
 def initialize_local_database() -> None:
     if engine.url.get_backend_name() == "sqlite":
-        from app import careers, content, media, products  # Register all local tables before create_all.
+        from app import careers, content, media, products, staff_support  # Register all local tables before create_all.
         from app.product_defaults import NEW_COLUMNS, backfill_statements
+        from app import content_defaults
 
         had_product_table = inspect(engine).has_table("products")
         Base.metadata.create_all(engine)
@@ -127,6 +129,10 @@ def initialize_local_database() -> None:
             if "external_enabled" not in product_columns:
                 connection.exec_driver_sql("ALTER TABLE products ADD COLUMN external_enabled BOOLEAN NOT NULL DEFAULT 1")
                 connection.exec_driver_sql("UPDATE products SET external_enabled = 0 WHERE slug = 'yeneguday'")
+            entry_columns = {column["name"] for column in inspect(connection).get_columns("content_entries")}
+            for name, column_type in content_defaults.NEW_COLUMNS.items():
+                if name not in entry_columns:
+                    connection.exec_driver_sql(f"ALTER TABLE content_entries ADD COLUMN {name} {column_type}")
             for name, column_type in NEW_COLUMNS.items():
                 if name not in product_columns:
                     connection.exec_driver_sql(f"ALTER TABLE products ADD COLUMN {name} {column_type}")
@@ -151,6 +157,16 @@ def initialize_local_database() -> None:
                     "UPDATE products SET landing_page_available = 1 "
                     "WHERE slug IN ('yeneta', 'zmove', 'zflow') AND destination_url IS NOT NULL"
                 )
+                connection.exec_driver_sql(
+                    "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
+                )
+            revision = "0016_project_cards"
+            already_applied = connection.exec_driver_sql(
+                "SELECT 1 FROM sholit_data_migrations WHERE revision = ?", (revision,)
+            ).first()
+            if not already_applied:
+                for statement, params in content_defaults.seed_statements("sqlite", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")):
+                    connection.exec_driver_sql(statement, params)
                 connection.exec_driver_sql(
                     "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
                 )

@@ -3,33 +3,29 @@ import os
 from typing import Literal
 from uuid import UUID
 
-import httpx
+from app import email_service, email_templates
 
 logger = logging.getLogger(__name__)
 InquiryKind = Literal["contact", "project"]
+LABELS = {"contact": "contact message", "project": "project inquiry"}
 
 
 def notify_staff(kind: InquiryKind, reference: UUID) -> None:
-    """Send a reference-only alert after an inquiry is committed."""
-    key = os.getenv("RESEND_API_KEY", "").strip()
-    sender = os.getenv("SHOLIT_NOTIFICATION_FROM", "").strip()
+    """Send a reference-only alert after an inquiry is committed (no visitor details leave the inbox)."""
     recipient = os.getenv("SHOLIT_NOTIFICATION_TO", "").strip()
-    if not (key and sender and recipient):
+    if not (recipient and email_service.configured()):
         return
-
-    label = "contact message" if kind == "contact" else "project inquiry"
-    try:
-        response = httpx.post(
-            "https://api.resend.com/emails",
-            headers={"Authorization": f"Bearer {key}", "Idempotency-Key": f"sholit-inquiry-{reference}"},
-            json={
-                "from": sender,
-                "to": [recipient],
-                "subject": f"Sholit received a new {label}",
-                "text": f"Open the Sholit staff inbox to review the new {label}.\nReference: {reference}",
-            },
-            timeout=5,
-        )
-        response.raise_for_status()
-    except httpx.HTTPError:
+    email = email_templates.render("staff_inquiry_alert", {
+        "reference": reference, "topic": LABELS[kind], "url": f"{email_templates.SITE}/admin"})
+    if not email_service.send_quietly(recipient, email, idempotency_key=f"sholit-inquiry-{reference}"):
         logger.warning("Could not send inquiry notification for reference %s", reference)
+
+
+def confirm_to_visitor(kind: InquiryKind, reference: UUID, name: str, address: str) -> None:
+    """Tell the visitor their message arrived, with a short reference they can quote."""
+    if not email_service.configured():
+        return
+    email = email_templates.render("inquiry_receipt", {
+        "name": name.split()[0] if name.strip() else "", "reference": str(reference).split("-")[0].upper(),
+        "topic": LABELS[kind]})
+    email_service.send_quietly(address, email, idempotency_key=f"sholit-receipt-{reference}")

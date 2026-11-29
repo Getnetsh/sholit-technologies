@@ -17,14 +17,15 @@ const pageTitles: Record<string, string> = {
   "/admin/content/careers": "Careers",
   "/admin/applications": "Applications",
   "/admin/account": "My account",
-  "/admin/staff": "Staff accounts",
+  "/admin/staff": "Users & support",
+  "/admin/email": "Email",
   "/admin/site-content": "Site content",
 };
 
 export default function AdminHeader({ name }: { name: string }) {
   const pathname = usePathname();
 
-  const title = pageTitles[pathname] ?? "Administration";
+  const title = pageTitles[pathname] ?? (pathname.startsWith("/admin/staff/") ? "User details" : "Administration");
 
   return (
     <header className="sholit-admin-header">
