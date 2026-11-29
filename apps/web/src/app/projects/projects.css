@@ -46,7 +46,7 @@
 .projects-card-copy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: .18rem .1rem .2rem 0; }
 .projects-card-copy .project-sector { max-width: 100%; margin-bottom: .4rem; padding: .2rem .55rem; border-radius: 999px; background: #e7eeff; color: #1631b2; font-size: .73rem; font-weight: 750; overflow-wrap: anywhere; }
 .projects-card h3 { font-size: clamp(1rem, 1.35vw, 1.24rem); line-height: 1.1; letter-spacing: -.025em; }
-.projects-card-copy > p:not(.project-sector) { margin-top: .35rem; font-size: .87rem; }
+.projects-card-copy > p:not(.project-sector), .projects-card-copy .clamped-text > p { margin-top: .35rem; font-size: .87rem; }
 .project-technologies { display: flex; gap: .28rem; flex-wrap: wrap; margin: .55rem 0 .45rem; padding: 0; list-style: none; }
 .project-technologies li { padding: .22rem .38rem; border-radius: .38rem; background: #eff4fc; color: #214476; font-size: .71rem; font-weight: 650; }
 .projects-card-copy > a { display: inline-block; margin-top: auto; padding-top: .35rem; color: #0646ed; font-size: .83rem; font-weight: 750; text-decoration: none; }
@@ -69,3 +69,7 @@
   .projects-capabilities svg { width: 1.35rem; height: 1.35rem; }
   .projects-capabilities li { font-size: .78rem; padding-inline: .45rem; }
 }
+.project-tile-picture { padding: 0; }
+.project-tile-picture::before { display: none; }
+.project-tile-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.projects-card-copy .clamped-text-toggle { color: #0646ed; font-size: .8rem; }

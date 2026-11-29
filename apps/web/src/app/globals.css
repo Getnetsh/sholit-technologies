@@ -4,6 +4,8 @@
   --blue: #0066cc;
   --cyan: #00a8ef;
   --orange: #ff8800;
+  --brand-mark-cyan: #20adf3;
+  --brand-mark-orange: #ffab24;
   --ink: #f8fafc;
   --paper: #061b40;
   --muted: #425773;
@@ -28,7 +30,8 @@ section { scroll-margin-top: 1rem; }
 .site-header { background: #fff; border-bottom: 1px solid var(--line); }
 .header-inner, .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
 .wordmark { display: inline-flex; align-items: center; gap: .7rem; font-size: 1.45rem; font-weight: 800; line-height: 1; text-decoration: none; }
-.brand-mark { display: grid; place-items: center; width: 2.5rem; aspect-ratio: 1; border-radius: .7rem; background: var(--navy); color: #64dbff; }
+.brand-mark { position: relative; display: grid; place-items: center; flex: 0 0 auto; width: 3.2rem; height: 2.9rem; background: transparent; color: var(--brand-mark-cyan); font-size: 3rem; font-weight: 900; font-style: italic; line-height: 1; }
+.brand-mark::after { position: absolute; inset: 52% 0 10%; content: ""; border: .19rem solid var(--brand-mark-orange); border-top-color: transparent; border-radius: 50%; transform: rotate(-28deg); }
 .brand-detail { display: block; margin-top: .3rem; font-size: .68rem; font-weight: 650; letter-spacing: .12em; }
 .header-inner nav { display: flex; flex-wrap: wrap; gap: clamp(.9rem, 3vw, 2.5rem); }
 .header-inner nav a, .site-footer a { color: var(--muted); text-decoration: none; }
@@ -323,3 +326,12 @@ h3 { font-size: 1.25rem; }
 .project-review-group .form-review {
   gap: .65rem;
 }
+
+/* Card descriptions: three lines, then "Read more" (see clamped-text.tsx). */
+.clamped-text > p { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: .25rem; }
+.clamped-text.is-expanded > p { display: block; overflow: visible; animation: clamped-reveal .25s ease; }
+.clamped-text-toggle { display: inline-flex; align-items: center; gap: .15rem; margin: 0 0 .5rem; padding: .1rem 0; border: 0; background: none; color: #3d9bff; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.clamped-text-toggle:hover { text-decoration: underline; }
+.clamped-text-toggle:focus-visible { outline: 2px solid #3d9bff; outline-offset: 2px; border-radius: 4px; }
+@keyframes clamped-reveal { from { opacity: .6; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .clamped-text.is-expanded > p { animation: none; } }

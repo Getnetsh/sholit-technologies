@@ -9,7 +9,8 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const signedIn = Boolean(await getStaffSession());
+  const session = await getStaffSession();
+  const signedIn = Boolean(session);
 
   if (!signedIn) {
     return (
@@ -24,7 +25,7 @@ export default async function AdminLayout({
       <AdminSidebar />
 
       <div className="admin-workspace sholit-admin-workspace">
-        <AdminHeader />
+        <AdminHeader name={session?.name ?? session?.email ?? "Staff Workspace"} />
 
         <div className="sholit-admin-content">
           {children}

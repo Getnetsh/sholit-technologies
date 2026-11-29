@@ -36,10 +36,41 @@ def test_job_publication_controls_applications_and_preserves_received_resumes(mo
 
 
 def test_assistant_uses_public_facts_without_provider_configuration(monkeypatch):
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("AI_API_KEY", raising=False)
     english = chat(Question(message="What software can we build?"))
     amharic = chat(Question(message="ስለ ፕሮጀክት መረጃ", language="am"))
     unknown = chat(Question(message="Where is your office?"))
     assert "/services/custom-software" in english.links
     assert "/request-a-project" in amharic.links
     assert unknown.links == ["/contact"]
+
+
+def test_concept_projects_are_seeded_once_and_editable_like_any_project(monkeypatch):
+    engine = create_engine("sqlite://")
+    monkeypatch.setattr(inquiries, "engine", engine)
+    inquiries.initialize_local_database()
+    projects = content.public_entries("projects", page_size=100).items
+    assert [item.slug for item in projects][:2] == ["timetable-generator", "addisgo-platform"]
+    timetable = projects[0]
+    assert timetable.section == "concept" and timetable.icon == "calendar" and timetable.card_color == "ocean"
+    assert timetable.categories == ["web", "enterprise"] and timetable.link_url == "/services/custom-software"
+
+    edited = content.EntryInput(**{**timetable.model_dump(exclude={"slug", "kind", "updated_at"}),
+                                   "title": "Campus Scheduler", "icon": "clock", "card_background": "#224466",
+                                   "image_url": "/media/0b6f2f8e-3c1a-4c1e-9a55-0d0d0d0d0d0d", "sort_order": 1})
+    content.save_entry("projects", "timetable-generator", edited)
+    case_study = content.EntryInput(title="Live case", summary="Delivered", body="Story", published=True, section="case_study", sort_order=0)
+    content.save_entry("projects", "live-case", case_study)
+    ordered = [item.slug for item in content.public_entries("projects", page_size=100).items]
+    assert ordered[:2] == ["live-case", "timetable-generator"]
+    assert content.public_entry("projects", "timetable-generator").title == "Campus Scheduler"
+
+    content.delete_entry("projects", "addisgo-platform")
+    inquiries.initialize_local_database()  # A restart must not bring deleted concepts back.
+    assert "addisgo-platform" not in [item.slug for item in content.public_entries("projects", page_size=100).items]
+
+    for bad in ({"icon": "skull"}, {"card_color": "neon"}, {"categories": ["games"]}, {"link_url": "javascript:alert(1)"},
+                {"image_url": "/../secret"}, {"card_background": "blue"}, {"section": "other"}):
+        with pytest.raises(ValueError):
+            content.EntryInput(title="x", summary="x", body="x", **bad)
+    engine.dispose()

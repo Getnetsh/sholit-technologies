@@ -5,7 +5,7 @@ import { InquiryReceipt } from "../../../inquiry-receipt";
 import { submitInquiry } from "../../../[section]/submit-inquiry";
 
 export function ProductInterestForm({ productName, locale = "en" }: { productName: string; locale?: "en" | "am" }) {
-  const [result, action, pending] = useActionState(submitInquiry.bind(null, "contact"), { success: false, message: "" });
+  const [result, action, pending] = useActionState(submitInquiry.bind(null, "contact", "en"), { success: false, message: "" });
   const am = locale === "am";
   const message = am && result.message ? result.message.includes("received") ? "ጥያቄዎ ደርሶናል።" : result.message.includes("required") ? "አስፈላጊ መረጃዎችን ያረጋግጡ፣ ትክክለኛ ኢሜይል ያስገቡ እና ፈቃድዎን ያረጋግጡ።" : result.message.includes("Too many") ? "ብዙ ጥያቄዎች ተልከዋል። አንድ ደቂቃ ጠብቀው እንደገና ይሞክሩ።" : result.message.includes("confirm") ? "ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።" : "የጥያቄ አገልግሎቱ ለጊዜው አይገኝም። ቆይተው ይሞክሩ።" : result.message;
 

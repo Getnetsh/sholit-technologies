@@ -46,6 +46,6 @@ if ($LASTEXITCODE -eq 0) { git push origin main }
 | Supabase | Provision PostgreSQL and Supabase Auth. Create staff accounts and assign roles using the [README](../README.md). |
 | Render | Deploy the API. Set `DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`. Apply Alembic migrations before starting the API. |
 | Vercel | Deploy `apps/web` from GitHub. Set `SHOLIT_API_URL`, `SHOLIT_SITE_URL`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`. |
-| OpenAI | Optional. Set `OPENAI_API_KEY` and `OPENAI_MODEL` in Render's API environment. |
+| AI provider | Optional. Set `AI_PROVIDER=enabled`, `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` in Render's API environment. |
 
 See the [deployment guide](deployment.md) for start commands and the checks to complete before collecting customer or applicant data. Verify the deployed site with fictional submissions, then upload the approved logo and publish verified company content.
