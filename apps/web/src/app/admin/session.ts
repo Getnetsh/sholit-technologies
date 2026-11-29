@@ -4,15 +4,59 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { verifyStaffToken } from "./session-verification";
 
+const API = () => process.env.SHOLIT_API_URL ?? "http://localhost:8000";
+
+function setSessionCookie(jar: Awaited<ReturnType<typeof cookies>>, token: string, seconds: number) {
+  jar.set("sholit_admin_session", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: seconds,
+    path: "/admin",
+  });
+}
+
+/** Sign in with a built-in Sholit password account. Returns "failed" to let Supabase try next. */
+async function passwordSignIn(email: string, password: string): Promise<"failed" | "locked" | "unavailable" | { token: string; expiresIn: number; mustChange: boolean }> {
+  try {
+    const response = await fetch(new URL("/api/v1/auth/login", API()), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (response.status === 429) return "locked";
+    if (response.status === 401 || response.status === 422) return "failed";
+    if (!response.ok) return "unavailable";
+    const session = await response.json();
+    if (typeof session.access_token !== "string" || typeof session.expires_in !== "number") return "unavailable";
+    return { token: session.access_token, expiresIn: session.expires_in, mustChange: session.must_change_password === true };
+  } catch {
+    return "unavailable";
+  }
+}
+
 export async function signIn(form: FormData) {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   const email = form.get("email");
   const password = form.get("password");
-  if (!url?.startsWith("https://") || !key || typeof email !== "string" || typeof password !== "string") {
+  if (typeof email !== "string" || typeof password !== "string" || email.length > 254 || password.length > 1024) {
     redirect("/admin?error=signin");
   }
-  if (email.length > 254 || password.length > 1024) redirect("/admin?error=signin");
+
+  const jar = await cookies();
+  const local = await passwordSignIn(email.trim(), password);
+  if (typeof local === "object") {
+    setSessionCookie(jar, local.token, Math.min(Math.floor(local.expiresIn), 8 * 3600));
+    redirect(local.mustChange ? "/admin/account?first=1" : "/admin");
+  }
+  if (local === "locked") redirect("/admin?error=locked");
+
+  // Fall back to Supabase accounts when that provider is configured.
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!url?.startsWith("https://") || !key) redirect(`/admin?error=${local === "unavailable" ? "unavailable" : "signin"}`);
 
   let token: unknown;
   let expiresIn: unknown;
@@ -35,18 +79,10 @@ export async function signIn(form: FormData) {
   if (typeof token !== "string" || typeof expiresIn !== "number" || !Number.isFinite(expiresIn) || expiresIn < 1) {
     redirect("/admin?error=signin");
   }
-  const jar = await cookies();
   if (!(await verifyStaffToken(token))) {
     redirect("/admin?error=signin");
   }
-
-  jar.set("sholit_admin_session", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: Math.min(Math.floor(expiresIn), 3600),
-    path: "/admin",
-  });
+  setSessionCookie(jar, token, Math.min(Math.floor(expiresIn), 3600));
   redirect("/admin");
 }
 
@@ -62,19 +98,54 @@ export async function signOut() {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
   });
-  if (token && url?.startsWith("https://") && key) {
-    try {
+  try {
+    if (token?.startsWith("sl_")) {
+      await fetch(new URL("/api/v1/auth/logout", API()), {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(4000),
+        redirect: "error",
+      });
+    } else if (token && url?.startsWith("https://") && key) {
       await fetch(new URL("/auth/v1/logout?scope=local", url), {
         method: "POST",
         headers: { apikey: key, Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(4000),
         redirect: "error",
       });
-    } catch {
-      // The local browser session is cleared even if the provider is unreachable.
     }
+  } catch {
+    // The browser session is cleared even if the server is unreachable.
   }
   redirect("/admin");
+}
+
+/** Change the password of a built-in account; other sessions are signed out by the API. */
+export async function changeOwnPassword(form: FormData) {
+  const current = form.get("current_password");
+  const password = form.get("password");
+  const confirmation = form.get("confirmation");
+  const token = (await cookies()).get("sholit_admin_session")?.value;
+  if (!token) redirect("/admin");
+  if (typeof current !== "string" || typeof password !== "string" || password !== confirmation) redirect("/admin/account?error=mismatch");
+  if (password.length < 12 || password.length > 1024) redirect("/admin/account?error=short");
+  let status = 0;
+  try {
+    const response = await fetch(new URL("/api/v1/auth/password", API()), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ current_password: current, new_password: password }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+      redirect: "error",
+    });
+    status = response.status;
+  } catch {
+    redirect("/admin/account?error=unavailable");
+  }
+  if (status === 204) redirect("/admin/account?changed=1");
+  redirect(`/admin/account?error=${status === 403 ? "current" : status === 401 ? "session" : status === 429 ? "rate" : "unavailable"}`);
 }
 
 export async function requestPasswordReset(form: FormData) {

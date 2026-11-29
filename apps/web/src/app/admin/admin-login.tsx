@@ -71,11 +71,7 @@ export default function AdminLogin({
             </p>
           )}
 
-          {!configured ? (
-            <p role="alert" className="enterprise-login-error">
-              Administration sign-in is unavailable.
-            </p>
-          ) : (
+          {(
             <form action={signIn} className="enterprise-login-form">
               <label htmlFor="admin-email">
                 Email address
@@ -119,7 +115,9 @@ export default function AdminLogin({
                 <p role="alert" className="enterprise-login-error">
                   {error === "unavailable"
                     ? "The sign-in service is temporarily unavailable."
-                    : "Sign-in failed. Check your email and password."}
+                    : error === "locked"
+                      ? "Too many failed attempts. Wait 15 minutes and try again, or ask a super admin to reset your password."
+                      : "Sign-in failed. Check your email and password."}
                 </p>
               )}
 
@@ -132,10 +130,16 @@ export default function AdminLogin({
             </form>
           )}
 
+          <details className="enterprise-login-recovery">
+            <summary>Forgot your password?</summary>
+            <p>
+              Ask a super admin or admin to set a temporary password for you
+              from Staff accounts. You’ll choose a new one when you sign in.
+            </p>
           {configured && (
-            <details className="enterprise-login-recovery">
-              <summary>Forgot your password?</summary>
+            <>
 
+              <p>If you were invited by email, you can get a reset link instead:</p>
               <form
                 action={requestPasswordReset}
                 className="enterprise-login-form"
@@ -160,8 +164,9 @@ export default function AdminLogin({
                   Send reset link
                 </button>
               </form>
-            </details>
+            </>
           )}
+          </details>
 
           <div className="enterprise-login-footer">
             Authorized personnel only

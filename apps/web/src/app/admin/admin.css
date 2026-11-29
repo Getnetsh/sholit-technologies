@@ -1590,3 +1590,6 @@
     justify-content: flex-start;
   }
 }
+
+a.sholit-admin-profile { color: inherit; text-decoration: none; border-radius: 10px; }
+a.sholit-admin-profile:hover strong { text-decoration: underline; }

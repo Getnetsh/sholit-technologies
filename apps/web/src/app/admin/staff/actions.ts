@@ -49,3 +49,52 @@ export async function changeStaffRole(form: FormData) {
   if (!response?.ok) redirect(`/admin/staff?error=${errorCode(response?.status)}`);
   redirect(`/admin/staff?${role ? "updated" : "removed"}=${encodeURIComponent(email.slice(0, 254))}`);
 }
+
+function loginError(status: number | undefined) {
+  return status === 422 ? "details" : errorCode(status);
+}
+
+export async function createPasswordAccount(form: FormData) {
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const name = String(form.get("name") ?? "").trim().slice(0, 120);
+  const role = String(form.get("role") ?? "");
+  const password = String(form.get("password") ?? "");
+  if (!email || email.length > 254 || !email.includes("@") || !isStaffRole(role)) redirect("/admin/staff?error=email");
+  if (password.length < 12 || password.length > 1024) redirect("/admin/staff?error=password");
+  const response = await apiRequest("/api/v1/admin/staff-logins", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await token()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, name: name || null, role, password }),
+  }, 12000);
+  if (response?.status !== 201) redirect(`/admin/staff?error=${loginError(response?.status)}`);
+  redirect(`/admin/staff?created=${encodeURIComponent(email)}`);
+}
+
+export async function updatePasswordAccount(form: FormData) {
+  const id = String(form.get("id") ?? "");
+  const email = String(form.get("email") ?? "").slice(0, 254);
+  const intent = String(form.get("intent") ?? "");
+  if (!UUID.test(id)) redirect("/admin/staff?error=unavailable");
+  let change: Record<string, unknown>;
+  if (intent === "role") {
+    const role = String(form.get("role") ?? "");
+    if (!isStaffRole(role)) redirect("/admin/staff?error=unavailable");
+    change = { role };
+  } else if (intent === "password") {
+    const password = String(form.get("password") ?? "");
+    if (password.length < 12 || password.length > 1024) redirect("/admin/staff?error=password");
+    change = { password, active: true };
+  } else if (intent === "deactivate" || intent === "activate") {
+    change = { active: intent === "activate" };
+  } else {
+    redirect("/admin/staff?error=unavailable");
+  }
+  const response = await apiRequest(`/api/v1/admin/staff-logins/${id}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${await token()}`, "Content-Type": "application/json" },
+    body: JSON.stringify(change),
+  }, 12000);
+  if (!response?.ok) redirect(`/admin/staff?error=${loginError(response?.status)}`);
+  const outcome = intent === "password" ? "reset" : intent === "role" ? "updated" : intent === "deactivate" ? "deactivated" : "activated";
+  redirect(`/admin/staff?${outcome}=${encodeURIComponent(email)}`);
+}
