@@ -8,11 +8,11 @@ import AdminTheme from "./admin-theme";
 const pageTitles: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/crm": "CRM",
-  "/admin/projects": "Projects",
+  "/admin/projects": "Project management",
   "/admin/ai": "AI Intelligence",
   "/admin/audit": "Audit Logs",
   "/admin/products": "Products",
-  "/admin/content/projects": "Portfolio",
+  "/admin/content/projects": "Project content",
   "/admin/content/insights": "Blog & Insights",
   "/admin/content/careers": "Careers",
   "/admin/applications": "Applications",

@@ -7,7 +7,7 @@ import { isAmharicPath, localizedHref, mainLinks, navigationState } from "./navi
 import { HomeTheme } from "./home-theme";
 import { LanguageSwitcher } from "./language-switcher";
 
-export function MobileNavigation() {
+export function MobileNavigation({ cta }: { cta: string | null }) {
   const menu = useRef<HTMLDetailsElement>(null);
   const path = usePathname();
   const am = isAmharicPath(path);
@@ -27,7 +27,7 @@ export function MobileNavigation() {
           <LanguageSwitcher onNavigate={close} />
           <HomeTheme />
         </div>
-        <Link className="header-project" href={localizedHref("/request-a-project", am)} onClick={close}>{am ? "ፕሮጀክት ይጠይቁ" : "Request a Project"}</Link>
+        {cta && <Link className="header-project" href={localizedHref("/request-a-project", am)} onClick={close}>{cta}</Link>}
       </nav>
     </details>
   );

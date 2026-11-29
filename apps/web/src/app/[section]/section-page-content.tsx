@@ -88,7 +88,7 @@ export async function SectionPageContent({ section, locale, query }: { section: 
       )}
       {section === "leadership" && team.length > 0 && (
         <div className="page-details founder-grid">
-          {team.map(({ name, role, initials }) => <article className="public-panel" key={name}><span aria-hidden="true">{initials}</span><div><h2>{name}</h2>{role && <p>{role}</p>}</div></article>)}
+          {team.map(({ name, role, initials, image }) => <article className="public-panel" key={name}>{image ? <Image className="founder-portrait" src={image} alt={name} width={96} height={96} /> : <span aria-hidden="true">{initials}</span>}<div><h2>{name}</h2>{role && <p>{role}</p>}</div></article>)}
         </div>
       )}
       {section === "solutions" && (

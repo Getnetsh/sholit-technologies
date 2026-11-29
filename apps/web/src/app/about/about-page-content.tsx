@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HomeIcon } from "../home-icon";
+import { founders as founderProfiles } from "../founder-cards";
 import { localizedHref } from "../navigation-links";
 import { services } from "../services";
 import type { Locale } from "../site-copy";
@@ -11,12 +12,16 @@ import "./about.css";
 const initials = (name: string) => name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
 /** English founder names give stable monogram initials in both languages. */
+function founderPhoto(name: string | null): string | undefined {
+  return founderProfiles.find((profile) => profile.name === name)?.image;
+}
+
 export async function founders(locale: Locale) {
   const c = await siteCopy(locale);
   const en = await siteCopy("en");
   return Array.from({ length: founderCount }, (_, index) => ({
-    name: c(`founder.${index + 1}.name`), role: c(`founder.${index + 1}.role`), initials: initials(en(`founder.${index + 1}.name`) ?? ""),
-  })).filter((founder): founder is { name: string; role: string | null; initials: string } => Boolean(founder.name));
+    name: c(`founder.${index + 1}.name`), role: c(`founder.${index + 1}.role`), initials: initials(en(`founder.${index + 1}.name`) ?? ""), image: founderPhoto(en(`founder.${index + 1}.name`)),
+  })).filter((founder): founder is { name: string; role: string | null; initials: string; image: string | undefined } => Boolean(founder.name));
 }
 
 export async function AboutPageContent({ locale }: { locale: Locale }) {
@@ -97,9 +102,13 @@ export async function AboutPageContent({ locale }: { locale: Locale }) {
             {c("about.leadership.intro") && <p>{c("about.leadership.intro")}</p>}
           </div>
           <div className="about-founders">
-            {team.map(({ name, role, initials: monogram }) => (
+            {team.map(({ name, role, initials: monogram, image }) => (
               <article key={name}>
-                <span className="about-monogram" aria-hidden="true">{monogram}</span>
+                {image ? (
+                  <Image className="founder-portrait" src={image} alt={name} width={96} height={96} />
+                ) : (
+                  <span className="about-monogram" aria-hidden="true">{monogram}</span>
+                )}
                 <div><h3>{name}</h3>{role && <p>{role}</p>}</div>
               </article>
             ))}

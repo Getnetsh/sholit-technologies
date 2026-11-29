@@ -38,6 +38,8 @@
 .site-light .customer-text-link, .site-light .customer-concepts .customer-category { color: #084aaf; }
 .site-light .customer-steps li { border-color: #bdd4f2; }
 
+.product-card :is(a, button):focus-visible { outline: 3px solid #58c4ff; outline-offset: 3px; }
+
 .product-showcase { border-top: 1px solid #254263; background: #061832; }
 .product-showcase .customer-section-heading { align-items: center; }
 .product-showcase .customer-section-heading > div > p:last-child { max-width: 44rem; }

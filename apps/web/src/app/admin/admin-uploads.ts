@@ -48,4 +48,3 @@ export async function imageAddress(form: FormData, name: string, token: string):
   if (!response?.ok) return { error: `${label}: ${response ? await errorReason(response) : "the upload did not complete."}` };
   return { url: (await response.json() as { url: string }).url };
 }
-
