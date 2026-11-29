@@ -106,7 +106,7 @@ export default async function StaffAccountsPage({ searchParams }: { searchParams
           <h2 id="create-title">Add a staff member</h2>
           <p className="staff-muted">{viewerRole === "super_admin"
             ? "As a super admin you can grant any role, including admin and super admin."
-            : "Admins can add staff below administrator level. Ask a super admin to grant admin access."} Leave the password empty and the system creates a strong temporary one for you to share privately. They must choose their own password the first time they sign in.</p>
+            : "Admins can add staff below administrator level. Ask a super admin to grant admin access."} Leave the password empty and the system creates a strong temporary one. They get two emails: a welcome email with their user ID and sign-in link, then a separate one with the temporary password. They must choose their own password the first time they sign in.</p>
         </div>
         <CreateStaffForm>
           <RoleOptions roles={roles} defaultRole={defaultRole} />

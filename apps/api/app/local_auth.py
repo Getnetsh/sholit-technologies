@@ -336,6 +336,8 @@ class PasswordAccount(BaseModel):
 class CreatedPasswordAccount(PasswordAccount):
     # Only set when the server generated the password; shown to the administrator once.
     temporary_password: str | None = None
+    # Whether the account emails (welcome + temporary password) were handed to the mail service.
+    emailed: bool = False
 
 
 class PasswordAccountPage(BaseModel):
@@ -448,10 +450,17 @@ def create_account(request: PasswordAccountCreate, viewer: Annotated[dict, Depen
     except SQLAlchemyError:
         raise HTTPException(503, "Staff accounts are unavailable.") from None
     audit("created", result.id, viewer)
-    from app import email_service, email_templates  # Imported here to keep sign-in independent of email.
-    email_service.send_quietly(result.email, email_templates.render("account_invite", {
-        "name": result.name or "", "role": result.role, "email": result.email, "url": f"{email_templates.SITE}/admin"}))
+    welcomed = send_account_email(result, "account_invite")
+    # The password goes in its own email, only after the welcome email with the user ID and sign-in link.
+    result.emailed = welcomed and send_account_email(result, "temporary_password", password=request.password or generated)
     return result
+
+
+def send_account_email(account: PasswordAccount, template: str, **context) -> bool:
+    from app import email_service, email_templates  # Imported here to keep sign-in independent of email.
+    return email_service.send_quietly(account.email, email_templates.render(template, {
+        "name": account.name or "", "role": account.role, "email": account.email,
+        "url": f"{email_templates.SITE}/admin", **context}))
 
 
 @admin_router.patch("/{account_id}", response_model=CreatedPasswordAccount)
@@ -501,6 +510,8 @@ def change_account(account_id: UUID, change: PasswordAccountChange, viewer: Anno
     action = ("password_reset" if change.password else "role_changed" if change.role else
               "status_changed" if change.active is not None or change.unlock else "updated")
     audit(action, account_id, viewer)
+    if change.password is not None and str(account_id) != viewer["id"]:
+        result.emailed = send_account_email(result, "temporary_password", password=change.password, reset=True)
     if previous_email:
         from app import email_service, email_templates
         email_service.send_quietly(previous_email, email_templates.render("email_changed", {

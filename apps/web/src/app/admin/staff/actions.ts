@@ -132,7 +132,7 @@ export async function supportAccount(form: FormData) {
 // ---- Forms that can show a generated temporary password once ---------------------------
 
 export type TemporaryPasswordState =
-  | { ok: true; email: string; password: string | null }
+  | { ok: true; email: string; password: string | null; emailed: boolean }
   | { ok: false; error: string }
   | null;
 
@@ -149,9 +149,9 @@ const FORM_ERRORS: Record<string, string> = {
 
 async function temporaryPasswordResult(response: Response | null, email: string): Promise<TemporaryPasswordState> {
   if (!response?.ok) return { ok: false, error: FORM_ERRORS[loginError(response?.status)] };
-  const body = await response.json().catch(() => null) as { temporary_password?: unknown } | null;
+  const body = await response.json().catch(() => null) as { temporary_password?: unknown; emailed?: unknown } | null;
   revalidatePath("/admin/staff");
-  return { ok: true, email, password: typeof body?.temporary_password === "string" ? body.temporary_password : null };
+  return { ok: true, email, password: typeof body?.temporary_password === "string" ? body.temporary_password : null, emailed: body?.emailed === true };
 }
 
 export async function createStaffAccount(_previous: TemporaryPasswordState, form: FormData): Promise<TemporaryPasswordState> {

@@ -169,3 +169,32 @@ def test_smtp_login_failure_is_reported_clearly(monkeypatch):
     monkeypatch.setattr(email_service.smtplib, "SMTP", Refusing)
     with pytest.raises(email_service.EmailFailed, match="app password"):
         email_service.send("person@example.com", render("password_reset", {}))
+
+
+def test_new_account_gets_welcome_email_then_temporary_password_email(engine, outbox):
+    add_account(engine, "boss@sholit.com", "super_admin")
+    boss = login("boss@sholit.com").json()["access_token"]
+
+    created = call("POST", "/api/v1/admin/staff-logins", boss, json={"email": "abebe@sholit.com", "name": "Abebe", "role": "employee"})
+    assert created.status_code == 201 and created.json()["emailed"] is True
+    temporary = created.json()["temporary_password"]
+    welcome, secret = outbox[-2], outbox[-1]
+    assert welcome["to"] == secret["to"] == ["abebe@sholit.com"]
+    assert welcome["subject"] == "Your Sholit account is ready"
+    assert "abebe@sholit.com" in welcome["text"] and "/admin" in welcome["text"] and temporary not in welcome["text"]
+    assert secret["subject"] == "Your temporary Sholit password"
+    assert temporary in secret["text"] and temporary in secret["html"] and "What to do next" in secret["text"]
+
+    reset = call("PATCH", f"/api/v1/admin/staff-logins/{created.json()['id']}", boss, json={"generate_password": True})
+    assert reset.json()["emailed"] is True
+    assert outbox[-1]["subject"] == "Your temporary Sholit password"
+    assert reset.json()["temporary_password"] in outbox[-1]["text"] and "new temporary password" in outbox[-1]["text"]
+
+
+def test_account_is_created_even_when_email_is_not_configured(engine, monkeypatch):
+    monkeypatch.delenv("RESEND_API_KEY", raising=False)
+    monkeypatch.delenv("SMTP_HOST", raising=False)
+    add_account(engine, "boss@sholit.com", "super_admin")
+    boss = login("boss@sholit.com").json()["access_token"]
+    created = call("POST", "/api/v1/admin/staff-logins", boss, json={"email": "new@sholit.com", "role": "employee"})
+    assert created.status_code == 201 and created.json()["emailed"] is False and created.json()["temporary_password"]

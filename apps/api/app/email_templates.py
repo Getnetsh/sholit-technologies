@@ -38,6 +38,7 @@ class TemplateInfo:
 TEMPLATES = (
     TemplateInfo("password_reset", "Password reset", "Sent when someone asks to reset their password.", "transactional"),
     TemplateInfo("account_invite", "New account / invitation", "Sent when an administrator creates an account.", "transactional"),
+    TemplateInfo("temporary_password", "Temporary password", "Sent separately after the welcome email, or when an administrator resets a password.", "transactional"),
     TemplateInfo("password_changed", "Password changed", "Security notice after a password is changed.", "transactional"),
     TemplateInfo("email_changed", "Sign-in email changed", "Security notice sent to the old address after an email change.", "transactional"),
     TemplateInfo("inquiry_receipt", "Inquiry received", "Confirms to a visitor that their message or project request arrived.", "transactional"),
@@ -70,6 +71,28 @@ def _fallback_link(url: str) -> str:
     safe = escape(url, quote=True)
     return (f'<p style="margin:0 0 16px;font-size:13px;line-height:20px;color:{MUTED};">If the button does not work, copy this '
             f'address into your browser:<br><a href="{safe}" style="color:{NAVY_SOFT};word-break:break-all;">{escape(url)}</a></p>')
+
+
+def _details(rows: list[tuple[str, str]]) -> str:
+    cells = "".join(
+        f'<tr><td style="padding:8px 12px 8px 0;font-size:14px;color:{MUTED};white-space:nowrap;vertical-align:top;">{escape(label)}</td>'
+        f'<td style="padding:8px 0;font-size:15px;font-weight:700;color:{INK};word-break:break-all;">{escape(value)}</td></tr>'
+        for label, value in rows
+    )
+    return (f'<table role="presentation" cellspacing="0" cellpadding="0" border="0" '
+            f'style="margin:0 0 20px;border-top:1px solid {LINE};border-bottom:1px solid {LINE};">{cells}</table>')
+
+
+def _code_box(label: str, value: str) -> str:
+    return (f'<p style="margin:0 0 6px;font-size:13px;font-weight:700;color:{MUTED};">{escape(label)}</p>'
+            f'<p style="margin:0 0 22px;padding:14px 18px;background:#f4f6fb;border:1px solid {LINE};border-radius:10px;'
+            f'font-family:Consolas,Menlo,monospace;font-size:22px;font-weight:700;letter-spacing:2px;color:{NAVY};">{escape(value)}</p>')
+
+
+def _steps(steps: list[str]) -> str:
+    items = "".join(f'<li style="margin:0 0 8px;">{escape(step)}</li>' for step in steps)
+    return (f'<p style="margin:0 0 8px;font-size:16px;font-weight:700;color:{INK};">What to do next</p>'
+            f'<ol style="margin:0 0 20px;padding-left:22px;font-size:15px;line-height:24px;color:{INK};">{items}</ol>')
 
 
 def _notice(text: str) -> str:
@@ -154,20 +177,53 @@ def render(key: str, context: dict) -> Email:
         )
     if key == "account_invite":
         url = context.get("url") or f"{SITE}/admin"
-        role = context.get("role") or "staff member"
+        role = (context.get("role") or "staff member").replace("_", " ")
         email = context.get("email") or "you@example.com"
-        body = (_paragraphs(f"{hello}\n\nAn administrator has created your Sholit account with the role {role.replace('_', ' ')}. "
-                            f"Sign in with {email}. You’ll be asked to choose your own password the first time.")
-                + _button("Sign in to Sholit", url)
-                + _notice("For your security, Sholit will never ask for your password by email, phone, or chat."))
+        body = (_paragraphs(f"{hello}\n\nAn administrator has created your Sholit staff account with the role {role}.")
+                + _details([("User ID (sign-in email)", email), ("Role", role), ("Sign-in page", url)])
+                + _paragraphs("Your temporary password arrives in a separate email. Use it to sign in once, "
+                              "then choose your own password right away.")
+                + _button("Go to the sign-in page", url) + _fallback_link(url)
+                + _notice("For your security, Sholit will never ask for your password by phone or chat. "
+                          "Didn’t expect this account? Reply to this email."))
         return Email(
             subject="Your Sholit account is ready",
-            html=_layout(preheader="Sign in and choose your password to get started.", eyebrow="Welcome aboard",
-                         title="Your account is ready", body=body,
+            html=_layout(preheader="Your user ID and sign-in link. Your temporary password follows in a second email.",
+                         eyebrow="Welcome aboard", title="Your account is ready", body=body,
                          footer_note="You received this because an administrator created an account for this address."),
-            text=_text(hello, f"An administrator has created your Sholit account with the role {role.replace('_', ' ')}. "
-                       f"Sign in with {email} at {url}. You’ll choose your own password the first time.",
-                       "Sholit will never ask for your password by email, phone, or chat."),
+            text=_text(hello, f"An administrator has created your Sholit staff account with the role {role}.",
+                       f"User ID (sign-in email): {email}\nRole: {role}\nSign-in page: {url}",
+                       "Your temporary password arrives in a separate email. Use it to sign in once, then choose your own password right away.",
+                       "Sholit will never ask for your password by phone or chat. Didn’t expect this account? Reply to this email."),
+        )
+    if key == "temporary_password":
+        url = context.get("url") or f"{SITE}/admin"
+        email = context.get("email") or "you@example.com"
+        password = context.get("password") or "abcd-EFGH-2345-wxyz"
+        reset = bool(context.get("reset"))
+        intro = ("An administrator has set a new temporary password for your Sholit account."
+                 if reset else "Here is the temporary password for your new Sholit account.")
+        steps = [
+            f"Open the sign-in page: {url}",
+            f"Sign in with your user ID {email} and the temporary password above.",
+            "You’ll go straight to My account. Choose your own password of at least 12 characters.",
+            "Delete this email. The temporary password stops working once you change it.",
+        ]
+        body = (_paragraphs(f"{hello}\n\n{intro}")
+                + _code_box("Temporary password", password)
+                + _steps(steps)
+                + _button("Sign in and change my password", url)
+                + _notice("<strong>Keep it private.</strong> Don’t forward this email or share the password. "
+                          "Until you change it, the temporary password only lets you choose a new one. "
+                          "Didn’t expect this? Contact a Sholit administrator right away."))
+        return Email(
+            subject="Your temporary Sholit password",
+            html=_layout(preheader="Sign in once with this password, then choose your own.", eyebrow="Account security",
+                         title="Your temporary password", body=body,
+                         footer_note="You received this because an administrator set a temporary password for your account."),
+            text=_text(hello, intro, f"Temporary password: {password}",
+                       "What to do next:\n" + "\n".join(f"{index}. {step}" for index, step in enumerate(steps, start=1)),
+                       "Keep it private. Don’t forward this email or share the password. Didn’t expect this? Contact a Sholit administrator right away."),
         )
     if key == "password_changed":
         when = context.get("when") or "just now"
