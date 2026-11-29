@@ -5,6 +5,7 @@ import app.crm_models
 import app.pm_models
 import app.audit_models
 import app.products
+import app.media
 import app.site_blocks
 import app.local_auth
 from app.inquiries import Base, engine

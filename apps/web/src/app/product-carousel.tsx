@@ -6,7 +6,7 @@ import { ShareProductButton } from "./products/share-product-button";
 
 type ProductCarouselItem = {
   slug: string; name: string; description: string; category?: string;
-  icon?: string; shareImage?: string; status: string;
+  icon?: string; shareImage?: string; background?: string; status: string;
   detailPath: string; actionPath?: string; actionLabel?: string;
   external: boolean; sharePath: string; shareAllowed: boolean; locale: "en" | "am";
 };
@@ -105,7 +105,7 @@ export function ProductCarousel({ products, locale }: { products: ProductCarouse
     {scrollable && playing && <div className="product-carousel-progress" aria-hidden="true"><span key={tick} style={{ animationDuration: `${AUTO_ADVANCE_MS}ms` }} /></div>}
     <div className={`product-carousel-track${canBack ? " fade-start" : ""}${canForward ? " fade-end" : ""}`} ref={track} onScroll={updateControls} onKeyDown={onKeyDown} tabIndex={scrollable ? 0 : -1} role="region" aria-roledescription={am ? "ካሩሰል" : "carousel"} aria-label={am ? "የሾሊት ምርቶች" : "Sholit products"}>
       {products.map((product) => <article className="product-showcase-card" key={product.slug}>
-        <Link className="product-showcase-art" href={product.detailPath} aria-label={`${product.name} ${am ? "ዝርዝር" : "overview"}`}>
+        <Link className="product-showcase-art" href={product.detailPath} style={product.background && /^#[0-9a-fA-F]{6}$/.test(product.background) ? { background: product.background } : undefined} aria-label={`${product.name} ${am ? "ዝርዝር" : "overview"}`}>
           {product.shareImage && <img className="product-showcase-image" src={product.shareImage} alt="" loading="lazy" />}
           <span className="product-showcase-shade" aria-hidden="true" />
           <span className="product-icon-frame">{product.icon ? <img className="product-icon" src={product.icon} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}</span>

@@ -107,3 +107,64 @@ def test_admin_controls_yeneguday_address_and_link(monkeypatch):
         assert saved.status_code == 200
         assert saved.json()["external_enabled"] is True
     engine.dispose()
+
+
+def test_seeded_cards_carry_the_site_content_and_admin_edits_stick(monkeypatch):
+    engine = configure_product_test(monkeypatch)
+    with TestClient(app) as client:
+        dagu = client.get("/api/v1/products/dagu").json()
+        assert dagu["description"].startswith("Private messaging")
+        assert dagu["logo_url"] == "/products/dagu.png"
+        assert dagu["cta_label"] == "Get started free"
+        assert dagu["benefits_am"]
+        headers = {"Authorization": "Bearer admin"}
+        payload = product_payload(
+            name="Dagu", sholit_domain="dagu.sholit.com", destination_url="https://dagu.sholit.com", verified=False,
+            description="New card text", description_am="አዲስ መግለጫ", category_am="መልዕክት", tagline_am="አዲስ",
+            benefits_am=["አንድ", "ሁለት"], cta_label="Try Dagu", cta_label_am="ይሞክሩ", card_background="#12ab34",
+            logo_url="/media/0b6f2f8e-3c1a-4c1e-9a55-0d0d0d0d0d0d", image_url="https://cdn.example.com/dagu.png",
+        )
+        saved = client.put("/api/v1/admin/products/dagu", headers=headers, json=payload)
+        assert saved.status_code == 200, saved.text
+        stored = client.get("/api/v1/products/dagu").json()
+        assert stored["description"] == "New card text"
+        assert stored["card_background"] == "#12ab34"
+        assert stored["benefits_am"] == ["አንድ", "ሁለት"]
+        assert stored["cta_label_am"] == "ይሞክሩ"
+        bad_colour = client.put("/api/v1/admin/products/dagu", headers=headers, json={**payload, "card_background": "red"})
+        assert bad_colour.status_code == 422
+        bad_path = client.put("/api/v1/admin/products/dagu", headers=headers, json={**payload, "logo_url": "/../etc/passwd"})
+        assert bad_path.status_code == 422
+    engine.dispose()
+
+
+def test_admin_can_edit_a_verified_product_without_changing_verification(monkeypatch):
+    engine = configure_product_test(monkeypatch)
+    with TestClient(app) as client:
+        assert client.put("/api/v1/admin/products/afalig", headers={"Authorization": "Bearer super_admin"}, json=product_payload()).status_code == 200
+        admin_headers = {"Authorization": "Bearer admin"}
+        edited = client.put("/api/v1/admin/products/afalig", headers=admin_headers, json=product_payload(tagline="Edited by an admin"))
+        assert edited.status_code == 200
+        unverify = client.put("/api/v1/admin/products/afalig", headers=admin_headers, json=product_payload(verified=False))
+        assert unverify.status_code == 403
+    engine.dispose()
+
+
+def test_image_upload_and_public_download(monkeypatch):
+    engine = configure_product_test(monkeypatch)
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+    with TestClient(app) as client:
+        headers = {"Authorization": "Bearer admin", "Content-Type": "image/png"}
+        uploaded = client.post("/api/v1/admin/media", headers=headers, content=png)
+        assert uploaded.status_code == 201, uploaded.text
+        url = uploaded.json()["url"]
+        assert url.startswith("/media/")
+        served = client.get(f"/api/v1{url}")
+        assert served.status_code == 200
+        assert served.headers["content-type"] == "image/png"
+        assert served.content == png
+        svg = client.post("/api/v1/admin/media", headers={**headers, "Content-Type": "image/svg+xml"}, content=b"<svg onload=alert(1)>")
+        assert svg.status_code == 415
+        assert client.post("/api/v1/admin/media", headers={"Content-Type": "image/png"}, content=png).status_code == 401
+        assert client.post("/api/v1/admin/media", headers={**headers, "Authorization": "Bearer viewer"}, content=png).status_code == 403
+    engine.dispose()
