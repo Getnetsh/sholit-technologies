@@ -18,7 +18,7 @@ export async function ProductShowcase({ locale = "en" }: { locale?: "en" | "am" 
   const am = locale === "am";
   const products = items.map((product) => {
     const hasLandingPage = product.landing_page_available && Boolean(product.destination_url);
-    const launchable = hasLandingPage && product.external_enabled && product.slug !== "yeneguday";
+    const launchable = hasLandingPage && product.external_enabled;
     return {
       slug: product.slug,
       name: product.name,

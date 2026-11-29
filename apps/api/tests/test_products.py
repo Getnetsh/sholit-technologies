@@ -85,3 +85,21 @@ def test_product_deletion_persists_and_unprivileged_roles_are_denied(monkeypatch
         inquiries.initialize_local_database()
         assert client.get("/api/v1/products/dagu").status_code == 404
     engine.dispose()
+
+
+def test_yeneguday_uses_own_domain_and_link_is_admin_controlled(monkeypatch):
+    engine = configure_product_test(monkeypatch)
+    with TestClient(app) as client:
+        seeded = client.get("/api/v1/products/yeneguday").json()
+        assert seeded["destination_url"] == "https://yeneguday.com"
+        assert seeded["external_enabled"] is False
+        headers = {"Authorization": "Bearer super_admin"}
+        payload = dict(sholit_domain="yeneguday.sholit.com", name="Yeneguday", verified=False)
+        wrong_host = client.put("/api/v1/admin/products/yeneguday", headers=headers,
+                                json=product_payload(**payload, destination_url="https://yeneguday.sholit.com"))
+        assert wrong_host.status_code == 422
+        saved = client.put("/api/v1/admin/products/yeneguday", headers=headers,
+                           json=product_payload(**payload, destination_url="https://yeneguday.com", external_enabled=True))
+        assert saved.status_code == 200
+        assert saved.json()["external_enabled"] is True
+    engine.dispose()
