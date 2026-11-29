@@ -1,11 +1,71 @@
+import Link from "next/link";
 import type { Metadata } from "next";
-import { ProductDirectory } from "./components";
+import { apiRequest } from "../content-api";
+import { productBranding, productDescriptions } from "./product-branding";
+import { ShareProductButton } from "./share-product-button";
 
 export const metadata: Metadata = {
-  title: "Products | Sholit Technologies PLC",
-  description: "Explore products across the Sholit ecosystem.",
+  title: "Products | Sholit Technologies",
+  description: "Explore products in the Sholit ecosystem.",
 };
 
-export default function ProductsPage() {
-  return <ProductDirectory />;
+type Product = {
+  slug: string;
+  name: string;
+  sholit_domain: string;
+  destination_url: string | null;
+  category: string | null;
+  tagline: string | null;
+  description: string | null;
+  audience: string | null;
+  benefits: string[];
+  availability: string | null;
+  verified: boolean;
+  external_enabled: boolean;
+  landing_page_available: boolean;
+};
+
+export default async function ProductsPage() {
+  const response = await apiRequest("/api/v1/products");
+  const products = response?.ok ? (await response.json() as { items: Product[] }).items : undefined;
+  return <main id="main" className="shell section subpage public-page">
+    <header className="section-intro"><div><p className="eyebrow">Sholit ecosystem</p><h1>Products</h1>
+      <p>Explore products across the Sholit ecosystem. Open a product’s landing page in a new tab or view its Sholit directory profile.</p>
+    </div></header>
+    {!products && <p role="status">The product directory is temporarily unavailable.</p>}
+    {products?.length === 0 && <p>No products have been published yet.</p>}
+    {products && <div className="product-directory page-details">
+      {products.map((product) => {
+        const description = product.verified && product.description ? product.description : productDescriptions[product.slug] ?? "A product in the Sholit ecosystem.";
+        const hasLandingPage = product.landing_page_available && Boolean(product.destination_url);
+        const brand = productBranding[product.slug];
+        const sharePath = hasLandingPage ? `/products/${product.slug}` : `/products/${product.slug}/coming-soon`;
+        return <article className="product-card public-panel" key={product.slug}>
+          <div className="product-card-preview">
+            {brand?.shareImage && <img className="product-card-preview-image" src={brand.shareImage} alt="" />}
+            <span className="product-card-preview-shade" aria-hidden="true" />
+            <div className="product-card-preview-top"><span className="product-icon-frame" aria-hidden="true">
+              {brand?.icon ? <img className="product-icon" src={brand.icon} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}
+            </span>
+              <span className="product-state">{hasLandingPage ? "Product website" : "Coming soon"}</span></div>
+          </div>
+          <div className="product-card-content">
+            {product.category && <p className="customer-category">{product.category}</p>}
+            <h2>{product.name}</h2>
+            {product.tagline && <p className="product-tagline">{product.tagline}</p>}
+            <p className="product-description">{description}</p>
+            <div className="product-card-actions">
+              {product.external_enabled && hasLandingPage
+                ? <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{brand?.cta ?? `Open ${product.name}`}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>
+                : !hasLandingPage
+                  ? <Link className="button" href={`/products/${product.slug}/coming-soon`}>Coming soon <span aria-hidden="true">→</span></Link>
+                  : <span className="product-link-disabled" role="status">External link unavailable</span>}
+              {product.slug !== "yeneguday" && <ShareProductButton name={product.name} description={description} path={sharePath} />}
+              <Link className="product-overview-link" href={`/products/${product.slug}`}>Product overview <span aria-hidden="true">→</span></Link>
+            </div>
+          </div>
+        </article>;
+      })}
+    </div>}
+  </main>;
 }

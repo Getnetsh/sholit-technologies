@@ -1,11 +1,11 @@
 export const mainLinks = [
-  ["/", "Home"], ["/about", "About Us"], ["/services", "Services"],
+  ["/", "Home"], ["/products", "Products"], ["/about", "About Us"], ["/services", "Services"],
   ["/solutions", "Solutions"], ["/projects", "Projects"], ["/careers", "Careers"],
   ["/insights", "Blog"], ["/contact", "Contact"],
 ] as const;
 
 const amharicMainLinks = [
-  ["/am", "መነሻ"], ["/am/about", "ስለ እኛ"], ["/am/services", "አገልግሎቶች"],
+  ["/am", "መነሻ"], ["/am/products", "\u121d\u122d\u1276\u127d"], ["/am/about", "ስለ እኛ"], ["/am/services", "አገልግሎቶች"],
   ["/am/solutions", "መፍትሔዎች"], ["/am/projects", "ፕሮጀክቶች"], ["/am/careers", "ሥራዎች"],
   ["/am/insights", "ጽሑፎች"], ["/am/contact", "ያግኙን"],
 ] as const;

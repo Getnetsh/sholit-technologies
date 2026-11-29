@@ -21,6 +21,7 @@ const navigation = [
       { href: "/admin/projects", label: "Project management", icon: "layers" },
       { href: "/admin/ai", label: "AI Intelligence", icon: "bulb" },
       { href: "/admin/audit", label: "Audit Logs", icon: "shield" },
+      { href: "/admin/products", label: "Products", icon: "layers" },
     ],
   },
   {

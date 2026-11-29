@@ -104,9 +104,12 @@ def store_and_notify(kind: InquiryKind, inquiry: Inquiry, background_tasks: Back
 
 def initialize_local_database() -> None:
     if engine.url.get_backend_name() == "sqlite":
-        from app import careers, content  # Register all local tables before create_all.
+        from app import careers, content, products  # Register all local tables before create_all.
 
+        had_product_table = inspect(engine).has_table("products")
         Base.metadata.create_all(engine)
+        if not had_product_table:
+            products.seed_initial_products()
         columns = {column["name"] for column in inspect(engine).get_columns("content_entries")}
         translations = {
             "title_am": "VARCHAR(160)",
@@ -117,6 +120,36 @@ def initialize_local_database() -> None:
             for name, column_type in translations.items():
                 if name not in columns:
                     connection.exec_driver_sql(f"ALTER TABLE content_entries ADD COLUMN {name} {column_type}")
+            product_columns = {column["name"] for column in inspect(connection).get_columns("products")}
+            if "archived" not in product_columns:
+                connection.exec_driver_sql("ALTER TABLE products ADD COLUMN archived BOOLEAN NOT NULL DEFAULT 0")
+            if "external_enabled" not in product_columns:
+                connection.exec_driver_sql("ALTER TABLE products ADD COLUMN external_enabled BOOLEAN NOT NULL DEFAULT 1")
+                connection.exec_driver_sql("UPDATE products SET external_enabled = 0 WHERE slug = 'yeneguday'")
+            if "landing_page_available" not in product_columns:
+                connection.exec_driver_sql("ALTER TABLE products ADD COLUMN landing_page_available BOOLEAN NOT NULL DEFAULT 0")
+                connection.exec_driver_sql(
+                    "UPDATE products SET landing_page_available = 1 "
+                    "WHERE slug IN ('dagu', 'melaex', 'afalig', 'yeneguday', 'yeneta', 'zmove', 'zflow')"
+                )
+            # Apply this data repair once to existing SQLite deployments. Later admin changes
+            # to the landing-page switch must remain authoritative across restarts.
+            connection.exec_driver_sql(
+                "CREATE TABLE IF NOT EXISTS sholit_data_migrations "
+                "(revision VARCHAR(80) PRIMARY KEY, applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+            )
+            revision = "0009_product_landing_pages"
+            already_applied = connection.exec_driver_sql(
+                "SELECT 1 FROM sholit_data_migrations WHERE revision = ?", (revision,)
+            ).first()
+            if not already_applied:
+                connection.exec_driver_sql(
+                    "UPDATE products SET landing_page_available = 1 "
+                    "WHERE slug IN ('yeneta', 'zmove', 'zflow') AND destination_url IS NOT NULL"
+                )
+                connection.exec_driver_sql(
+                    "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
+                )
 
 
 def verify_storage() -> None:

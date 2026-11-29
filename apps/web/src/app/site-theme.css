@@ -20,9 +20,9 @@ body .site-header {
   background: var(--night);
   color: #fff;
 }
-body .site-header .header-inner { width: min(100% - 3rem, var(--layout-width)); min-height: 4.35rem; padding-block: .5rem; }
-body .site-header .desktop-navigation { align-items: center; justify-content: center; gap: clamp(.75rem, 1.5vw, 1.5rem); }
-body .site-header .header-inner nav a { color: #eff6ff; font-size: .88rem; font-weight: 650; white-space: nowrap; }
+body .site-header .header-inner { width: min(100% - 3rem, var(--layout-width)); min-height: 4.1rem; flex-wrap: nowrap; gap: .8rem; padding-block: .4rem; }
+body .site-header .desktop-navigation { flex: 1 1 auto; min-width: 0; align-items: center; justify-content: center; gap: clamp(.45rem, 1vw, 1rem); }
+body .site-header .header-inner nav a { color: #eff6ff; font-size: clamp(.76rem, .85vw, .84rem); font-weight: 650; white-space: nowrap; }
 body .site-header .header-inner nav a:hover { color: #79d2ff; }
 body .site-header .desktop-navigation a { position: relative; padding-block: .5rem; }
 body .site-header .desktop-navigation a[aria-current]::after { content: ""; position: absolute; bottom: .1rem; inset-inline: 0; height: .16rem; border-radius: 4px; background: var(--action); }
@@ -215,6 +215,20 @@ main[lang="am"] .service { color: var(--surface-text); }
 .site-light main[lang="am"] .subpage p { color: #0a1c3e; }
 .site-light main[lang="am"] .hero { background: #e7effc; }
 .site-light main[lang="am"] .subpage a:not(.button) { color: #084aaf; }
+
+@media (min-width: 70.001rem) and (max-width: 82rem) {
+  body .site-header .header-inner { width: calc(100% - 2rem); gap: .55rem; }
+  body .site-header .wordmark { font-size: 1.4rem; }
+  body .site-header .brand-detail { font-size: .58rem; }
+  body .site-header .header-project { padding-inline: .65rem; font-size: .77rem; }
+  body .site-header .header-actions { gap: .35rem; }
+}
+@media (max-width: 28rem) {
+  body .site-header .header-inner { width: calc(100% - 1.25rem); gap: .35rem; }
+  body .site-header .wordmark { gap: .15rem; font-size: 1.35rem; }
+  body .site-header .brand-mark { width: 2.1rem; font-size: 2.2rem; }
+  body .site-header .brand-detail { display: none; }
+}
 
 .admin-frame { width: min(100% - 2rem, 91rem); min-height: 66vh; margin: 1.2rem auto 2rem; color: var(--surface-text); }
 .admin-frame-signed-in { display: grid; grid-template-columns: minmax(10rem, .18fr) minmax(0, 1fr); gap: .85rem; align-items: start; }

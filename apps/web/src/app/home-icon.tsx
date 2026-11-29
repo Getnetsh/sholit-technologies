@@ -12,6 +12,7 @@ const glyphs: Record<string, ReactNode> = {
   vision: <><circle cx="11" cy="13" r="9" /><circle cx="11" cy="13" r="5" /><path d="m11 13 9-9m-2 0 2 0V2m0 2h2" /></>,
   rocket: <><path d="M8 16 4 12l4-2c2-5 7-8 13-8 0 6-3 11-8 13l-2 4-3-3Z" /><circle cx="15" cy="8" r="2" /><path d="M7 17c-2 0-4 1-5 5 4-1 5-3 5-5Z" /></>,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>,
+  moon: <path d="M20.9 13.2A8.7 8.7 0 0 1 10.8 3.1 9 9 0 1 0 20.9 13.2Z" />,
   eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></>,
   team: <><circle cx="12" cy="7" r="3" /><path d="M6 21v-3a6 6 0 0 1 12 0v3H6ZM4 5a3 3 0 0 0 0 6m16-6a3 3 0 0 1 0 6M4 14a3 3 0 0 0-2 3v2m18-5a3 3 0 0 1 2 3v2" /></>,
   globe: <><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></>,
