@@ -1,36 +1,73 @@
 export const mainLinks = [
-  ["/", "Home"], ["/products", "Products"], ["/about", "About Us"], ["/services", "Services"],
-  ["/solutions", "Solutions"], ["/projects", "Projects"], ["/careers", "Careers"],
-  ["/insights", "Blog"], ["/contact", "Contact"],
-] as const;
-
-const amharicMainLinks = [
-  ["/am", "መነሻ"], ["/am/products", "\u121d\u122d\u1276\u127d"], ["/am/about", "ስለ እኛ"], ["/am/services", "አገልግሎቶች"],
-  ["/am/solutions", "መፍትሔዎች"], ["/am/projects", "ፕሮጀክቶች"], ["/am/careers", "ሥራዎች"],
-  ["/am/insights", "ጽሑፎች"], ["/am/contact", "ያግኙን"],
+  ["/", "Home", "መነሻ"], ["/products", "Products", "ምርቶች"], ["/about", "About Us", "ስለ እኛ"], ["/services", "Services", "አገልግሎቶች"],
+  ["/solutions", "Solutions", "መፍትሔዎች"], ["/projects", "Projects", "ፕሮጀክቶች"], ["/careers", "Careers", "የሥራ ዕድሎች"],
+  ["/insights", "Blog", "ጽሑፎች"], ["/contact", "Contact", "ያግኙን"],
 ] as const;
 
 export function isAmharicPath(path: string) {
   return path === "/am" || path.startsWith("/am/");
 }
 
-export function localizedPath(path: string, amharic: boolean) {
-  if (!amharic || path === "/am" || path.startsWith("/am/")) return path;
-  return path === "/" ? "/am" : `/am${path}`;
-}
-
-export function languageSwitchPath(path: string) {
-  return isAmharicPath(path) ? path.slice(3) || "/" : localizedPath(path, true);
-}
-
-export function linksForPath(path: string) {
-  return isAmharicPath(path) ? amharicMainLinks : mainLinks;
+/** Prefix an English site path with /am when the visitor is browsing in Amharic. */
+export function localizedHref(href: string, amharic: boolean) {
+  if (!amharic || isAmharicPath(href)) return href;
+  return href === "/" ? "/am" : `/am${href}`;
 }
 
 export function navigationState(path: string, href: string) {
-  if (path === href) return "page";
-  if (href === "/" || href === "/am") return undefined;
-  if (href !== "/" && path.startsWith(href + "/")) return "location";
-  if (href === "/about" && path === "/leadership") return "location";
+  const amharic = isAmharicPath(path);
+  const target = localizedHref(href, amharic);
+  if (path === target) return "page";
+  if (href !== "/" && path.startsWith(target + "/")) return "location";
+  if (href === "/about" && path === localizedHref("/leadership", amharic)) return "location";
   return undefined;
+}
+
+/** Resolve language links only to supported public page families. */
+export function languageDestination(path: string, amharic: boolean): string {
+  const english = isAmharicPath(path)
+    ? path.slice(3) || "/"
+    : path;
+
+  const normalized = english.replace(/\/+$/, "") || "/";
+
+  const sharedPages = [
+    "/",
+    "/about",
+    "/services",
+    "/solutions",
+    "/projects",
+    "/careers",
+    "/insights",
+    "/contact",
+    "/products",
+    "/leadership",
+    "/technologies",
+    "/request-a-project",
+    "/assistant",
+  ];
+
+  if (sharedPages.includes(normalized)) {
+    return localizedHref(normalized, amharic);
+  }
+
+  if (/^\/(?:services|projects|careers|insights|products)\/[^/]+$/.test(normalized)) {
+    return localizedHref(normalized, amharic);
+  }
+
+  if (/^\/products\/[^/]+\/coming-soon$/.test(normalized)) {
+    return localizedHref(normalized, amharic);
+  }
+
+  // Product launches are shared redirect routes, not translated pages.
+  if (/^\/products\/[^/]+\/launch$/.test(normalized)) {
+    return localizedHref(normalized.replace(/\/launch$/, ""), amharic);
+  }
+
+  // Guides currently have no Amharic detail route.
+  if (normalized.startsWith("/insights/guides/")) {
+    return amharic ? "/am/insights" : normalized;
+  }
+
+  return amharic ? "/am" : "/";
 }

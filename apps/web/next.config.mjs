@@ -21,6 +21,8 @@ const securityHeaders = [
 /** @type {import("next").NextConfig} */
 const config = {
   poweredByHeader: false,
+  // Admin product forms can carry an icon and a picture (up to 5 MB each).
+  experimental: { serverActions: { bodySizeLimit: "12mb" } },
   turbopack: { root: resolve(fileURLToPath(new URL("../..", import.meta.url))) },
   async headers() {
     return [

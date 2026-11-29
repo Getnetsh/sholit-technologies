@@ -15,8 +15,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   } catch {
     return new Response("Approved product destination is invalid", { status: 503 });
   }
-  const allowedHost = slug === "afalig" ? "afalig.com" : `${slug}.sholit.com`;
-  if (target.protocol !== "https:" || target.hostname.toLowerCase() !== allowedHost || target.username || target.password || (target.port && target.port !== "443") || target.search || target.hash) {
+  // The API validates destinations when an admin saves them; re-check the basics before redirecting.
+  if (target.protocol !== "https:" || target.username || target.password) {
     return new Response("Approved product destination is invalid", { status: 503 });
   }
   return Response.redirect(target, 307);

@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiRequest } from "../../content-api";
+import { errorReason, imageAddress, lines } from "../admin-uploads";
 
 function value(form: FormData, name: string): string {
   const raw = form.get(name);
@@ -25,6 +26,10 @@ export async function saveProduct(form: FormData) {
   const parsedOrder = Number(value(form, "sort_order"));
   const sortOrder = Number.isInteger(parsedOrder) && parsedOrder >= 0 && parsedOrder <= 100000 ? parsedOrder : 0;
   const availability = value(form, "availability");
+  const logo = await imageAddress(form, "logo", token);
+  if ("error" in logo) redirect(`/admin/products?error=save&reason=${encodeURIComponent(logo.error)}`);
+  const image = await imageAddress(form, "image", token);
+  if ("error" in image) redirect(`/admin/products?error=save&reason=${encodeURIComponent(image.error)}`);
   const response = await apiRequest(`/api/v1/admin/products/${slug}`, {
     method: "PUT",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -36,10 +41,17 @@ export async function saveProduct(form: FormData) {
       tagline: optional(form, "tagline"),
       description: optional(form, "description"),
       audience: optional(form, "audience"),
-      benefits: value(form, "benefits").split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
-      logo_url: optional(form, "logo_url"),
+      benefits: lines(form, "benefits"),
+      category_am: optional(form, "category_am"),
+      tagline_am: optional(form, "tagline_am"),
+      description_am: optional(form, "description_am"),
+      benefits_am: lines(form, "benefits_am"),
+      cta_label: optional(form, "cta_label"),
+      cta_label_am: optional(form, "cta_label_am"),
+      card_background: form.get("card_background_default") === "on" ? null : optional(form, "card_background"),
+      logo_url: logo.url,
       logo_alt: optional(form, "logo_alt"),
-      image_url: optional(form, "image_url"),
+      image_url: image.url,
       image_alt: optional(form, "image_alt"),
       availability: availability || null,
       external_enabled: form.get("external_enabled") === "on",
@@ -49,7 +61,10 @@ export async function saveProduct(form: FormData) {
       sort_order: sortOrder,
     }),
   });
-  redirect(`/admin/products?${response?.ok ? `saved=${encodeURIComponent(slug)}` : response?.status === 403 ? "error=permissions" : "error=save"}`);
+  if (response?.ok) redirect(`/admin/products?saved=${encodeURIComponent(slug)}`);
+  if (response?.status === 403) redirect("/admin/products?error=permissions");
+  const reason = response ? await errorReason(response) : "The product service did not respond. Try again.";
+  redirect(`/admin/products?error=save&reason=${encodeURIComponent(reason)}`);
 }
 
 export async function deleteProduct(form: FormData) {
