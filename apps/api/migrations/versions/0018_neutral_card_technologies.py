@@ -2,7 +2,7 @@
 
 from alembic import op
 
-from app.content_defaults import NEUTRAL_TECHNOLOGY_STATEMENTS
+from app.content_defaults import neutral_technology_statements
 
 revision = "0018_neutral_card_technologies"
 down_revision = "0017_password_resets"
@@ -11,7 +11,7 @@ depends_on = None
 
 
 def upgrade():
-    for statement in NEUTRAL_TECHNOLOGY_STATEMENTS:
+    for statement in neutral_technology_statements(op.get_bind().dialect.name):
         op.execute(statement)
 
 

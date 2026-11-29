@@ -174,7 +174,7 @@ def test_single_migration_head():
         Config("alembic.ini")
     )
 
-    assert script.get_heads() == ["0018_localized_commerce_concept"]
+    assert script.get_heads() == ["0019_repair_concept_json"]
 
     revision = script.get_revision("0007_audit_logs")
 

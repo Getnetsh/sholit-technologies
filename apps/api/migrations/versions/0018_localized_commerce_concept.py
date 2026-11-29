@@ -36,13 +36,29 @@ BODY = (
 
 
 def upgrade():
-    op.get_bind().execute(
+    bind = op.get_bind()
+
+    if bind.dialect.name == "postgresql":
+        technology_condition = (
+            "CAST(technologies AS JSONB) IN "
+            "(CAST(:old_technologies AS JSONB), "
+            "CAST(:neutral_technologies AS JSONB))"
+        )
+    elif bind.dialect.name == "sqlite":
+        technology_condition = (
+            "json(technologies) IN "
+            "(json(:old_technologies), json(:neutral_technologies))"
+        )
+    else:
+        raise RuntimeError("Unsupported database dialect.")
+
+    bind.execute(
         sa.text(
             "UPDATE content_entries SET title = :title, summary = :summary, body = :body, "
             "card_label = :card_label, technologies = :technologies, image_url = :image_url, updated_at = :updated_at "
             "WHERE kind = 'projects' AND slug = :slug AND title = :old_title "
             "AND summary = :old_summary AND body = :old_body AND card_label = :old_card_label "
-            "AND CAST(technologies AS TEXT) = :neutral_technologies AND image_url IS NULL"
+            f"AND {technology_condition} AND image_url IS NULL"
         ).bindparams(sa.bindparam("technologies", type_=sa.JSON)),
         {
             "title": "Localized Commerce Experience",
@@ -57,6 +73,7 @@ def upgrade():
             "old_summary": "An e-commerce concept for catalog management, payments, and order tracking.",
             "old_body": "An e-commerce concept for catalog management, payments, and order tracking.",
             "old_card_label": "E-Commerce",
+            "old_technologies": '["Next.js", "Stripe", "PostgreSQL"]',
             "neutral_technologies": '["Next.js", "Payments", "PostgreSQL"]',
         },
     )
