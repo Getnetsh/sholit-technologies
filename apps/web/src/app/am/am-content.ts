@@ -8,16 +8,3 @@ export const amharicServices = [
   ["it-consulting", "የቴክኖሎጂ ምክር", "ለሥርዓት ንድፍ፣ ጥገና እና ቴክኒካዊ ውሳኔዎች ድጋፍ።", "የቴክኒክ ምክር፣ የሶፍትዌር ንድፍ፣ ጥገና እና ድጋፍ።"],
   ["product-design", "የምርት ንድፍ", "የተጠቃሚ ጥናት፣ የሙከራ ናሙናዎች እና የንድፍ ሥርዓቶች።", "የተጠቃሚ ጥናት፣ ተግባቢ ናሙናዎች እና የምርት ንድፍ።"],
 ] as const;
-
-export const amharicSections = {
-  about: { title: "ስለ እኛ", description: "የሾሊት ቴክኖሎጂስ ተልዕኮ፣ ራዕይ እና የሥራ መርሆዎች።", paragraphs: ["ሾሊት ቴክኖሎጂስ ለድርጅቶች የሶፍትዌር፣ የሰው ሰራሽ አስተውሎት እና የደመና መፍትሔዎችን ያቀርባል።", "ተልዕኳችን እውነተኛ ችግሮችን የሚፈቱ አስተማማኝ፣ ደህንነቱ የተጠበቀ እና ሊያድጉ የሚችሉ የቴክኖሎጂ መፍትሔዎችን መንደፍና ማቅረብ ነው።"] },
-  solutions: { title: "መፍትሔዎቻችን", description: "ለድርጅቶች የሚስማሙ ዲጂታል መፍትሔዎችን ያስሱ።", paragraphs: ["የድርጅት ሥርዓቶች፣ የትራንስፖርትና ሎጂስቲክስ፣ የትምህርት ቴክኖሎጂ፣ የጤና ቴክኖሎጂ፣ የፋይናንስ ቴክኖሎጂ እና የመንግሥት ዲጂታል አገልግሎቶች።"] },
-  leadership: { title: "አመራራችን", description: "የሾሊት ቴክኖሎጂስ መሥራቾችን ያግኙ።", paragraphs: ["ዚናው ሽፈራው — መሥራች።", "ጌትነት ሽፈራው — አብሮ መሥራች።"] },
-  technologies: { title: "ቴክኖሎጂዎች", description: "የድር ጣቢያውን የሚያስኬዱ ቴክኖሎጂዎች።", paragraphs: ["Next.js፣ React እና TypeScript፤ Python እና FastAPI፤ SQLAlchemy እና PostgreSQL።"] },
-  contact: { title: "ያግኙን", description: "ለጥያቄዎችዎ ወይም ለፕሮጀክት ሀሳብዎ የሾሊት ቡድንን ያግኙ።", paragraphs: ["የመገናኛ ቅጹ በእንግሊዝኛ ይገኛል። ዝግጁ ሲሆኑ ወደ ቅጹ ይሂዱ።"] },
-  "request-a-project": { title: "ፕሮጀክት ይጀምሩ", description: "ስለ ሀሳብዎ፣ ግቦችዎ እና የሚጠበቀው ውጤት ይንገሩን።", paragraphs: ["የፕሮጀክት መጠየቂያ ቅጹ በእንግሊዝኛ ይገኛል። የፕሮጀክት ዝርዝሮችን በእንግሊዝኛ ያጋሩ።"] },
-  projects: { title: "ፕሮጀክቶች", description: "የታተሙ የሾሊት ፕሮጀክቶችን ያስሱ።", paragraphs: [] },
-  insights: { title: "ጽሑፎችና ማስተዋሎች", description: "ስለ ሶፍትዌር፣ ደመና፣ ደህንነት እና ዲጂታል ለውጥ የተጻፉ ጽሑፎችን ያንብቡ።", paragraphs: [] },
-  careers: { title: "የሥራ ዕድሎች", description: "ከሾሊት ጋር የቴክኖሎጂ ሥራዎን ያሳድጉ።", paragraphs: ["የሥራ ማመልከቻ እና የታተሙ የሥራ መግለጫዎች በእንግሊዝኛ ይገኛሉ።"] },
-  assistant: { title: "የሾሊት ረዳት", description: "ስለ ሾሊት አገልግሎቶች በአማርኛ ይጠይቁ።", paragraphs: ["የአማርኛ ረዳቱን ይጠቀሙ። የግል ወይም ሚስጥራዊ መረጃ በጥያቄዎ ውስጥ አያስገቡ።"] },
-} as const;

@@ -30,7 +30,7 @@
 .mockup-featured li { flex: 1 1 0; }
 .mockup-featured li + li { border-left: 1px solid #294061; }
 .mockup-featured a { display: flex; align-items: center; justify-content: center; gap: .65rem; padding: 0 .45rem; color: #fff; font-size: .88rem; text-decoration: none; }
-.mockup-featured a:hover span { text-decoration: underline; }
+.mockup-featured a:hover span { color: #9fe6ff; }
 .mockup-featured a > span { max-width: 7em; }
 .mockup-featured svg { flex: 0 0 auto; width: 2rem; height: 2rem; color: #35c7f8; }
 .mockup-globe { position: absolute; z-index: -1; inset: 0 -3.5% 0 45%; }
@@ -56,9 +56,8 @@
 
 .mockup-about { padding-block: 1.3rem; color: #fff; background: linear-gradient(105deg, #031732, #061b40 70%, #03142e); }
 .mockup-about-inner { display: grid; grid-template-columns: 1fr 1.28fr .95fr; align-items: center; gap: clamp(1rem, 3vw, 3.4rem); }
-.mockup-building { position: relative; min-height: 10.6rem; align-self: stretch; overflow: hidden; border-radius: .85rem; }
+.mockup-building { position: relative; min-width: 0; min-height: 10.6rem; align-self: stretch; overflow: hidden; border-radius: .85rem; }
 .mockup-building img { object-fit: cover; object-position: center 44%; }
-.mockup-company-copy .mockup-eyebrow { text-underline-offset: .2em; }
 .mockup-company-copy .mockup-eyebrow::before, .mockup-company-copy .mockup-eyebrow::after { width: 1.8rem; }
 .mockup-company-copy h2 { margin-block: .32rem .8rem; font-size: clamp(1.25rem, 1.8vw, 1.65rem); letter-spacing: -.025em; }
 .mockup-company-copy p { font-size: .9rem; }
@@ -91,8 +90,8 @@
 @media (max-width: 42rem) {
   .mockup-shell { width: calc(100% - 2rem); }
   .header-actions { flex-wrap: wrap; gap: .45rem; }
-  .mockup-about-inner, .mockup-principles { grid-template-columns: 1fr; }
-  .mockup-building { aspect-ratio: 2.15; }
+  .mockup-about-inner, .mockup-principles { grid-template-columns: minmax(0, 1fr); }
+  .mockup-building { width: 100%; min-height: 0; aspect-ratio: 2.15; }
 }
 @media (max-width: 28rem) {
   .mockup-service-grid { grid-template-columns: 1fr; }

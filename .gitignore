@@ -16,3 +16,8 @@ __pycache__/
 *.db
 *.db-shm
 *.db-wal
+
+
+# Local generated and OS files
+AGENTS.md
+.DS_Store

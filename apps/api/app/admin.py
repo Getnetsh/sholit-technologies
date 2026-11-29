@@ -1,4 +1,5 @@
 import os
+import re
 from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
@@ -32,6 +33,24 @@ def verified_user(
 ) -> dict:
     if credentials is None:
         raise HTTPException(401, "Sign-in required.", headers={"WWW-Authenticate": "Bearer"})
+    token = credentials.credentials
+
+    if (
+        credentials.scheme.lower() != "bearer"
+        or not 1 <= len(token) <= 4096
+        or re.fullmatch(r"[A-Za-z0-9._-]+", token) is None
+    ):
+        raise HTTPException(
+            401,
+            "Invalid session.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    from app.local_auth import TOKEN_PREFIX, local_user  # Lazy: local_auth imports this module.
+
+    if token.startswith(TOKEN_PREFIX):
+        return local_user(token)
+
     url = os.getenv("SUPABASE_URL", "").rstrip("/")
     key = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
     if not url.startswith("https://") or not key:
@@ -55,6 +74,20 @@ def verified_user(
             503,
             "Administration sign-in is unavailable.",
         )
+
+    try:
+        identity = user.get("id")
+
+        if not isinstance(identity, str):
+            raise ValueError("Invalid identity")
+
+        UUID(identity)
+
+    except ValueError:
+        raise HTTPException(
+            503,
+            "Staff identity could not be verified.",
+        ) from None
 
     return user
 
