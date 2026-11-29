@@ -36,6 +36,20 @@
 .services-art { position: relative; min-height: clamp(18rem, 27vw, 26rem); isolation: isolate; }
 .services-art img { object-fit: contain; object-position: center; mix-blend-mode: multiply; mask-image: radial-gradient(ellipse 73% 70% at 50% 50%, #000 61%, transparent 98%); }
 
+.services-sholgo { overflow: hidden; padding: 1.4rem 0 2.5rem; }
+.services-sholgo-inner { position: relative; display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; min-height: 23rem; overflow: hidden; border: 1px solid #dbe5fc; border-radius: 1.5rem; background: radial-gradient(ellipse at 92% 18%, #d9eaff 0, transparent 42%), linear-gradient(120deg, #f3f6ff, #fff 62%); box-shadow: 0 1.1rem 2.8rem #163b7d12; }
+.services-sholgo-copy { position: relative; z-index: 1; padding: clamp(1.6rem, 4vw, 3.5rem); }
+.services-sholgo-eyebrow { display: inline-flex; align-items: center; gap: .55rem; margin-bottom: .85rem; padding: .3rem .85rem .3rem .35rem; border: 1px solid #d7e2fc; border-radius: 999px; background: #fff; color: #1740a8; font-size: .83rem; font-weight: 750; }
+.services-sholgo-eyebrow img { width: 2rem; height: 2rem; border-radius: .55rem; }
+.services-sholgo-copy h2 { max-width: 31rem; margin: 0 0 .7rem; font-size: clamp(2rem, 3.5vw, 3.15rem); line-height: 1.04; letter-spacing: -.045em; }
+.services-sholgo-copy > p:not(.services-sholgo-eyebrow) { max-width: 31rem; color: #405574; font-size: clamp(1rem, 1.45vw, 1.15rem); line-height: 1.5; }
+.services-sholgo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; margin-top: 1.4rem; }
+.services-sholgo-actions .services-button { border-radius: 999px; }
+.services-sholgo-updates { color: #1748c7; font-weight: 750; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.services-sholgo-art { position: relative; align-self: stretch; min-height: 20rem; isolation: isolate; }
+.services-sholgo-art img { object-fit: contain; object-position: center; filter: drop-shadow(0 .8rem 1.2rem #05142c35); }
+.services-sholgo-orbit { position: absolute; z-index: -1; width: min(34rem, 95%); aspect-ratio: 1; top: 50%; left: 50%; border: 1px solid #b5cafa; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 2.45rem, #3863be12 2.5rem 2.56rem); transform: translate(-50%, -50%); }
+
 .services-catalog { padding: .5rem 0 2.9rem; }
 .services-section-heading { max-width: 48rem; margin: 0 auto 2rem; text-align: center; }
 .services-section-heading > p:first-child { display: inline-flex; align-items: center; gap: .8rem; color: #1045f5; font-weight: 750; }
@@ -73,10 +87,16 @@
 @media (max-width: 50rem) {
   .services-hero-inner { grid-template-columns: 1fr; padding-top: 1.65rem; gap: 0; }
   .services-art { min-height: clamp(11rem, 64vw, 23rem); }
+  .services-sholgo-inner { grid-template-columns: 1fr; }
+  .services-sholgo-copy { padding-bottom: .5rem; }
+  .services-sholgo-art { min-height: clamp(13rem, 54vw, 21rem); }
   .services-process ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 37rem) {
   .services-shell { width: calc(100% - 2rem); }
+  .services-sholgo-inner { border-radius: 1.1rem; }
+  .services-sholgo-copy { padding: 1.4rem 1.2rem .3rem; }
+  .services-sholgo-art { min-height: 13rem; }
   .services-card-grid { grid-template-columns: 1fr; gap: .8rem; }
   .services-card-grid a { min-height: 0; }
   .services-section-heading { margin-bottom: 1.25rem; }

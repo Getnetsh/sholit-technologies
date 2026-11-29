@@ -202,6 +202,37 @@ def initialize_local_database() -> None:
                     "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
                 )
 
+            revision = "0018_localized_commerce_concept"
+            already_applied = connection.exec_driver_sql(
+                "SELECT 1 FROM sholit_data_migrations WHERE revision = ?", (revision,)
+            ).first()
+            if not already_applied:
+                connection.exec_driver_sql(
+                    "UPDATE content_entries SET title = ?, summary = ?, body = ?, card_label = ?, technologies = ?, "
+                    "image_url = ?, updated_at = ? "
+                    "WHERE kind = 'projects' AND slug = ? AND title = ? AND summary = ? AND body = ? AND card_label = ? "
+                    "AND CAST(technologies AS TEXT) IN (?, ?) AND image_url IS NULL",
+                    (
+                        "Localized Commerce Experience",
+                        "A concept for a multilingual storefront that makes regional product, currency, delivery, and checkout choices clear.",
+                        content_defaults.CONCEPTS[-1][8],
+                        "E-Commerce Concept",
+                        content_defaults.json.dumps(content_defaults.CONCEPTS[-1][9]),
+                        content_defaults.CONCEPT_IMAGES["smart-commerce-platform"],
+                        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f"),
+                        "smart-commerce-platform",
+                        "Smart Commerce Platform",
+                        "An e-commerce concept for catalog management, payments, and order tracking.",
+                        "An e-commerce concept for catalog management, payments, and order tracking.",
+                        "E-Commerce",
+                        '["Next.js", "Stripe", "PostgreSQL"]',
+                        '["Next.js", "Payments", "PostgreSQL"]',
+                    ),
+                )
+                connection.exec_driver_sql(
+                    "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
+                )
+
 
 def verify_storage() -> None:
     try:

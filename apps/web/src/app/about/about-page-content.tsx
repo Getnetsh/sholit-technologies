@@ -10,6 +10,10 @@ import { aboutValueIcons, founderCount } from "../site-copy-pages";
 import "./about.css";
 
 const initials = (name: string) => name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+const founderDisplayNames: Readonly<Record<string, string>> = {
+  "Zinaw Shiferaw": "Zinaw.S",
+  "Getnet Shiferaw": "Getnet.S",
+};
 
 /** English founder names give stable monogram initials in both languages. */
 function founderPhoto(name: string | null): string | undefined {
@@ -19,9 +23,19 @@ function founderPhoto(name: string | null): string | undefined {
 export async function founders(locale: Locale) {
   const c = await siteCopy(locale);
   const en = await siteCopy("en");
-  return Array.from({ length: founderCount }, (_, index) => ({
-    name: c(`founder.${index + 1}.name`), role: c(`founder.${index + 1}.role`), initials: initials(en(`founder.${index + 1}.name`) ?? ""), image: founderPhoto(en(`founder.${index + 1}.name`)),
-  })).filter((founder): founder is { name: string; role: string | null; initials: string; image: string | undefined } => Boolean(founder.name));
+  return Array.from({ length: founderCount }, (_, index) => {
+    const key = `founder.${index + 1}.name`;
+    const englishName = en(key);
+    const name = englishName
+      ? founderDisplayNames[englishName] ?? c(key)
+      : c(key);
+    return {
+      name,
+      role: c(`founder.${index + 1}.role`),
+      initials: initials(englishName ?? ""),
+      image: founderPhoto(englishName),
+    };
+  }).filter((founder): founder is { name: string; role: string | null; initials: string; image: string | undefined } => Boolean(founder.name));
 }
 
 export async function AboutPageContent({ locale }: { locale: Locale }) {
@@ -103,13 +117,20 @@ export async function AboutPageContent({ locale }: { locale: Locale }) {
           </div>
           <div className="about-founders">
             {team.map(({ name, role, initials: monogram, image }) => (
-              <article key={name}>
+              <article className="about-founder-card" key={name}>
                 {image ? (
-                  <Image className="founder-portrait" src={image} alt={name} width={96} height={96} />
+                  <div className="about-founder-photo">
+                    <Image className="founder-portrait" src={image} alt={name} width={112} height={112} />
+                  </div>
                 ) : (
-                  <span className="about-monogram" aria-hidden="true">{monogram}</span>
+                  <div className="about-founder-photo">
+                    <span className="about-monogram" aria-hidden="true">{monogram}</span>
+                  </div>
                 )}
-                <div><h3>{name}</h3>{role && <p>{role}</p>}</div>
+                <div className="about-founder-copy">
+                  <h3>{name}</h3>
+                  {role && <p className="about-founder-role">{role}</p>}
+                </div>
               </article>
             ))}
           </div>

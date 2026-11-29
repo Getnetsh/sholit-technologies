@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 960" role="img" aria-labelledby="title description">
+  <title id="title">Localized commerce storefront concept</title>
+  <desc id="description">A mobile storefront concept with region, language, product, and delivery details.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#203e88"/>
+      <stop offset="1" stop-color="#081536"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#39d9c2"/>
+      <stop offset="1" stop-color="#74f2cf"/>
+    </linearGradient>
+    <linearGradient id="product" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0eafe"/>
+      <stop offset="1" stop-color="#b8cdf1"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-15%" width="140%" height="135%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#020817" flood-opacity=".38"/>
+    </filter>
+  </defs>
+  <rect width="760" height="960" rx="38" fill="url(#background)"/>
+  <circle cx="650" cy="100" r="220" fill="#6a83f5" opacity=".18"/>
+  <circle cx="70" cy="890" r="210" fill="#39d9c2" opacity=".12"/>
+  <g filter="url(#shadow)">
+    <rect x="96" y="52" width="568" height="850" rx="42" fill="#fff"/>
+    <rect x="121" y="77" width="518" height="800" rx="28" fill="#fff"/>
+    <rect x="320" y="88" width="120" height="8" rx="4" fill="#d8dfeb"/>
+    <text x="146" y="130" fill="#192743" font-family="Arial, sans-serif" font-size="12" font-weight="700">9:41</text>
+    <path d="M578 122h15m-12-5v5m6-8v8m6-11v11" fill="none" stroke="#273852" stroke-linecap="round" stroke-width="2"/>
+
+    <rect x="142" y="154" width="44" height="44" rx="14" fill="#102650"/>
+    <path d="M153 184v-15l11-8 11 8v15h-8v-9h-6v9Z" fill="url(#accent)"/>
+    <text x="198" y="174" fill="#14213c" font-family="Arial, sans-serif" font-size="16" font-weight="700">NORTH / FORM</text>
+    <text x="198" y="191" fill="#77849a" font-family="Arial, sans-serif" font-size="9" letter-spacing="1.5">GOODS FOR EVERYDAY LIVING</text>
+    <circle cx="597" cy="176" r="21" fill="#f3f6fb"/>
+    <path d="M588 174h18l-3 12h-12Zm2-5 2-4h10l2 4" fill="none" stroke="#263956" stroke-linejoin="round" stroke-width="1.7"/>
+    <circle cx="611" cy="161" r="8" fill="#36bda5"/>
+    <text x="611" y="164" fill="#fff" font-family="Arial, sans-serif" font-size="8" font-weight="700" text-anchor="middle">2</text>
+
+    <rect x="142" y="216" width="476" height="43" rx="12" fill="#f1f8f7"/>
+    <circle cx="163" cy="237" r="8" fill="#36bda5"/>
+    <path d="m159 237 3 3 5-6" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    <text x="180" y="241" fill="#286d64" font-family="Arial, sans-serif" font-size="12">Shopping for your region</text>
+    <text x="599" y="241" fill="#176b62" font-family="Arial, sans-serif" font-size="12" text-anchor="end">EN / USD</text>
+
+    <text x="145" y="304" fill="#176b62" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.7">A CONSIDERED COLLECTION</text>
+    <text x="145" y="344" fill="#13213a" font-family="Arial, sans-serif" font-size="29" font-weight="700">Made for everyday</text>
+    <text x="145" y="379" fill="#13213a" font-family="Arial, sans-serif" font-size="29" font-weight="700">rituals.</text>
+    <text x="145" y="405" fill="#6a778b" font-family="Arial, sans-serif" font-size="13">Thoughtful objects, with clear choices wherever</text>
+    <text x="145" y="424" fill="#6a778b" font-family="Arial, sans-serif" font-size="13">you shop from.</text>
+
+    <rect x="142" y="449" width="476" height="250" rx="17" fill="url(#product)"/>
+    <circle cx="381" cy="565" r="94" fill="#fff" opacity=".3"/>
+    <path d="M319 528h124l-13 110c-2 17-11 26-28 26h-42c-17 0-26-9-28-26Z" fill="#344c74"/>
+    <path d="M339 526c5 17 14 25 31 25 17 0 26-8 31-25" fill="none" stroke="#243754" stroke-linecap="round" stroke-width="7"/>
+    <path d="M381 570v58" stroke="#9fb4d4" stroke-linecap="round" stroke-width="5"/>
+    <text x="144" y="729" fill="#14213c" font-family="Arial, sans-serif" font-size="16" font-weight="700">Handmade ceramic cup</text>
+    <text x="144" y="751" fill="#60708a" font-family="Arial, sans-serif" font-size="12">Clear product details for your market</text>
+    <text x="615" y="729" fill="#14213c" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end">$ 24</text>
+
+    <rect x="142" y="775" width="476" height="47" rx="12" fill="#eff9f7"/>
+    <circle cx="165" cy="798" r="9" fill="#36bda5"/>
+    <path d="M165 792v7l5 3" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="1.5"/>
+    <text x="184" y="795" fill="#286d64" font-family="Arial, sans-serif" font-size="11" font-weight="700">DELIVERY OPTIONS SHOWN EARLY</text>
+    <text x="184" y="811" fill="#4a786f" font-family="Arial, sans-serif" font-size="10">Destination, timing, and estimated cost</text>
+    <rect x="142" y="837" width="476" height="28" rx="14" fill="#112d62"/>
+    <text x="380" y="856" fill="#fff" font-family="Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing=".8">A CLEARER WAY TO CHECK OUT</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-weight="700">
+    <rect x="29" y="243" width="147" height="39" rx="19" fill="#122650" stroke="#50dbc1" stroke-opacity=".6"/>
+    <circle cx="49" cy="262" r="5" fill="#49d7bb"/>
+    <text x="64" y="267" fill="#e5fff9" font-size="11">CONCEPT VISUAL</text>
+  </g>
+</svg>

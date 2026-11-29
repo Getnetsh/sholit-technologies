@@ -14,6 +14,7 @@ CARD_ICONS = frozenset({
 CARD_COLORS = frozenset({"ocean", "sky", "violet", "teal", "indigo", "orchid"})
 PROJECT_CATEGORIES = frozenset({"web", "mobile", "enterprise", "ai-data", "cloud", "platform"})
 PROJECT_SECTIONS = frozenset({"case_study", "concept"})
+CONCEPT_IMAGES = {"smart-commerce-platform": "/images/localized-commerce-concept.svg"}
 
 NEW_COLUMNS = {
     "card_label": "VARCHAR(80)",
@@ -33,17 +34,36 @@ NEW_COLUMNS = {
 
 CONCEPTS = [
     ("timetable-generator", "Timetable Generator", "Education", "calendar", "ocean", ["web", "enterprise"], "custom-software",
+     "An academic scheduling concept for universities and colleges.",
      "An academic scheduling concept for universities and colleges.", ["Next.js", "FastAPI", "PostgreSQL"]),
     ("addisgo-platform", "AddisGo Platform", "Transportation", "bus", "sky", ["mobile", "platform"], "custom-software",
+     "An urban mobility concept for route planning, live tracking, and digital ticketing.",
      "An urban mobility concept for route planning, live tracking, and digital ticketing.", ["React", "FastAPI", "Supabase"]),
     ("document-intelligence", "Document Intelligence", "Artificial Intelligence", "chip", "violet", ["ai-data", "enterprise"], "artificial-intelligence",
+     "An AI concept for extracting information from documents and automating review.",
      "An AI concept for extracting information from documents and automating review.", ["Python", "PyTorch", "NLP"]),
     ("health-management-system", "Health Management System", "Healthcare", "heart", "teal", ["web", "enterprise"], "custom-software",
+     "A platform concept for appointments, patient records, and care coordination.",
      "A platform concept for appointments, patient records, and care coordination.", ["React", "FastAPI", "PostgreSQL"]),
     ("business-analytics-hub", "Business Analytics Hub", "Data & Analytics", "growth", "indigo", ["ai-data", "cloud", "platform"], "data-analytics",
+     "A dashboard concept for turning business data into actionable insights.",
      "A dashboard concept for turning business data into actionable insights.", ["Python", "Supabase", "Next.js"]),
-    ("smart-commerce-platform", "Smart Commerce Platform", "E-Commerce", "cart", "orchid", ["web", "platform"], "product-design",
-     "An e-commerce concept for catalog management, payments, and order tracking.", ["Next.js", "Payments", "PostgreSQL"]),
+    ("smart-commerce-platform", "Localized Commerce Experience", "E-Commerce Concept", "cart", "orchid", ["web", "platform"], "product-design",
+     "A concept for a multilingual storefront that makes regional product, currency, delivery, and checkout choices clear.",
+     "CONCEPT PORTFOLIO - an illustrative proposal, not a commissioned client delivery.\n\n"
+     "THE OPPORTUNITY\n"
+     "When an online store serves customers across regions, unfamiliar language, unclear delivery costs, and limited payment choices can make checkout feel uncertain. This concept explores a more transparent, locally relevant shopping journey; it does not describe a deployed product or measured client result.\n\n"
+     "THE DESIGN DIRECTION\n"
+     "- Let shoppers choose a language and region, and make those preferences easy to change.\n"
+     "- Show regional pricing and delivery expectations before checkout.\n"
+     "- Keep product discovery and checkout clear on small screens and with a keyboard.\n"
+     "- Allow translated labels and longer text to fit without breaking the layout.\n"
+     "- Select payment and fulfilment integrations only after each target market's needs are confirmed.\n\n"
+     "WHAT A PROJECT COULD INCLUDE\n"
+     "Market discovery, user journeys, an accessible storefront, catalog and checkout integration, and usability testing with representative customers.\n\n"
+     "MEASURES TO VALIDATE - NOT RESULTS\n"
+     "A real engagement could measure checkout completion, abandonment by device and market, localization errors, and customer support questions about payment or delivery.",
+     ["Next.js", "FastAPI", "PostgreSQL", "Regional payments API"]),
 ]
 
 
@@ -57,21 +77,23 @@ def seed_statements(dialect: str, now):
         "WHERE kind = 'projects' AND section IS NULL",
         (),
     )
-    for order, (slug, title, sector, icon, color, categories, service, summary, technologies) in enumerate(CONCEPTS, start=100):
+    for order, (slug, title, sector, icon, color, categories, service, summary, body, technologies) in enumerate(CONCEPTS, start=100):
         yield (
             "INSERT INTO content_entries (kind, slug, title, summary, body, published, updated_at, card_label, section, "
-            "categories, technologies, icon, card_color, link_url, link_label, sort_order) "
-            f"SELECT 'projects', {p}, {p}, {p}, {p}, {true}, {p}, {p}, 'concept', {p}, {p}, {p}, {p}, {p}, 'Explore Related Service', {p} "
+            "categories, technologies, icon, card_color, image_url, link_url, link_label, sort_order) "
+            f"SELECT 'projects', {p}, {p}, {p}, {p}, {true}, {p}, {p}, 'concept', {p}, {p}, {p}, {p}, {p}, {p}, 'Explore Related Service', {p} "
             f"WHERE NOT EXISTS (SELECT 1 FROM content_entries WHERE kind = 'projects' AND slug = {p})",
-            (slug, title, summary, summary, now, sector, json.dumps(categories), json.dumps(technologies), icon, color,
-             f"/services/{service}", order, slug),
+            (slug, title, summary, body, now, sector, json.dumps(categories), json.dumps(technologies), icon, color,
+             CONCEPT_IMAGES.get(slug), f"/services/{service}", order, slug),
         )
 
 
 # One-time refresh of the technology labels on two seeded concept cards.
 NEUTRAL_TECHNOLOGY_STATEMENTS = (
     "UPDATE content_entries SET technologies = '[\"Python\", \"PyTorch\", \"NLP\"]' "
-    "WHERE kind = 'projects' AND slug = 'document-intelligence'",
+    "WHERE kind = 'projects' AND slug = 'document-intelligence' "
+    "AND CAST(technologies AS TEXT) = '[\"Python\", \"PyTorch\", \"OpenAI\"]'",
     "UPDATE content_entries SET technologies = '[\"Next.js\", \"Payments\", \"PostgreSQL\"]' "
-    "WHERE kind = 'projects' AND slug = 'smart-commerce-platform'",
+    "WHERE kind = 'projects' AND slug = 'smart-commerce-platform' "
+    "AND CAST(technologies AS TEXT) = '[\"Next.js\", \"Stripe\", \"PostgreSQL\"]'",
 )
