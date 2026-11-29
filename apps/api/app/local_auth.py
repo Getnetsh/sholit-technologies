@@ -120,6 +120,14 @@ def normalize_email(value: str) -> str:
     return email
 
 
+TEMPORARY_ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def temporary_password() -> str:
+    """A strong one-time password, grouped for reading aloud or typing (e.g. abcd-EFGH-2345-wxyz)."""
+    return "-".join("".join(secrets.choice(TEMPORARY_ALPHABET) for _ in range(4)) for _ in range(4))
+
+
 def validate_password(value: str) -> str:
     if not MIN_PASSWORD <= len(value) <= MAX_PASSWORD:
         raise ValueError(f"Use a password of at least {MIN_PASSWORD} characters.")
@@ -250,15 +258,15 @@ def bearer_token(credentials: HTTPAuthorizationCredentials | None) -> str:
     return credentials.credentials
 
 
-def current_user(credentials) -> dict:
+def current_user(credentials, allow_temporary: bool = False) -> dict:
     from app.admin import verified_user  # Imported here: app.admin resolves built-in tokens through this module.
-    return verified_user(credentials)
+    return verified_user(credentials, allow_temporary=allow_temporary)
 
 
 @router.get("/me", response_model=CurrentUser)
 def me(response: Response, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]) -> CurrentUser:
     response.headers["Cache-Control"] = "no-store"
-    user = current_user(credentials)
+    user = current_user(credentials, allow_temporary=True)
     metadata = user.get("app_metadata") if isinstance(user.get("app_metadata"), dict) else {}
     role = metadata.get("sholit_role")
     if role not in STAFF_ROLES:
@@ -325,6 +333,11 @@ class PasswordAccount(BaseModel):
     active_sessions: int = 0
 
 
+class CreatedPasswordAccount(PasswordAccount):
+    # Only set when the server generated the password; shown to the administrator once.
+    temporary_password: str | None = None
+
+
 class PasswordAccountPage(BaseModel):
     items: list[PasswordAccount]
     viewer_role: StaffRole
@@ -335,7 +348,7 @@ class PasswordAccountCreate(BaseModel):
     email: str
     name: str | None = Field(default=None, max_length=120)
     role: StaffRole
-    password: str
+    password: str | None = None  # Left empty, the server generates a temporary password.
 
     @field_validator("email")
     @classmethod
@@ -344,14 +357,15 @@ class PasswordAccountCreate(BaseModel):
 
     @field_validator("password")
     @classmethod
-    def strong(cls, value: str) -> str:
-        return validate_password(value)
+    def strong(cls, value: str | None) -> str | None:
+        return None if not value else validate_password(value)
 
 
 class PasswordAccountChange(BaseModel):
     role: StaffRole | None = None
     active: bool | None = None
     password: str | None = None
+    generate_password: bool = False
     email: str | None = None
     name: str | None = Field(default=None, max_length=120)
     unlock: bool = False
@@ -417,19 +431,20 @@ def list_accounts(response: Response, viewer: Annotated[dict, Depends(account_ma
     return PasswordAccountPage(items=accounts, viewer_role=viewer["role"], assignable_roles=assignable_roles(viewer["role"]))
 
 
-@admin_router.post("", response_model=PasswordAccount, status_code=201)
-def create_account(request: PasswordAccountCreate, viewer: Annotated[dict, Depends(account_manager)]) -> PasswordAccount:
+@admin_router.post("", response_model=CreatedPasswordAccount, status_code=201)
+def create_account(request: PasswordAccountCreate, viewer: Annotated[dict, Depends(account_manager)]) -> CreatedPasswordAccount:
     if request.role not in assignable_roles(viewer["role"]):
         raise HTTPException(403, "Only a super administrator can grant administrator access.")
+    generated = None if request.password else temporary_password()
     try:
         with Session(inquiries.engine) as session:
             if session.scalar(select(StaffLogin.id).where(StaffLogin.email == request.email)):
                 raise HTTPException(409, "An account with this email already exists.")
             account = StaffLogin(email=request.email, full_name=(request.name or "").strip() or None, role=request.role,
-                                 password_hash=hash_password(request.password), must_change_password=True, created_at=now())
+                                 password_hash=hash_password(request.password or generated), must_change_password=True, created_at=now())
             session.add(account)
             session.commit()
-            result = view(account, viewer["id"])
+            result = CreatedPasswordAccount(**view(account, viewer["id"]).model_dump(), temporary_password=generated)
     except SQLAlchemyError:
         raise HTTPException(503, "Staff accounts are unavailable.") from None
     audit("created", result.id, viewer)
@@ -439,10 +454,15 @@ def create_account(request: PasswordAccountCreate, viewer: Annotated[dict, Depen
     return result
 
 
-@admin_router.patch("/{account_id}", response_model=PasswordAccount)
-def change_account(account_id: UUID, change: PasswordAccountChange, viewer: Annotated[dict, Depends(account_manager)]) -> PasswordAccount:
+@admin_router.patch("/{account_id}", response_model=CreatedPasswordAccount)
+def change_account(account_id: UUID, change: PasswordAccountChange, viewer: Annotated[dict, Depends(account_manager)]) -> CreatedPasswordAccount:
     if str(account_id) == viewer["id"] and (change.role is not None or change.active is not None):
         raise HTTPException(403, "You cannot change your own role or deactivate yourself.")
+    if change.generate_password and str(account_id) == viewer["id"]:
+        raise HTTPException(403, "Change your own password from My account.")
+    generated = temporary_password() if change.generate_password and change.password is None else None
+    if generated:
+        change = change.model_copy(update={"password": generated})
     previous_email = None
     try:
         with Session(inquiries.engine) as session:
@@ -474,7 +494,8 @@ def change_account(account_id: UUID, change: PasswordAccountChange, viewer: Anno
             if change.password is not None or change.active is False:
                 session.execute(delete(StaffLoginSession).where(StaffLoginSession.account_id == account.id))
             session.commit()
-            result = view(account, viewer["id"], session_counts(session).get(account.id, 0))
+            result = CreatedPasswordAccount(**view(account, viewer["id"], session_counts(session).get(account.id, 0)).model_dump(),
+                                            temporary_password=generated)
     except SQLAlchemyError:
         raise HTTPException(503, "Staff accounts are unavailable.") from None
     action = ("password_reset" if change.password else "role_changed" if change.role else

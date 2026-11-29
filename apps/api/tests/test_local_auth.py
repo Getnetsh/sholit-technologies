@@ -142,3 +142,44 @@ def test_command_line_creates_the_first_super_admin(engine, monkeypatch, capsys)
     assert login("owner@sholit.com").json()["role"] == "super_admin"
     answers = iter([PASSWORD, "different password"])
     assert local_auth.main(["reset-password", "owner@sholit.com"]) == 1
+
+
+def test_server_generates_a_temporary_password_when_none_is_given(engine):
+    add_account(engine, "super@sholit.com", "super_admin")
+    token = login("super@sholit.com").json()["access_token"]
+
+    created = call("POST", "/api/v1/admin/staff-logins", token, json={"email": "new@sholit.com", "role": "employee"})
+    assert created.status_code == 201
+    temporary = created.json()["temporary_password"]
+    assert len(temporary) == 19 and temporary.count("-") == 3
+    assert created.json()["must_change_password"] is True
+    # An administrator-chosen password is never echoed back.
+    chosen = call("POST", "/api/v1/admin/staff-logins", token,
+                  json={"email": "own@sholit.com", "role": "employee", "password": "temporary passphrase"})
+    assert chosen.status_code == 201 and chosen.json()["temporary_password"] is None
+    assert "temporary_password" not in call("GET", "/api/v1/admin/staff-logins", token).json()["items"][0]
+
+    signed_in = login("new@sholit.com", temporary).json()
+    assert signed_in["must_change_password"] is True
+
+    reset = call("PATCH", f"/api/v1/admin/staff-logins/{created.json()['id']}", token, json={"generate_password": True})
+    assert reset.status_code == 200 and reset.json()["temporary_password"] not in (None, temporary)
+    assert login("new@sholit.com", temporary).status_code == 401
+    assert login("new@sholit.com", reset.json()["temporary_password"]).status_code == 200
+
+    me = call("GET", "/api/v1/auth/me", token).json()["id"]
+    assert call("PATCH", f"/api/v1/admin/staff-logins/{me}", token, json={"generate_password": True}).status_code == 403
+
+
+def test_temporary_password_only_allows_changing_it(engine):
+    add_account(engine, "editor@sholit.com", "super_admin", must_change=True)
+    token = login("editor@sholit.com").json()["access_token"]
+
+    assert call("GET", "/api/v1/auth/me", token).status_code == 200
+    blocked = call("PUT", "/api/v1/admin/site-blocks/home.hero.title", token, json={"text_en": "Hi"})
+    assert blocked.status_code == 403 and "temporary password" in blocked.json()["detail"]
+    assert call("GET", "/api/v1/admin/staff-logins", token).status_code == 403
+
+    assert call("POST", "/api/v1/auth/password", token,
+                json={"current_password": PASSWORD, "new_password": "my own new passphrase"}).status_code == 204
+    assert call("PUT", "/api/v1/admin/site-blocks/home.hero.title", token, json={"text_en": "Hi"}).status_code == 200

@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { getStaffSession } from "./session-verification";
 import type { ReactNode } from "react";
 import AdminSidebar from "./admin-sidebar";
@@ -18,6 +20,12 @@ export default async function AdminLayout({
         <div className="admin-workspace">{children}</div>
       </div>
     );
+  }
+
+  // Someone signed in with a temporary password may only choose their own password.
+  const path = (await headers()).get("x-sholit-pathname") ?? "";
+  if (session?.mustChangePassword && path !== "/admin/account") {
+    redirect("/admin/account?first=1");
   }
 
   return (

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { apiRequest } from "../../../content-api";
 import { supportAccount } from "../actions";
+import { ResetPasswordForm } from "../staff-forms";
 import { ROLE_DETAILS, type StaffRole } from "../staff-roles";
 import "../staff.css";
 
@@ -128,10 +129,8 @@ export default async function AccountDetailPage({ params, searchParams }: {
           </div>
           <div>
             <strong>Set a temporary password</strong>
-            <p className="staff-muted">Share it privately. They must change it when they sign in.</p>
-            <Action id={account.id} intent="password" label="Set password">
-              <label><span className="visually-hidden">Temporary password</span><input name="password" type="password" minLength={12} maxLength={1024} autoComplete="new-password" placeholder="At least 12 characters" required /></label>
-            </Action>
+            <p className="staff-muted">Leave it empty to generate a strong one. Share it privately. They must change it when they sign in.</p>
+            <ResetPasswordForm id={account.id} email={account.email} label="Set password" />
           </div>
           <div>
             <strong>Sign out everywhere</strong>

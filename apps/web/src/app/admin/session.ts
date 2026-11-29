@@ -17,6 +17,19 @@ function setSessionCookie(jar: Awaited<ReturnType<typeof cookies>>, token: strin
   });
 }
 
+const PASSWORD_CHANGE_COOKIE = "sholit_password_change";
+
+/** Remember that this session still uses a temporary password, so every admin page sends it to My account. */
+function setPasswordChangeCookie(jar: Awaited<ReturnType<typeof cookies>>, required: boolean, seconds = 0) {
+  jar.set(PASSWORD_CHANGE_COOKIE, required ? "1" : "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: required ? seconds : 0,
+    path: "/admin",
+  });
+}
+
 /** Sign in with a built-in Sholit password account. Returns "failed" to let Supabase try next. */
 async function passwordSignIn(email: string, password: string): Promise<"failed" | "locked" | "unavailable" | { token: string; expiresIn: number; mustChange: boolean }> {
   try {
@@ -50,6 +63,7 @@ export async function signIn(form: FormData) {
   const local = await passwordSignIn(email.trim(), password);
   if (typeof local === "object") {
     setSessionCookie(jar, local.token, Math.min(Math.floor(local.expiresIn), 8 * 3600));
+    setPasswordChangeCookie(jar, local.mustChange, Math.min(Math.floor(local.expiresIn), 8 * 3600));
     redirect(local.mustChange ? "/admin/account?first=1" : "/admin");
   }
   if (local === "locked") redirect("/admin?error=locked");
@@ -84,6 +98,7 @@ export async function signIn(form: FormData) {
     redirect("/admin?error=signin");
   }
   setSessionCookie(jar, token, Math.min(Math.floor(expiresIn), 3600));
+  setPasswordChangeCookie(jar, false);
   redirect("/admin");
 }
 
@@ -99,6 +114,7 @@ export async function signOut() {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
   });
+  setPasswordChangeCookie(jar, false);
   try {
     if (token?.startsWith("sl_")) {
       await fetch(new URL("/api/v1/auth/logout", API()), {
@@ -145,7 +161,10 @@ export async function changeOwnPassword(form: FormData) {
   } catch {
     redirect("/admin/account?error=unavailable");
   }
-  if (status === 204) redirect("/admin/account?changed=1");
+  if (status === 204) {
+    setPasswordChangeCookie(await cookies(), false);
+    redirect("/admin/account?changed=1");
+  }
   redirect(`/admin/account?error=${status === 403 ? "current" : status === 401 ? "session" : status === 429 ? "rate" : "unavailable"}`);
 }
 

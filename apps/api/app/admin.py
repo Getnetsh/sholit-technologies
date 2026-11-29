@@ -30,6 +30,7 @@ def require_inquiry_access(
 @audit_authentication
 def verified_user(
     credentials: HTTPAuthorizationCredentials | None,
+    allow_temporary: bool = False,
 ) -> dict:
     if credentials is None:
         raise HTTPException(401, "Sign-in required.", headers={"WWW-Authenticate": "Bearer"})
@@ -49,7 +50,11 @@ def verified_user(
     from app.local_auth import TOKEN_PREFIX, local_user  # Lazy: local_auth imports this module.
 
     if token.startswith(TOKEN_PREFIX):
-        return local_user(token)
+        user = local_user(token)
+        # A temporary password only unlocks changing it; everything else waits until then.
+        if user.get("must_change_password") and not allow_temporary:
+            raise HTTPException(403, "Change your temporary password before continuing.")
+        return user
 
     url = os.getenv("SUPABASE_URL", "").rstrip("/")
     key = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")

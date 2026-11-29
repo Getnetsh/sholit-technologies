@@ -59,11 +59,11 @@ def record_independent(
 def audit_authentication(function):
 
     @wraps(function)
-    def wrapped(credentials):
+    def wrapped(credentials, *args, **kwargs):
 
         try:
 
-            return function(credentials)
+            return function(credentials, *args, **kwargs)
 
         except HTTPException as error:
 

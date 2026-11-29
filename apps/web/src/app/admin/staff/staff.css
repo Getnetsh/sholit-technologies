@@ -65,3 +65,9 @@
 .staff-profile-form { display: grid; gap: .6rem; align-content: start; }
 .staff-profile-form label { display: grid; gap: .3rem; }
 .staff-support-grid > .staff-panel { align-content: start; }
+.staff-temp-password { display: grid; gap: 8px; }
+.staff-temp-password p { margin: 0; }
+.staff-temp-password-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.staff-temp-password code { padding: 4px 10px; border: 1px solid var(--admin-border, #e2e8f0); border-radius: 6px; background: var(--admin-card, #fff); font-size: 15px; letter-spacing: 0.04em; user-select: all; }
+.staff-reset-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.staff-reset .staff-temp-password, .staff-reset .staff-notice { margin-top: 8px; max-width: 32rem; }

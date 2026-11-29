@@ -3,7 +3,8 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiRequest } from "../../content-api";
-import { changeStaffRole, createPasswordAccount, inviteStaff, updatePasswordAccount } from "./actions";
+import { changeStaffRole, inviteStaff, updatePasswordAccount } from "./actions";
+import { CreateStaffForm, ResetPasswordForm } from "./staff-forms";
 import { ROLE_DETAILS, type StaffRole } from "./staff-roles";
 import "./staff.css";
 
@@ -105,20 +106,11 @@ export default async function StaffAccountsPage({ searchParams }: { searchParams
           <h2 id="create-title">Add a staff member</h2>
           <p className="staff-muted">{viewerRole === "super_admin"
             ? "As a super admin you can grant any role, including admin and super admin."
-            : "Admins can add staff below administrator level. Ask a super admin to grant admin access."} Give them the temporary password privately. They must choose their own password the first time they sign in.</p>
+            : "Admins can add staff below administrator level. Ask a super admin to grant admin access."} Leave the password empty and the system creates a strong temporary one for you to share privately. They must choose their own password the first time they sign in.</p>
         </div>
-        <form className="staff-invite" action={createPasswordAccount}>
-          <div className="staff-invite-grid">
-            <label>Full name<input name="name" type="text" maxLength={120} autoComplete="off" placeholder="Optional" /></label>
-            <label>Work email<input name="email" type="email" maxLength={254} autoComplete="off" placeholder="name@sholit.com" required /></label>
-            <label>Temporary password<input name="password" type="password" minLength={12} maxLength={1024} autoComplete="new-password" placeholder="At least 12 characters" required /></label>
-          </div>
-          <fieldset>
-            <legend>Role</legend>
-            <RoleOptions roles={roles} defaultRole={defaultRole} />
-          </fieldset>
-          <button className="staff-button" type="submit">Create account</button>
-        </form>
+        <CreateStaffForm>
+          <RoleOptions roles={roles} defaultRole={defaultRole} />
+        </CreateStaffForm>
       </section>
 
       <section className="staff-panel" aria-labelledby="team-title">
@@ -163,15 +155,7 @@ export default async function StaffAccountsPage({ searchParams }: { searchParams
                   </form>
                   <details className="staff-reset">
                     <summary>Reset password</summary>
-                    <form action={updatePasswordAccount}>
-                      <input type="hidden" name="id" value={account.id} />
-                      <input type="hidden" name="email" value={account.email} />
-                      <input type="hidden" name="intent" value="password" />
-                      <label><span className="visually-hidden">Temporary password for {account.email}</span>
-                        <input name="password" type="password" minLength={12} maxLength={1024} autoComplete="new-password" placeholder="New temporary password" required />
-                      </label>
-                      <button className="staff-button" type="submit">Set</button>
-                    </form>
+                    <ResetPasswordForm id={account.id} email={account.email} label="Set" />
                   </details>
                 </div> : <span className="staff-muted"><Link href={`/admin/staff/${account.id}`}>View details</Link></span>}</td>
               </tr>)}
