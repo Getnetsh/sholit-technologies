@@ -31,6 +31,6 @@ The deployment uses the persistent Compose volume for the local SQLite database 
 - For PostgreSQL, schedule encrypted `pg_dump --format=custom` backups in the database provider or a restricted backup job, retain them according to the approved schedule, and limit restore access. Test restoring a recent backup to a separate empty database before launch and at least quarterly. For Compose's SQLite volume, use SQLite's online backup API; do not copy a live database file as an ordinary file. Follow the [backup and restore runbook](backup-and-restore.md). Restrict backup copies because inquiries contain contact details and resumes.
 - Verify production logging excludes form bodies, credentials, and session tokens.
 - Set `RESUME_SCAN_REQUIRED=true` with a private ClamAV service before enabling applications. Set and document a resume retention period and deletion process before accepting real resumes.
-- If the assistant uses OpenAI, apply a shared provider quota when deploying multiple API instances.
+- If the assistant uses an external AI provider, apply a shared provider quota when deploying multiple API instances.
 - Keep `/ready` as the API health check, alert on sustained failures, and document who can run the restore procedure and how to rotate database, Supabase, mail, and model credentials.
 - Run the GitHub Actions checks and review a deployed mobile and desktop preview.

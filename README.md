@@ -66,7 +66,7 @@ Administrators with the `admin` or `super_admin` role can manage the product reg
 
 ### Assistant
 
-The [assistant](http://localhost:3000/assistant) answers a limited set of public service questions in English or Amharic. Set `OPENAI_API_KEY` and `OPENAI_MODEL` in the API process to enable generated answers using the retrieved public facts. The API serves the built-in answers when the provider is unavailable, disabled, or at its per-process quota.
+The [assistant](http://localhost:3000/assistant) answers a limited set of public service questions in English or Amharic. Set `AI_PROVIDER=enabled`, `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` in the API process to enable generated answers using the retrieved public facts. The API serves the built-in answers when the provider is unavailable, disabled, or at its per-process quota.
 
 ## Checks
 

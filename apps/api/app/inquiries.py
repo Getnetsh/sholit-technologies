@@ -191,6 +191,16 @@ def initialize_local_database() -> None:
                 connection.exec_driver_sql(
                     "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
                 )
+            revision = "0018_neutral_card_technologies"
+            already_applied = connection.exec_driver_sql(
+                "SELECT 1 FROM sholit_data_migrations WHERE revision = ?", (revision,)
+            ).first()
+            if not already_applied:
+                for statement in content_defaults.NEUTRAL_TECHNOLOGY_STATEMENTS:
+                    connection.exec_driver_sql(statement)
+                connection.exec_driver_sql(
+                    "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
+                )
 
 
 def verify_storage() -> None:

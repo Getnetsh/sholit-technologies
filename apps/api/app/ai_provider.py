@@ -11,8 +11,6 @@ import httpx
 from app.ai_config import load_ai_config
 
 
-OPENAI_ENDPOINT = "https://api.openai.com/v1/responses"
-
 MAX_REQUESTS_PER_MINUTE = 12
 MAX_CONCURRENT_REQUESTS = 2
 
@@ -163,7 +161,7 @@ def _generate_text(
             return AIResult(status="rate_limited")
 
         response = httpx.post(
-            OPENAI_ENDPOINT,
+            settings.api_url,
 
             headers={
                 "Authorization": (

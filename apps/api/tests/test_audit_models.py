@@ -174,7 +174,7 @@ def test_single_migration_head():
         Config("alembic.ini")
     )
 
-    assert script.get_heads() == ["0017_password_resets"]
+    assert script.get_heads() == ["0018_neutral_card_technologies"]
 
     revision = script.get_revision("0007_audit_logs")
 

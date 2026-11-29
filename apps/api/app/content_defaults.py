@@ -37,13 +37,13 @@ CONCEPTS = [
     ("addisgo-platform", "AddisGo Platform", "Transportation", "bus", "sky", ["mobile", "platform"], "custom-software",
      "An urban mobility concept for route planning, live tracking, and digital ticketing.", ["React", "FastAPI", "Supabase"]),
     ("document-intelligence", "Document Intelligence", "Artificial Intelligence", "chip", "violet", ["ai-data", "enterprise"], "artificial-intelligence",
-     "An AI concept for extracting information from documents and automating review.", ["Python", "PyTorch", "OpenAI"]),
+     "An AI concept for extracting information from documents and automating review.", ["Python", "PyTorch", "NLP"]),
     ("health-management-system", "Health Management System", "Healthcare", "heart", "teal", ["web", "enterprise"], "custom-software",
      "A platform concept for appointments, patient records, and care coordination.", ["React", "FastAPI", "PostgreSQL"]),
     ("business-analytics-hub", "Business Analytics Hub", "Data & Analytics", "growth", "indigo", ["ai-data", "cloud", "platform"], "data-analytics",
      "A dashboard concept for turning business data into actionable insights.", ["Python", "Supabase", "Next.js"]),
     ("smart-commerce-platform", "Smart Commerce Platform", "E-Commerce", "cart", "orchid", ["web", "platform"], "product-design",
-     "An e-commerce concept for catalog management, payments, and order tracking.", ["Next.js", "Stripe", "PostgreSQL"]),
+     "An e-commerce concept for catalog management, payments, and order tracking.", ["Next.js", "Payments", "PostgreSQL"]),
 ]
 
 
@@ -66,3 +66,12 @@ def seed_statements(dialect: str, now):
             (slug, title, summary, summary, now, sector, json.dumps(categories), json.dumps(technologies), icon, color,
              f"/services/{service}", order, slug),
         )
+
+
+# One-time refresh of the technology labels on two seeded concept cards.
+NEUTRAL_TECHNOLOGY_STATEMENTS = (
+    "UPDATE content_entries SET technologies = '[\"Python\", \"PyTorch\", \"NLP\"]' "
+    "WHERE kind = 'projects' AND slug = 'document-intelligence'",
+    "UPDATE content_entries SET technologies = '[\"Next.js\", \"Payments\", \"PostgreSQL\"]' "
+    "WHERE kind = 'projects' AND slug = 'smart-commerce-platform'",
+)

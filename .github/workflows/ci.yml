@@ -107,7 +107,7 @@ jobs:
       DATABASE_URL: sqlite:////tmp/sholit-ci-tests.db
       SHOLIT_DATABASE_URL: sqlite:////tmp/sholit-ci-tests.db
       AI_PROVIDER: disabled
-      OPENAI_API_KEY: ""
+      AI_API_KEY: ""
       RESEND_API_KEY: ""
 
     steps:
@@ -181,7 +181,7 @@ jobs:
 
     env:
       AI_PROVIDER: disabled
-      OPENAI_API_KEY: ""
+      AI_API_KEY: ""
       RESEND_API_KEY: ""
 
     steps:
