@@ -41,6 +41,29 @@ if (-not $env:SUPABASE_PUBLISHABLE_KEY) {
     if (-not $env:SUPABASE_PUBLISHABLE_KEY) { $env:SUPABASE_PUBLISHABLE_KEY = Get-LocalSetting 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' }
 }
 
+# Private AI provider settings.
+
+foreach ($name in @(
+    'AI_PROVIDER',
+    'AI_BUSINESS_EXTERNAL_ENABLED',
+    'AI_MODEL',
+    'AI_API_URL',
+    'AI_API_KEY'
+)) {
+    if (-not [Environment]::GetEnvironmentVariable($name, 'Process')) {
+        $value = Get-LocalSetting $name
+        if ($value) {
+            [Environment]::SetEnvironmentVariable(
+                $name,
+                $value,
+                'Process'
+            )
+        }
+    }
+}
+
+Remove-Variable value -ErrorAction SilentlyContinue
+
 $previousDatabaseUrl = $env:DATABASE_URL
 Push-Location -LiteralPath $apiDirectory
 try {

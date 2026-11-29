@@ -4,6 +4,7 @@ import Link from "next/link";
 import { apiRequest, parsePage } from "../content-api";
 import type { ContentPage } from "../content-api";
 import { HomeIcon } from "../home-icon";
+import { siteCopy } from "../site-copy-server";
 import { guides, topicFor, topics } from "./guides";
 import "./insights.css";
 
@@ -16,6 +17,8 @@ export default async function InsightsPage({ searchParams }: {
   searchParams: Promise<{ topic?: string | string[]; q?: string | string[]; page?: string | string[] }>;
 }) {
   const { topic, q, page: pageParam } = await searchParams;
+  const c = await siteCopy("en");
+  const highlights = (["book", "growth", "code"] as const).flatMap((icon, index) => { const label = c(`insights.highlight.${index + 1}`); return label ? [{ icon, label }] : []; });
   const selected = topics.find(([key]) => key === topic)?.[0];
   const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
   const page = selected ? 1 : parsePage(pageParam);
@@ -42,14 +45,12 @@ export default async function InsightsPage({ searchParams }: {
       <section className="insights-hero" aria-labelledby="insights-title">
         <div className="insights-shell insights-hero-inner">
           <div className="insights-copy">
-            <p className="insights-pill">Blog &amp; Insights</p>
-            <h1 id="insights-title">Blog &amp; Insights</h1>
-            <p>Explore technical articles and practical guides on software engineering, AI, cloud, cybersecurity, and digital transformation.</p>
-            <ul className="insights-highlights">
-              <li><HomeIcon name="book" />Technical Articles</li>
-              <li><HomeIcon name="growth" />Industry Insights</li>
-              <li><HomeIcon name="code" />Engineering Guides</li>
-            </ul>
+            {c("insights.pill") && <p className="insights-pill">{c("insights.pill")}</p>}
+            <h1 id="insights-title">{c("insights.title")}</h1>
+            {c("insights.lead") && <p>{c("insights.lead")}</p>}
+            {highlights.length > 0 && <ul className="insights-highlights">
+              {highlights.map(({ icon, label }) => <li key={icon}><HomeIcon name={icon} />{label}</li>)}
+            </ul>}
           </div>
           <div className="insights-art" aria-hidden="true"><Image src="/images/sholit-blog.webp" alt="" fill preload sizes="(max-width: 800px) 100vw, 55vw" /></div>
         </div>
@@ -105,12 +106,12 @@ export default async function InsightsPage({ searchParams }: {
             <Link href={resultsUrl()} aria-current={!selected ? "page" : undefined}><HomeIcon name="book" />All Articles</Link>
             {topics.map(([key, name, icon]) => <Link key={key} href={resultsUrl(key)} aria-current={selected === key ? "page" : undefined}><HomeIcon name={icon} />{name}<span>{guides.filter((guide) => guide.topic === key).length}</span></Link>)}
           </nav>
-          <div className="insights-callout">
+          {c("insights.suggest.title") && <div className="insights-callout">
             <HomeIcon name="mail" />
-            <h2>Have a topic in mind?</h2>
-            <p>Tell us what you’d like Sholit to cover in a future guide.</p>
-            <Link className="insights-button" href="/contact">Suggest a Topic</Link>
-          </div>
+            <h2>{c("insights.suggest.title")}</h2>
+            {c("insights.suggest.text") && <p>{c("insights.suggest.text")}</p>}
+            {c("insights.suggest.button") && <Link className="insights-button" href="/contact">{c("insights.suggest.button")}</Link>}
+          </div>}
         </aside>
       </div>
     </main>

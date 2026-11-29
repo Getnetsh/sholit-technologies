@@ -6,6 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict
 
 from app.admin import bearer, verified_user
+from app.audit_security import record_denied_access
 
 
 CRM_READ_ROLES = frozenset({
@@ -56,6 +57,7 @@ def verified_crm_principal(
         )
 
     if role not in CRM_READ_ROLES:
+        record_denied_access()
         raise HTTPException(
             403,
             "Your role does not allow CRM access.",
