@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { apiRequest } from "../content-api";
+import { siteCopy } from "../site-copy-server";
 import { productBranding, productDescriptions } from "./product-branding";
 import { ShareProductButton } from "./share-product-button";
 
@@ -26,11 +27,12 @@ type Product = {
 };
 
 export default async function ProductsPage() {
+  const c = await siteCopy("en");
   const response = await apiRequest("/api/v1/products");
   const products = response?.ok ? (await response.json() as { items: Product[] }).items : undefined;
   return <main id="main" className="shell section subpage public-page">
-    <header className="section-intro"><div><p className="eyebrow">Sholit ecosystem</p><h1>Products</h1>
-      <p>Explore products across the Sholit ecosystem. Open a product’s landing page in a new tab or view its Sholit directory profile.</p>
+    <header className="section-intro"><div>{c("products.eyebrow") && <p className="eyebrow">{c("products.eyebrow")}</p>}<h1>{c("products.title")}</h1>
+      {c("products.intro") && <p>{c("products.intro")}</p>}
     </div></header>
     {!products && <p role="status">The product directory is temporarily unavailable.</p>}
     {products?.length === 0 && <p>No products have been published yet.</p>}

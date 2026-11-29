@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { apiRequest } from "../../content-api";
+import { siteCopy } from "../../site-copy-server";
 import { productBranding } from "../../products/product-branding";
 import { productAm, productCtaAm } from "../../products/product-am";
 import { ShareProductButton } from "../../products/share-product-button";
@@ -9,11 +10,12 @@ export const metadata: Metadata = { title: "ምርቶች | ሾሊት ቴክኖ�
 type Product = { slug: string; name: string; destination_url: string | null; category: string | null; tagline: string | null; description: string | null; verified: boolean; external_enabled: boolean; landing_page_available: boolean };
 
 export default async function AmharicProductsPage() {
+  const c = await siteCopy("am");
   const response = await apiRequest("/api/v1/products");
   const products = response?.ok ? (await response.json() as { items: Product[] }).items : undefined;
   return <main id="main" lang="am" className="shell section subpage public-page">
     <p><Link href="/am">← ወደ ዋናው ገጽ</Link></p>
-    <header className="section-intro"><div><p className="eyebrow">የሾሊት ምህዳር</p><h1>ምርቶች</h1><p>በሾሊት ምህዳር ያሉ ምርቶችን ያስሱ። የምርት ድረ ገጹን ይክፈቱ ወይም በሾሊት ማውጫ ውስጥ ስለ ምርቱ ያንብቡ።</p></div></header>
+    <header className="section-intro"><div>{c("products.eyebrow") && <p className="eyebrow">{c("products.eyebrow")}</p>}<h1>{c("products.title")}</h1>{c("products.intro") && <p>{c("products.intro")}</p>}</div></header>
     {!products && <p role="status">የምርቶች ዝርዝር ለጊዜው አይገኝም።</p>}
     {products?.length === 0 && <p>ገና የታተሙ ምርቶች የሉም።</p>}
     {products && <div className="product-directory page-details">{products.map((product) => {
