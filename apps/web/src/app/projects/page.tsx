@@ -4,6 +4,7 @@ import Link from "next/link";
 import { apiRequest, parsePage } from "../content-api";
 import type { ContentPage } from "../content-api";
 import { HomeIcon } from "../home-icon";
+import { siteCopy } from "../site-copy-server";
 import { projectConcepts } from "./concepts";
 import "./projects.css";
 
@@ -22,6 +23,8 @@ export default async function ProjectsPage({ searchParams }: {
   searchParams: Promise<{ q?: string | string[]; category?: string | string[]; page?: string | string[] }>;
 }) {
   const input = await searchParams;
+  const c = await siteCopy("en");
+  const capabilities = (["code", "chip", "rocket"] as const).flatMap((icon, index) => { const label = c(`projects.capability.${index + 1}`); return label ? [{ icon, label }] : []; });
   const query = typeof input.q === "string" ? input.q.trim().slice(0, 100) : "";
   const requestedCategory = input.category;
   const category = typeof requestedCategory === "string" && filters.some(([key]) => key === requestedCategory)
@@ -50,14 +53,12 @@ export default async function ProjectsPage({ searchParams }: {
         <div className="projects-shell projects-hero-inner">
           <div className="projects-copy">
             <nav className="projects-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">{"\u203a"}</span><span aria-current="page">Projects</span></nav>
-            <p className="projects-pill"><HomeIcon name="layers" />Our Projects &amp; Portfolio</p>
-            <h1 id="projects-title">Real-World Solutions That <span>Create Impact</span></h1>
-            <p>Explore how software, data, and cloud platforms can solve business challenges and support digital transformation.</p>
-            <ul className="projects-capabilities">
-              <li><HomeIcon name="code" />Custom Solutions</li>
-              <li><HomeIcon name="chip" />Modern Technologies</li>
-              <li><HomeIcon name="rocket" />Real Business Needs</li>
-            </ul>
+            {c("projects.pill") && <p className="projects-pill"><HomeIcon name="layers" />{c("projects.pill")}</p>}
+            <h1 id="projects-title">{c("projects.title")} {c("projects.highlight") && <span>{c("projects.highlight")}</span>}</h1>
+            {c("projects.lead") && <p>{c("projects.lead")}</p>}
+            {capabilities.length > 0 && <ul className="projects-capabilities">
+              {capabilities.map(({ icon, label }) => <li key={icon}><HomeIcon name={icon} />{label}</li>)}
+            </ul>}
           </div>
           <div className="projects-art" aria-hidden="true"><Image src="/images/sholit-projects.webp" alt="" fill preload sizes="(max-width: 820px) 100vw, 53vw" /></div>
         </div>

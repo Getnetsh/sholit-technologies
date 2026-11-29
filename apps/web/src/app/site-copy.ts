@@ -5,6 +5,8 @@ export type Locale = "en" | "am";
 export type CopyBlock = { key: string; label: string; en: string; am: string; multiline?: boolean };
 export type CopySection = { id: string; title: string; description: string; blocks: CopyBlock[] };
 
+import { pageSections } from "./site-copy-pages";
+
 const b = (key: string, label: string, en: string, am: string, multiline = false): CopyBlock => ({ key, label, en, am, multiline });
 
 const homeServiceCards: [string, string, string, string, string][] = [
@@ -144,6 +146,7 @@ export const copySections: CopySection[] = [
       b("services.process.title", "Process title", "Our Process", "የሥራ ሂደታችን"),
     ],
   },
+  ...pageSections,
 ];
 
 export const copyDefaults: Record<string, CopyBlock> = Object.fromEntries(copySections.flatMap((section) => section.blocks.map((block) => [block.key, block])));
@@ -157,4 +160,9 @@ export function resolveCopy(overrides: Map<string, CopyOverride>, key: string, l
   if (override?.hidden) return null;
   const custom = locale === "am" ? override?.text_am : override?.text_en;
   return custom ?? (block ? block[locale] : key);
+}
+
+/** Split a one-item-per-line block into its non-empty lines. */
+export function copyLines(text: string | null): string[] {
+  return text ? text.split("\n").map((line) => line.trim()).filter(Boolean) : [];
 }
