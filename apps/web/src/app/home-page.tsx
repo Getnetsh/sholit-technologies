@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { HomeIcon } from "./home-icon";
 import { localizedHref } from "./navigation-links";
-import { projectConcepts } from "./projects/concepts";
 import { ProductShowcase } from "./product-showcase";
 import { conceptCount, deliveryStepDefaults, homeServiceSlugs, type Locale } from "./site-copy";
 import { siteCopy } from "./site-copy-server";
@@ -12,6 +11,9 @@ const serviceIcons: Record<string, string> = {
   "data-analytics": "data", "digital-transformation": "layers", "it-consulting": "support", "product-design": "pen",
 };
 const featured = [["custom-software", "code"], ["artificial-intelligence", "chip"], ["cloud-devops", "cloud"]] as const;
+
+// Icons for the homepage concept tiles; their text is edited under Site content.
+const homeConceptIcons = ["calendar", "bus", "chip", "heart", "growth", "cart"];
 
 export async function HomePage({ locale }: { locale: Locale }) {
   const c = await siteCopy(locale);
@@ -24,7 +26,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
     return title ? [{ slug, title, text: c(`home.service.${slug}.text`) }] : [];
   });
   const concepts = Array.from({ length: conceptCount }, (_, index) => ({
-    index: index + 1, icon: projectConcepts[index]?.icon ?? "layers", query: projectConcepts[index]?.title ?? "",
+    index: index + 1, icon: homeConceptIcons[index] ?? "layers", query: c(`home.concept.${index + 1}.title`) ?? "",
     title: c(`home.concept.${index + 1}.title`), sector: c(`home.concept.${index + 1}.sector`), text: c(`home.concept.${index + 1}.text`),
   })).filter((concept) => concept.title);
   const steps = deliveryStepDefaults.flatMap((_, index) => {

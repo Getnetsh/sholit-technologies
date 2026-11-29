@@ -8,12 +8,11 @@ export default function AdminLogin({
   error,
   recovery,
   password,
-  configured,
 }: {
   error?: string;
   recovery?: string;
   password?: string;
-  configured: boolean;
+  configured?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -133,13 +132,12 @@ export default function AdminLogin({
           <details className="enterprise-login-recovery">
             <summary>Forgot your password?</summary>
             <p>
-              Ask a super admin or admin to set a temporary password for you
-              from Staff accounts. You’ll choose a new one when you sign in.
+              Enter your work email and we’ll send you a link to choose a new
+              password. If you don’t receive it, ask an administrator to set a
+              temporary password for you.
             </p>
-          {configured && (
+          {(
             <>
-
-              <p>If you were invited by email, you can get a reset link instead:</p>
               <form
                 action={requestPasswordReset}
                 className="enterprise-login-form"

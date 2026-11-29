@@ -25,7 +25,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Uuid, delete, select
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Uuid, delete, func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
@@ -320,6 +320,9 @@ class PasswordAccount(BaseModel):
     last_sign_in_at: datetime | None
     created_at: datetime
     is_self: bool
+    failed_attempts: int = 0
+    locked_until: datetime | None = None
+    active_sessions: int = 0
 
 
 class PasswordAccountPage(BaseModel):
@@ -349,6 +352,14 @@ class PasswordAccountChange(BaseModel):
     role: StaffRole | None = None
     active: bool | None = None
     password: str | None = None
+    email: str | None = None
+    name: str | None = Field(default=None, max_length=120)
+    unlock: bool = False
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, value: str | None) -> str | None:
+        return None if value is None else normalize_email(value)
 
     @field_validator("password")
     @classmethod
@@ -373,12 +384,23 @@ def account_manager(credentials: Annotated[HTTPAuthorizationCredentials | None, 
     return {"id": str(user["id"]), "role": role}
 
 
-def view(account: StaffLogin, viewer_id: str) -> PasswordAccount:
+def view(account: StaffLogin, viewer_id: str, active_sessions: int = 0) -> PasswordAccount:
+    locked = aware(account.locked_until)
     return PasswordAccount(
         id=account.id, email=account.email, name=account.full_name, role=account.role, active=account.active,
         must_change_password=account.must_change_password, last_sign_in_at=aware(account.last_sign_in_at),
         created_at=aware(account.created_at), is_self=str(account.id) == viewer_id,
+        failed_attempts=account.failed_attempts, locked_until=locked if locked and locked > now() else None,
+        active_sessions=active_sessions,
     )
+
+
+def session_counts(session: Session) -> dict[UUID, int]:
+    rows = session.execute(
+        select(StaffLoginSession.account_id, func.count()).where(StaffLoginSession.expires_at > now())
+        .group_by(StaffLoginSession.account_id)
+    ).all()
+    return {account_id: count for account_id, count in rows}
 
 
 @admin_router.get("", response_model=PasswordAccountPage)
@@ -387,7 +409,8 @@ def list_accounts(response: Response, viewer: Annotated[dict, Depends(account_ma
     order = {role: index for index, role in enumerate(STAFF_ROLES)}
     try:
         with Session(inquiries.engine) as session:
-            accounts = [view(account, viewer["id"]) for account in session.scalars(select(StaffLogin))]
+            counts = session_counts(session)
+            accounts = [view(account, viewer["id"], counts.get(account.id, 0)) for account in session.scalars(select(StaffLogin))]
     except SQLAlchemyError:
         raise HTTPException(503, "Staff accounts are unavailable.") from None
     accounts.sort(key=lambda account: (not account.active, order[account.role], account.email))
@@ -410,6 +433,9 @@ def create_account(request: PasswordAccountCreate, viewer: Annotated[dict, Depen
     except SQLAlchemyError:
         raise HTTPException(503, "Staff accounts are unavailable.") from None
     audit("created", result.id, viewer)
+    from app import email_service, email_templates  # Imported here to keep sign-in independent of email.
+    email_service.send_quietly(result.email, email_templates.render("account_invite", {
+        "name": result.name or "", "role": result.role, "email": result.email, "url": f"{email_templates.SITE}/admin"}))
     return result
 
 
@@ -417,6 +443,7 @@ def create_account(request: PasswordAccountCreate, viewer: Annotated[dict, Depen
 def change_account(account_id: UUID, change: PasswordAccountChange, viewer: Annotated[dict, Depends(account_manager)]) -> PasswordAccount:
     if str(account_id) == viewer["id"] and (change.role is not None or change.active is not None):
         raise HTTPException(403, "You cannot change your own role or deactivate yourself.")
+    previous_email = None
     try:
         with Session(inquiries.engine) as session:
             account = session.get(StaffLogin, account_id)
@@ -430,6 +457,15 @@ def change_account(account_id: UUID, change: PasswordAccountChange, viewer: Anno
                 account.role = change.role
             if change.active is not None:
                 account.active = change.active
+            if change.email is not None and change.email != account.email:
+                if session.scalar(select(StaffLogin.id).where(StaffLogin.email == change.email, StaffLogin.id != account.id)):
+                    raise HTTPException(409, "Another account already uses this email.")
+                previous_email, account.email = account.email, change.email
+            if change.name is not None:
+                account.full_name = change.name.strip() or None
+            if change.unlock:
+                account.failed_attempts = 0
+                account.locked_until = None
             if change.password is not None:
                 account.password_hash = hash_password(change.password)
                 account.must_change_password = str(account_id) != viewer["id"]
@@ -438,11 +474,16 @@ def change_account(account_id: UUID, change: PasswordAccountChange, viewer: Anno
             if change.password is not None or change.active is False:
                 session.execute(delete(StaffLoginSession).where(StaffLoginSession.account_id == account.id))
             session.commit()
-            result = view(account, viewer["id"])
+            result = view(account, viewer["id"], session_counts(session).get(account.id, 0))
     except SQLAlchemyError:
         raise HTTPException(503, "Staff accounts are unavailable.") from None
-    action = "password_reset" if change.password else "role_changed" if change.role else "status_changed"
+    action = ("password_reset" if change.password else "role_changed" if change.role else
+              "status_changed" if change.active is not None or change.unlock else "updated")
     audit(action, account_id, viewer)
+    if previous_email:
+        from app import email_service, email_templates
+        email_service.send_quietly(previous_email, email_templates.render("email_changed", {
+            "name": result.name or "", "new_email": result.email}))
     return result
 
 

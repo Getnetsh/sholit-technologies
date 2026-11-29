@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { apiRequest, parsePage } from "../content-api";
-import type { ContentPage } from "../content-api";
+import { apiRequest, projectCategories } from "../content-api";
+import type { ContentEntry, ContentPage } from "../content-api";
 import { HomeIcon } from "../home-icon";
+import { ClampedText } from "../clamped-text";
 import { siteCopy } from "../site-copy-server";
-import { projectConcepts } from "./concepts";
 import "./projects.css";
 
 export const metadata: Metadata = {
@@ -13,14 +13,28 @@ export const metadata: Metadata = {
   description: "Explore Sholit’s published projects and illustrative software concepts.",
 };
 
-const filters = [
-  ["all", "All Projects", "grid"], ["web", "Web Application", "screen"], ["mobile", "Mobile App", "phone"],
-  ["enterprise", "Enterprise System", "layers"], ["ai-data", "AI & Data", "chip"],
-  ["cloud", "Cloud & DevOps", "cloud"], ["platform", "Platform", "grid"],
-];
+const filters = [["all", "All Projects", "grid"], ...projectCategories] as const;
+
+function ProjectCard({ entry }: { entry: ContentEntry }) {
+  const concept = entry.section === "concept";
+  const href = entry.link_url || `/projects/${entry.slug}`;
+  const external = href.startsWith("https://");
+  const background = entry.card_background && /^#[0-9a-fA-F]{6}$/.test(entry.card_background) ? { background: entry.card_background } : undefined;
+  return <li className="projects-card">
+    <div className={`project-tile project-tile-${entry.card_color ?? "indigo"}${entry.image_url ? " project-tile-picture" : ""}`} style={background} aria-hidden="true">
+      {entry.image_url ? <img src={entry.image_url} alt="" loading="lazy" /> : <HomeIcon name={entry.icon ?? "code"} />}
+    </div>
+    <div className="projects-card-copy">
+      <p className="project-sector">{entry.card_label ?? (concept ? "Concept" : "Published case study")}</p>
+      <h3>{entry.title}</h3><ClampedText text={entry.summary} />
+      {Boolean(entry.technologies?.length) && <ul className="project-technologies" aria-label="Technologies">{entry.technologies?.map((technology) => <li key={technology}>{technology}</li>)}</ul>}
+      <Link href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{entry.link_label ?? (concept ? "Explore Related Service" : "Read case study")} <span aria-hidden="true">{"\u2192"}</span></Link>
+    </div>
+  </li>;
+}
 
 export default async function ProjectsPage({ searchParams }: {
-  searchParams: Promise<{ q?: string | string[]; category?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; category?: string | string[] }>;
 }) {
   const input = await searchParams;
   const c = await siteCopy("en");
@@ -29,21 +43,19 @@ export default async function ProjectsPage({ searchParams }: {
   const requestedCategory = input.category;
   const category = typeof requestedCategory === "string" && filters.some(([key]) => key === requestedCategory)
     ? requestedCategory : "all";
-  const page = category === "all" ? parsePage(input.page) : 1;
-  const matchingConcepts = projectConcepts.filter(({ categories, title, sector, summary, technologies }) =>
-    (category === "all" || categories.includes(category)) &&
-    (!query || `${title} ${sector} ${summary} ${technologies.join(" ")}`.toLowerCase().includes(query.toLowerCase())),
-  );
-  const response = category === "all"
-    ? await apiRequest(`/api/v1/content/projects?${new URLSearchParams({ page: String(page), q: query })}`)
-    : null;
-  const published = response?.ok ? await response.json() as ContentPage : undefined;
+  const response = await apiRequest(`/api/v1/content/projects?${new URLSearchParams({ page_size: "100" })}`);
+  const all = response?.ok ? (await response.json() as ContentPage).items : undefined;
+  const needle = query.toLowerCase();
+  const matching = (all ?? []).filter((entry) =>
+    (category === "all" || entry.categories?.includes(category)) &&
+    (!needle || [entry.title, entry.summary, entry.card_label, ...(entry.technologies ?? [])].join(" ").toLowerCase().includes(needle)));
+  const caseStudies = matching.filter((entry) => entry.section !== "concept");
+  const concepts = matching.filter((entry) => entry.section === "concept");
 
-  function resultsUrl(nextCategory: string, nextPage = 1) {
+  function resultsUrl(nextCategory: string) {
     const params = new URLSearchParams();
     if (nextCategory !== "all") params.set("category", nextCategory);
     if (query) params.set("q", query);
-    if (nextPage > 1) params.set("page", String(nextPage));
     return `/projects${params.size ? "?" + params : ""}#project-list`;
   }
 
@@ -79,49 +91,17 @@ export default async function ProjectsPage({ searchParams }: {
             <input aria-label="Search projects" name="q" type="search" placeholder="Search projects…" defaultValue={query} maxLength={100} />
           </form>
         </div>
-        {(query || category !== "all") && <div className="projects-results"><p>{matchingConcepts.length} {matchingConcepts.length === 1 ? "concept" : "concepts"}{query ? ` matching “${query}”` : ""}</p><Link href="/projects#project-list">Clear filters</Link></div>}
-        {category === "all" && !published && <p className="projects-notice">Published case studies are temporarily unavailable.</p>}
-        {Boolean(published?.items.length) && (
-          <div className="projects-published">
-            <h2>Published case studies</h2>
-            <ul className="projects-grid">
-              {published?.items.map((entry) => (
-                <li className="projects-card" key={entry.slug}>
-                  <div className="project-tile project-tile-indigo" aria-hidden="true"><HomeIcon name="code" /></div>
-                  <div className="projects-card-copy">
-                    <p className="project-sector">Published case study</p>
-                    <h3>{entry.title}</h3>
-                    <p>{entry.summary}</p>
-                    <Link href={`/projects/${entry.slug}`} aria-label={`Read case study: ${entry.title}`}>Read case study <span aria-hidden="true">→</span></Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {page === 1 && matchingConcepts.length > 0 && (
-          <div>
-            <h2 className="projects-concepts-title">Concept portfolio</h2>
-            <ul className="projects-grid">
-              {matchingConcepts.map(({ title, sector, icon, color, service, summary, technologies }) => (
-                <li className="projects-card" key={title}>
-                  <div className={`project-tile project-tile-${color}`} aria-hidden="true"><HomeIcon name={icon} /></div>
-                  <div className="projects-card-copy">
-                    <p className="project-sector">{sector}</p>
-                    <h3>{title}</h3><p>{summary}</p>
-                    <ul className="project-technologies" aria-label="Example technologies">{technologies.map((technology) => <li key={technology}>{technology}</li>)}</ul>
-                    <Link href={`/services/${service}`}>Explore Related Service <span aria-hidden="true">{"\u2192"}</span></Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {matchingConcepts.length === 0 && !published?.items.length && <p className="projects-notice">No projects match your filters.</p>}
-        {(page > 1 || published?.has_next_page) && <nav className="projects-pagination" aria-label="Case study pages">
-          {page > 1 && <Link href={resultsUrl("all", page - 1)}>Previous projects</Link>}
-          {published?.has_next_page && page < 10000 && <Link href={resultsUrl("all", page + 1)}>More published projects</Link>}
-        </nav>}
+        {(query || category !== "all") && <div className="projects-results"><p>{matching.length} {matching.length === 1 ? "project" : "projects"}{query ? ` matching “${query}”` : ""}</p><Link href="/projects#project-list">Clear filters</Link></div>}
+        {!all && <p className="projects-notice">Projects are temporarily unavailable.</p>}
+        {caseStudies.length > 0 && <div className="projects-published">
+          <h2>Published case studies</h2>
+          <ul className="projects-grid">{caseStudies.map((entry) => <ProjectCard key={entry.slug} entry={entry} />)}</ul>
+        </div>}
+        {concepts.length > 0 && <div>
+          <h2 className="projects-concepts-title">Concept portfolio</h2>
+          <ul className="projects-grid">{concepts.map((entry) => <ProjectCard key={entry.slug} entry={entry} />)}</ul>
+        </div>}
+        {all && matching.length === 0 && <p className="projects-notice">No projects match your filters.</p>}
       </section>
     </main>
   );

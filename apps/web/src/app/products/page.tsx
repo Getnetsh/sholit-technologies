@@ -4,6 +4,7 @@ import { apiRequest } from "../content-api";
 import { siteCopy } from "../site-copy-server";
 import { cardBackground, productLinks, productText, type Product } from "./product-display";
 import { ShareProductButton } from "./share-product-button";
+import { ClampedText } from "../clamped-text";
 
 export const metadata: Metadata = {
   title: "Products | Sholit Technologies",
@@ -38,7 +39,7 @@ export default async function ProductsPage() {
             {category && <p className="customer-category">{category}</p>}
             <h2>{product.name}</h2>
             {tagline && <p className="product-tagline">{tagline}</p>}
-            <p className="product-description">{description}</p>
+            <ClampedText className="product-description" text={description} />
             <div className="product-card-actions">
               {launchable
                 ? <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>

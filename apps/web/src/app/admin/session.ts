@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { verifyStaffToken } from "./session-verification";
+import { apiRequest } from "../content-api";
 
 const API = () => process.env.SHOLIT_API_URL ?? "http://localhost:8000";
 
@@ -152,7 +153,14 @@ export async function requestPasswordReset(form: FormData) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   const email = form.get("email");
-  if (!url?.startsWith("https://") || !key || typeof email !== "string" || email.length > 254) {
+  if (typeof email !== "string" || email.length > 254) redirect("/admin?recovery=sent");
+  // Built-in password accounts: the API emails a single-use link if the address has an account.
+  await apiRequest("/api/v1/auth/password-reset", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email.trim() }),
+  }, 12000);
+  if (!url?.startsWith("https://") || !key) {
     redirect("/admin?recovery=sent");
   }
   const siteOrigin = process.env.SHOLIT_SITE_URL ?? "http://localhost:3000";
@@ -170,6 +178,22 @@ export async function requestPasswordReset(form: FormData) {
     // Keep the response identical for known and unknown accounts.
   }
   redirect("/admin?recovery=sent");
+}
+
+export async function setPasswordFromLink(form: FormData) {
+  const resetToken = String(form.get("token") ?? "");
+  const password = String(form.get("password") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+  const back = `/admin/set-password?token=${encodeURIComponent(resetToken.slice(0, 200))}`;
+  if (password !== confirm) redirect(`${back}&error=match`);
+  if (password.length < 12 || password.length > 1024) redirect(`${back}&error=short`);
+  const response = await apiRequest("/api/v1/auth/password-reset/confirm", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token: resetToken, password }),
+  }, 12000);
+  if (response?.status === 204) redirect("/admin?password=updated");
+  redirect(`${back}&error=${response?.status === 400 ? "expired" : "unavailable"}`);
 }
 
 export async function updatePassword(form: FormData) {
