@@ -1,8 +1,5 @@
 import { apiRequest } from "../../../content-api";
 
-// Products whose public site lives on their own domain instead of <slug>.sholit.com.
-const ownDomainProducts: Record<string, string> = { afalig: "afalig.com" };
-
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 80) return new Response("Not found", { status: 404 });
@@ -18,8 +15,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   } catch {
     return new Response("Approved product destination is invalid", { status: 503 });
   }
-  const allowedHost = ownDomainProducts[slug] ?? `${slug}.sholit.com`;
-  if (target.protocol !== "https:" || target.hostname.toLowerCase() !== allowedHost || target.username || target.password || (target.port && target.port !== "443") || target.search || target.hash) {
+  // The API validates destinations when an admin saves them; re-check the basics before redirecting.
+  if (target.protocol !== "https:" || target.username || target.password) {
     return new Response("Approved product destination is invalid", { status: 503 });
   }
   return Response.redirect(target, 307);

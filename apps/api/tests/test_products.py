@@ -67,7 +67,7 @@ def test_product_verification_and_destinations_are_server_enforced(monkeypatch):
         admin_headers = {"Authorization": "Bearer admin"}
         assert client.put("/api/v1/admin/products/afalig", headers=admin_headers, json=product_payload()).status_code == 403
         headers = {"Authorization": "Bearer super_admin"}
-        bad_url = client.put("/api/v1/admin/products/afalig", headers=headers, json=product_payload(destination_url="https://evil.example"))
+        bad_url = client.put("/api/v1/admin/products/afalig", headers=headers, json=product_payload(destination_url="http://afalig.com"))
         assert bad_url.status_code == 422
         saved = client.put("/api/v1/admin/products/afalig", headers=headers, json=product_payload())
         assert saved.status_code == 200
@@ -87,7 +87,7 @@ def test_product_deletion_persists_and_unprivileged_roles_are_denied(monkeypatch
     engine.dispose()
 
 
-def test_yeneguday_uses_sholit_subdomain_and_link_is_admin_controlled(monkeypatch):
+def test_admin_controls_yeneguday_address_and_link(monkeypatch):
     engine = configure_product_test(monkeypatch)
     with TestClient(app) as client:
         seeded = client.get("/api/v1/products/yeneguday").json()
@@ -95,9 +95,13 @@ def test_yeneguday_uses_sholit_subdomain_and_link_is_admin_controlled(monkeypatc
         assert seeded["external_enabled"] is False
         headers = {"Authorization": "Bearer super_admin"}
         payload = dict(sholit_domain="yeneguday.sholit.com", name="Yeneguday", verified=False)
-        wrong_host = client.put("/api/v1/admin/products/yeneguday", headers=headers,
+        other_host = client.put("/api/v1/admin/products/yeneguday", headers=headers,
                                 json=product_payload(**payload, destination_url="https://yeneguday.com"))
-        assert wrong_host.status_code == 422
+        assert other_host.status_code == 200
+        assert client.get("/api/v1/products/yeneguday").json()["destination_url"] == "https://yeneguday.com"
+        with_password = client.put("/api/v1/admin/products/yeneguday", headers=headers,
+                                   json=product_payload(**payload, destination_url="https://user:pw@yeneguday.sholit.com"))
+        assert with_password.status_code == 422
         saved = client.put("/api/v1/admin/products/yeneguday", headers=headers,
                            json=product_payload(**payload, destination_url="https://yeneguday.sholit.com", external_enabled=True))
         assert saved.status_code == 200

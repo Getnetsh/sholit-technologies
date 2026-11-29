@@ -83,9 +83,6 @@ class ProductPage(BaseModel):
     items: list[ProductView]
 
 
-# Products whose public site lives on their own domain instead of <slug>.sholit.com.
-OWN_DOMAIN_PRODUCTS = {"afalig": "afalig.com"}
-
 INITIAL_PRODUCTS = (
     ("dagu", "Dagu", "dagu.sholit.com", "https://dagu.sholit.com"),
     ("yeneta", "Yeneta", "yeneta.sholit.com", "https://yeneta.sholit.com"),
@@ -118,29 +115,19 @@ def product_admin(credentials: Annotated[HTTPAuthorizationCredentials | None, De
     return role
 
 
-def approved_destination(slug: str, domain: str, value: str | None) -> None:
-    normalized_domain = domain.lower().rstrip(".")
-    if normalized_domain != f"{slug}.sholit.com":
-        raise HTTPException(422, "Use an approved Sholit product subdomain.")
+def approved_destination(value: str | None) -> None:
+    """Admins choose each product's address; only require a plain HTTPS link."""
     if value is None:
         return
     parsed = urlparse(value)
     try:
-        port = parsed.port
+        parsed.port
     except ValueError:
         raise HTTPException(422, "Destination URL is invalid.") from None
-    allowed_host = OWN_DOMAIN_PRODUCTS.get(slug, normalized_domain)
-    if (
-        parsed.scheme != "https"
-        or parsed.hostname is None
-        or parsed.hostname.lower().rstrip(".") != allowed_host
-        or parsed.username is not None
-        or parsed.password is not None
-        or port not in (None, 443)
-        or parsed.query
-        or parsed.fragment
-    ):
-        raise HTTPException(422, "Destination URL does not match this product's approved HTTPS domain.")
+    if parsed.scheme != "https" or not parsed.hostname or "." not in parsed.hostname:
+        raise HTTPException(422, "Destination URL must be a full https:// address, such as https://yeneguday.sholit.com.")
+    if parsed.username is not None or parsed.password is not None:
+        raise HTTPException(422, "Destination URL must not contain a username or password.")
 
 
 def view(row: Product) -> ProductView:
@@ -190,7 +177,7 @@ def save_product(
         raise HTTPException(403, "Only a super administrator can verify product details.")
     if data.landing_page_available and data.destination_url is None:
         raise HTTPException(422, "Products with a live landing page need an approved destination URL.")
-    approved_destination(slug, data.sholit_domain, data.destination_url)
+    approved_destination(data.destination_url)
     if data.verified:
         if data.availability is None or not data.description:
             raise HTTPException(422, "Verified products need an approved description and availability.")
