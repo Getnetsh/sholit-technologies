@@ -74,3 +74,51 @@ def test_concept_projects_are_seeded_once_and_editable_like_any_project(monkeypa
         with pytest.raises(ValueError):
             content.EntryInput(title="x", summary="x", body="x", **bad)
     engine.dispose()
+
+
+def test_commerce_concept_is_richer_and_default_update_preserves_admin_edits(monkeypatch):
+    engine = create_engine("sqlite://")
+    monkeypatch.setattr(inquiries, "engine", engine)
+    inquiries.initialize_local_database()
+
+    concept = content.public_entry("projects", "smart-commerce-platform")
+    assert concept.title == "Localized Commerce Experience"
+    assert concept.section == "concept"
+    assert concept.image_url == "/images/localized-commerce-concept.svg"
+    assert "not a commissioned client delivery" in concept.body
+    assert "NOT RESULTS" in concept.body
+
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "UPDATE content_entries SET title = ?, summary = ?, body = ?, card_label = ?, technologies = ?, image_url = NULL "
+            "WHERE kind = 'projects' AND slug = ?",
+            (
+                "Smart Commerce Platform",
+                "An e-commerce concept for catalog management, payments, and order tracking.",
+                "An e-commerce concept for catalog management, payments, and order tracking.",
+                "E-Commerce",
+                '["Next.js", "Stripe", "PostgreSQL"]',
+                "smart-commerce-platform",
+            ),
+        )
+        connection.exec_driver_sql(
+            "DELETE FROM sholit_data_migrations WHERE revision = ?",
+            ("0018_localized_commerce_concept",),
+        )
+    inquiries.initialize_local_database()
+    migrated = content.public_entry("projects", "smart-commerce-platform")
+    assert migrated.title == "Localized Commerce Experience"
+    assert migrated.technologies == ["Next.js", "FastAPI", "PostgreSQL", "Regional payments API"]
+
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "UPDATE content_entries SET summary = ? WHERE kind = 'projects' AND slug = ?",
+            ("Admin-approved project summary.", "smart-commerce-platform"),
+        )
+        connection.exec_driver_sql(
+            "DELETE FROM sholit_data_migrations WHERE revision = ?",
+            ("0018_localized_commerce_concept",),
+        )
+    inquiries.initialize_local_database()
+    assert content.public_entry("projects", "smart-commerce-platform").summary == "Admin-approved project summary."
+    engine.dispose()

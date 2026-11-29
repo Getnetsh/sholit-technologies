@@ -1,7 +1,7 @@
 export type ThemePreference = "system" | "light" | "dark";
 export type LanguagePreference = "en" | "am";
 
-const themeKey = "sholit-theme";
+const themeKey = "sholit-theme-preference-v2";
 const languageKey = "sholit-language";
 export const preferenceEvent = "sholit-preferences-change";
 

@@ -1,0 +1,67 @@
+"""Expand the commerce portfolio concept with market-aware design detail."""
+
+from datetime import datetime, timezone
+
+import sqlalchemy as sa
+from alembic import op
+
+revision = "0018_localized_commerce_concept"
+down_revision = "0018_neutral_card_technologies"
+branch_labels = None
+depends_on = None
+
+SUMMARY = (
+    "A concept for a multilingual storefront that makes regional product, currency, "
+    "delivery, and checkout choices clear."
+)
+BODY = (
+    "CONCEPT PORTFOLIO - an illustrative proposal, not a commissioned client delivery.\n\n"
+    "THE OPPORTUNITY\n"
+    "When an online store serves customers across regions, unfamiliar language, unclear delivery costs, "
+    "and limited payment choices can make checkout feel uncertain. This concept explores a more transparent, "
+    "locally relevant shopping journey; it does not describe a deployed product or measured client result.\n\n"
+    "THE DESIGN DIRECTION\n"
+    "- Let shoppers choose a language and region, and make those preferences easy to change.\n"
+    "- Show regional pricing and delivery expectations before checkout.\n"
+    "- Keep product discovery and checkout clear on small screens and with a keyboard.\n"
+    "- Allow translated labels and longer text to fit without breaking the layout.\n"
+    "- Select payment and fulfilment integrations only after each target market's needs are confirmed.\n\n"
+    "WHAT A PROJECT COULD INCLUDE\n"
+    "Market discovery, user journeys, an accessible storefront, catalog and checkout integration, "
+    "and usability testing with representative customers.\n\n"
+    "MEASURES TO VALIDATE - NOT RESULTS\n"
+    "A real engagement could measure checkout completion, abandonment by device and market, localization errors, "
+    "and customer support questions about payment or delivery."
+)
+
+
+def upgrade():
+    op.get_bind().execute(
+        sa.text(
+            "UPDATE content_entries SET title = :title, summary = :summary, body = :body, "
+            "card_label = :card_label, technologies = :technologies, image_url = :image_url, updated_at = :updated_at "
+            "WHERE kind = 'projects' AND slug = :slug AND title = :old_title "
+            "AND summary = :old_summary AND body = :old_body AND card_label = :old_card_label "
+            "AND CAST(technologies AS TEXT) IN (:old_technologies, :neutral_technologies) AND image_url IS NULL"
+        ).bindparams(sa.bindparam("technologies", type_=sa.JSON)),
+        {
+            "title": "Localized Commerce Experience",
+            "summary": SUMMARY,
+            "body": BODY,
+            "card_label": "E-Commerce Concept",
+            "technologies": ["Next.js", "FastAPI", "PostgreSQL", "Regional payments API"],
+            "image_url": "/images/localized-commerce-concept.svg",
+            "updated_at": datetime.now(timezone.utc),
+            "slug": "smart-commerce-platform",
+            "old_title": "Smart Commerce Platform",
+            "old_summary": "An e-commerce concept for catalog management, payments, and order tracking.",
+            "old_body": "An e-commerce concept for catalog management, payments, and order tracking.",
+            "old_card_label": "E-Commerce",
+            "old_technologies": '["Next.js", "Stripe", "PostgreSQL"]',
+            "neutral_technologies": '["Next.js", "Payments", "PostgreSQL"]',
+        },
+    )
+
+
+def downgrade():
+    pass

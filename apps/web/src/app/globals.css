@@ -12,6 +12,9 @@
   --line: #d5e1ee;
 }
 
+html[data-sholit-theme="light"] { color-scheme: light; }
+html[data-sholit-theme="dark"] { color-scheme: dark; }
+
 * { box-sizing: border-box; }
 body {
   margin: 0;

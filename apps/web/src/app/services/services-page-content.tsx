@@ -58,6 +58,33 @@ export async function ServicesPageContent({ locale, q }: { locale: Locale; q?: s
         </div>
       </section>
 
+      <section className="services-sholgo" aria-labelledby="services-sholgo-title">
+        <div className="services-shell services-sholgo-inner">
+          <div className="services-sholgo-copy">
+            <p className="services-sholgo-eyebrow">
+              <Image src="/products/sholgo.svg" alt="" width={38} height={38} />
+              <span>{am ? "በቅርቡ ይመጣል" : "Coming soon"}</span>
+            </p>
+            <h2 id="services-sholgo-title">{am ? "ከSholGo ጋር ጉዞዎን ያቅዱ" : "Your next bus journey, made simpler"}</h2>
+            <p>{am
+              ? "የአውቶቡስ መነሻዎችን ያግኙ እና ጉዞዎን በአንድ ቦታ ያስተዳድሩ።"
+              : "Discover bus departures and manage your journeys, all in one place."}</p>
+            <div className="services-sholgo-actions">
+              <Link className="services-button" href={href("/products/sholgo")}>
+                {am ? "SholGoን ይመልከቱ" : "Explore SholGo"} <span aria-hidden="true">{"\u2192"}</span>
+              </Link>
+              <Link className="services-sholgo-updates" href={href("/products/sholgo/coming-soon")}>
+                {am ? "ዜና ይቀበሉ" : "Get updates"}
+              </Link>
+            </div>
+          </div>
+          <div className="services-sholgo-art">
+            <div className="services-sholgo-orbit" aria-hidden="true" />
+            <Image src="/products/sholgo-share.png" alt={am ? "SholGo አውቶቡስ" : "A SholGo bus"} fill sizes="(max-width: 800px) 100vw, 48vw" />
+          </div>
+        </div>
+      </section>
+
       <section className="services-shell services-catalog" aria-labelledby="services-list-title">
         <div className="services-section-heading">
           {c("services.catalog.eyebrow") && <p>{c("services.catalog.eyebrow")}</p>}

@@ -6,6 +6,7 @@ import type { ContentEntry, ContentPage } from "../content-api";
 import { HomeIcon } from "../home-icon";
 import { ClampedText } from "../clamped-text";
 import { siteCopy } from "../site-copy-server";
+import { projectImage } from "./project-image";
 import "./projects.css";
 
 export const metadata: Metadata = {
@@ -17,12 +18,13 @@ const filters = [["all", "All Projects", "grid"], ...projectCategories] as const
 
 function ProjectCard({ entry }: { entry: ContentEntry }) {
   const concept = entry.section === "concept";
+  const image = projectImage(entry);
   const href = entry.link_url || `/projects/${entry.slug}`;
   const external = href.startsWith("https://");
   const background = entry.card_background && /^#[0-9a-fA-F]{6}$/.test(entry.card_background) ? { background: entry.card_background } : undefined;
   return <li className="projects-card">
-    <div className={`project-tile project-tile-${entry.card_color ?? "indigo"}${entry.image_url ? " project-tile-picture" : ""}`} style={background} aria-hidden="true">
-      {entry.image_url ? <img src={entry.image_url} alt="" loading="lazy" /> : <HomeIcon name={entry.icon ?? "code"} />}
+    <div className={`project-tile project-tile-${entry.card_color ?? "indigo"}${image ? " project-tile-picture" : ""}`} style={background} aria-hidden="true">
+      {image ? <img src={image} alt="" loading="lazy" /> : <HomeIcon name={entry.icon ?? "code"} />}
     </div>
     <div className="projects-card-copy">
       <p className="project-sector">{entry.card_label ?? (concept ? "Concept" : "Published case study")}</p>

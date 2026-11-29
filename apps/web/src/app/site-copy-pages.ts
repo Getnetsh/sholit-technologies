@@ -75,7 +75,7 @@ export const pageSections: CopySection[] = [
       ...aboutValues.map(([, en, am], index) => b(`about.value.${index + 1}`, `Value ${index + 1}`, en, am)),
       b("about.leadership.eyebrow", "Leadership eyebrow", "Our Leadership", "አመራራችን"),
       b("about.leadership.title", "Leadership title", "Meet Our Founders", "መሥራቾቻችንን ይወቁ"),
-      b("about.leadership.intro", "Leadership introduction", "The vision and leadership behind Sholit Technologies PLC.", "ከሾሊት ቴክኖሎጂስ በስተጀርባ ያለው ራዕይ እና አመራር።", true),
+      b("about.leadership.intro", "Leadership introduction", "The people behind Sholit.", "ከሾሊት ጀርባ ያሉት ሰዎች።", true),
       b("about.cta.title", "Call to action title", "Let’s Build the Next Generation of Digital Solutions", "ቀጣዩን ትውልድ ዲጂታል መፍትሔዎች አብረን እንገንባ"),
       b("about.cta.text", "Call to action text", "Partner with Sholit Technologies PLC to turn your ideas into secure, scalable, and high-impact technology solutions.", "ሀሳቦችዎን ደህንነታቸው ወደተጠበቀ፣ ሊያድጉ ወደሚችሉ እና ከፍተኛ ተፅዕኖ ወዳላቸው የቴክኖሎጂ መፍትሔዎች ለመቀየር ከሾሊት ቴክኖሎጂስ ጋር ይሥሩ።", true),
       b("about.cta.button", "Call to action button", "Start Your Project", "ፕሮጀክትዎን ይጀምሩ"),
@@ -86,9 +86,9 @@ export const pageSections: CopySection[] = [
     blocks: [
       ...pageIntro("leadership", "Leadership", "Our Leadership", "Meet the founders behind Sholit Technologies PLC.", "አመራራችን", "ከሾሊት ቴክኖሎጂስ በስተጀርባ ያሉትን መሥራቾች ይወቁ።"),
       b("founder.1.name", "Founder 1: name", "Zinaw Shiferaw", "ዚናው ሽፈራው"),
-      b("founder.1.role", "Founder 1: role", "Founder", "መሥራች"),
+      b("founder.1.role", "Founder 1: role", "Founder & Senior Software Engineer", "መሥራች እና ከፍተኛ የሶፍትዌር መሐንዲስ"),
       b("founder.2.name", "Founder 2: name", "Getnet Shiferaw", "ጌትነት ሽፈራው"),
-      b("founder.2.role", "Founder 2: role", "Co-Founder", "አብሮ መሥራች"),
+      b("founder.2.role", "Founder 2: role", "Co-Founder & Software Engineer", "አብሮ መሥራች እና የሶፍትዌር መሐንዲስ"),
     ],
   },
   {
