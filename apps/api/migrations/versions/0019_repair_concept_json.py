@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 import sqlalchemy as sa
 from alembic import op
 
+from app.content_defaults import neutralize_legacy_technologies
+
 revision = "0019_repair_concept_json"
 down_revision = "0018_localized_commerce_concept"
 branch_labels = None
@@ -40,58 +42,18 @@ def upgrade():
 
     if bind.dialect.name == "postgresql":
         technology_condition = (
-            "CAST(technologies AS JSONB) IN "
-            "(CAST(:old_technologies AS JSONB), "
-            "CAST(:neutral_technologies AS JSONB))"
+            "CAST(technologies AS JSONB) = CAST(:neutral_technologies AS JSONB)"
         )
     elif bind.dialect.name == "sqlite":
         technology_condition = (
-            "json(technologies) IN "
-            "(json(:old_technologies), json(:neutral_technologies))"
+            "json(technologies) = json(:neutral_technologies)"
         )
     else:
         raise RuntimeError("Unsupported database dialect.")
 
 
-    neutral_updates = (
-        (
-            "document-intelligence",
-            '["Python", "PyTorch", "OpenAI"]',
-            ["Python", "PyTorch", "NLP"],
-        ),
-        (
-            "smart-commerce-platform",
-            '["Next.js", "Stripe", "PostgreSQL"]',
-            ["Next.js", "Payments", "PostgreSQL"],
-        ),
-    )
-
-    if bind.dialect.name == "postgresql":
-        neutral_condition = (
-            "CAST(technologies AS JSONB) = "
-            "CAST(:previous AS JSONB)"
-        )
-    else:
-        neutral_condition = (
-            "json(technologies) = json(:previous)"
-        )
-
-    for slug, previous, replacement in neutral_updates:
-        bind.execute(
-            sa.text(
-                "UPDATE content_entries "
-                "SET technologies = :replacement "
-                "WHERE kind = 'projects' AND slug = :slug "
-                f"AND {neutral_condition}"
-            ).bindparams(
-                sa.bindparam("replacement", type_=sa.JSON)
-            ),
-            {
-                "slug": slug,
-                "previous": previous,
-                "replacement": replacement,
-            },
-        )
+    # Re-run the generic-label swap; it recognises the original lists in any JSON spacing.
+    neutralize_legacy_technologies(bind)
 
     bind.execute(
         sa.text(
@@ -114,7 +76,6 @@ def upgrade():
             "old_summary": "An e-commerce concept for catalog management, payments, and order tracking.",
             "old_body": "An e-commerce concept for catalog management, payments, and order tracking.",
             "old_card_label": "E-Commerce",
-            "old_technologies": '["Next.js", "Stripe", "PostgreSQL"]',
             "neutral_technologies": '["Next.js", "Payments", "PostgreSQL"]',
         },
     )

@@ -3,13 +3,27 @@ import json
 import pytest
 from sqlalchemy import create_engine
 
-from app import content, inquiries
+from app import content, content_defaults, inquiries
+
+# Stand-ins for the original seed lists; the migration recognises them by fingerprint.
+LEGACY_COMMERCE = ["Next.js", "Legacy Payments", "PostgreSQL"]
+LEGACY_AI = ["Python", "PyTorch", "Legacy Model API"]
+
+
+@pytest.fixture(autouse=True)
+def legacy_fingerprints(monkeypatch):
+    monkeypatch.setattr(content_defaults, "LEGACY_TECHNOLOGIES", {
+        "document-intelligence": (content_defaults.technology_fingerprint(LEGACY_AI), ["Python", "PyTorch", "NLP"]),
+        "smart-commerce-platform": (content_defaults.technology_fingerprint(LEGACY_COMMERCE),
+                                    ["Next.js", "Payments", "PostgreSQL"]),
+    })
 
 
 @pytest.mark.parametrize(
     "technologies",
     [
-        '["Next.js","Stripe","PostgreSQL"]',
+        json.dumps(LEGACY_COMMERCE, separators=(",", ":")),
+        json.dumps(LEGACY_COMMERCE),
         '["Next.js","Payments","PostgreSQL"]',
         '["Next.js", "Payments", "PostgreSQL"]',
     ],
@@ -138,7 +152,7 @@ def test_forward_repair_existing_database(
         ai_technologies = (
             ["Python", "PyTorch", "ONNX"]
             if customized
-            else ["Python", "PyTorch", "OpenAI"]
+            else LEGACY_AI
         )
 
         with engine.begin() as connection:

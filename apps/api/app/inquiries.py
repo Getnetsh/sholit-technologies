@@ -196,8 +196,7 @@ def initialize_local_database() -> None:
                 "SELECT 1 FROM sholit_data_migrations WHERE revision = ?", (revision,)
             ).first()
             if not already_applied:
-                for statement in content_defaults.neutral_technology_statements("sqlite"):
-                    connection.exec_driver_sql(statement)
+                content_defaults.neutralize_legacy_technologies(connection)
                 connection.exec_driver_sql(
                     "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
                 )
@@ -211,7 +210,7 @@ def initialize_local_database() -> None:
                     "UPDATE content_entries SET title = ?, summary = ?, body = ?, card_label = ?, technologies = ?, "
                     "image_url = ?, updated_at = ? "
                     "WHERE kind = 'projects' AND slug = ? AND title = ? AND summary = ? AND body = ? AND card_label = ? "
-                    "AND json(technologies) IN (json(?), json(?)) AND image_url IS NULL",
+                    "AND json(technologies) = json(?) AND image_url IS NULL",
                     (
                         "Localized Commerce Experience",
                         "A concept for a multilingual storefront that makes regional product, currency, delivery, and checkout choices clear.",
@@ -225,7 +224,6 @@ def initialize_local_database() -> None:
                         "An e-commerce concept for catalog management, payments, and order tracking.",
                         "An e-commerce concept for catalog management, payments, and order tracking.",
                         "E-Commerce",
-                        '["Next.js", "Stripe", "PostgreSQL"]',
                         '["Next.js", "Payments", "PostgreSQL"]',
                     ),
                 )
@@ -239,13 +237,12 @@ def initialize_local_database() -> None:
                 "SELECT 1 FROM sholit_data_migrations WHERE revision = ?", (revision,)
             ).first()
             if not already_applied:
-                for statement in content_defaults.neutral_technology_statements("sqlite"):
-                    connection.exec_driver_sql(statement)
+                content_defaults.neutralize_legacy_technologies(connection)
                 connection.exec_driver_sql(
                     "UPDATE content_entries SET title = ?, summary = ?, body = ?, card_label = ?, technologies = ?, "
                     "image_url = ?, updated_at = ? "
                     "WHERE kind = 'projects' AND slug = ? AND title = ? AND summary = ? AND body = ? AND card_label = ? "
-                    "AND json(technologies) IN (json(?), json(?)) AND image_url IS NULL",
+                    "AND json(technologies) = json(?) AND image_url IS NULL",
                     (
                         "Localized Commerce Experience",
                         "A concept for a multilingual storefront that makes regional product, currency, delivery, and checkout choices clear.",
@@ -259,7 +256,6 @@ def initialize_local_database() -> None:
                         "An e-commerce concept for catalog management, payments, and order tracking.",
                         "An e-commerce concept for catalog management, payments, and order tracking.",
                         "E-Commerce",
-                        '["Next.js", "Stripe", "PostgreSQL"]',
                         '["Next.js", "Payments", "PostgreSQL"]',
                     ),
                 )

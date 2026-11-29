@@ -4,6 +4,7 @@ The concepts are inserted once as ordinary project entries, so admins can edit, 
 reorder, or delete them like any other project.
 """
 
+import hashlib
 import json
 
 CARD_ICONS = frozenset({
@@ -88,32 +89,40 @@ def seed_statements(dialect: str, now):
         )
 
 
-# One-time refresh of the technology labels on two seeded concept cards.
-def neutral_technology_statements(dialect: str):
-    if dialect == "postgresql":
-        comparison = "CAST(technologies AS JSONB) = CAST('{old}' AS JSONB)"
-    elif dialect == "sqlite":
-        comparison = "json(technologies) = json('{old}')"
-    else:
-        raise RuntimeError("Unsupported database dialect.")
+# One-time refresh of the technology labels on two seeded concept cards. The original seed lists
+# are identified by a SHA-256 fingerprint of their compact JSON, so only untouched seeds change:
+# admin edits, newer seeds and any JSON spacing are handled the same on SQLite and PostgreSQL.
+LEGACY_TECHNOLOGIES = {
+    "document-intelligence": (
+        "862e6daec7bde9631e76abfbd59ee6e76f626af4ea8d74a9a5e43d1c81ba3bb6", ["Python", "PyTorch", "NLP"]),
+    "smart-commerce-platform": (
+        "bf0f0dd76f1d6bb8038011f2de0f1242c6ca9ca9752d212644c40a9bb4c39279", ["Next.js", "Payments", "PostgreSQL"]),
+}
+NEUTRAL_COMMERCE_TECHNOLOGIES = LEGACY_TECHNOLOGIES["smart-commerce-platform"][1]
 
-    updates = (
-        (
-            "document-intelligence",
-            ["Python", "PyTorch", "OpenAI"],
-            ["Python", "PyTorch", "NLP"],
-        ),
-        (
-            "smart-commerce-platform",
-            ["Next.js", "Stripe", "PostgreSQL"],
-            ["Next.js", "Payments", "PostgreSQL"],
-        ),
-    )
 
-    for slug, old, new in updates:
-        condition = comparison.format(old=json.dumps(old))
-        yield (
-            f"UPDATE content_entries SET technologies = '{json.dumps(new)}' "
-            f"WHERE kind = 'projects' AND slug = '{slug}' "
-            f"AND {condition}"
-        )
+def technology_fingerprint(value) -> str | None:
+    """SHA-256 of a technology list in compact JSON; accepts a JSON string or an already-parsed list."""
+    try:
+        parsed = json.loads(value) if isinstance(value, (str, bytes)) else value
+    except ValueError:
+        return None
+    if not isinstance(parsed, list):
+        return None
+    return hashlib.sha256(json.dumps(parsed, separators=(",", ":")).encode()).hexdigest()
+
+
+def neutralize_legacy_technologies(connection) -> None:
+    """Swap the original seed technology lists for generic labels. Works with any SQLAlchemy connection."""
+    import sqlalchemy as sa
+
+    value = "CAST(:technologies AS JSON)" if connection.dialect.name == "postgresql" else ":technologies"
+    rows = connection.execute(sa.text(
+        "SELECT slug, technologies FROM content_entries WHERE kind = 'projects' AND slug IN (:first, :second)"
+    ), {"first": "document-intelligence", "second": "smart-commerce-platform"}).all()
+    for slug, technologies in rows:
+        fingerprint, replacement = LEGACY_TECHNOLOGIES[slug]
+        if technology_fingerprint(technologies) == fingerprint:
+            connection.execute(sa.text(
+                f"UPDATE content_entries SET technologies = {value} WHERE kind = 'projects' AND slug = :slug"
+            ), {"technologies": json.dumps(replacement), "slug": slug})

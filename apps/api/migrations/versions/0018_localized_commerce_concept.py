@@ -40,14 +40,11 @@ def upgrade():
 
     if bind.dialect.name == "postgresql":
         technology_condition = (
-            "CAST(technologies AS JSONB) IN "
-            "(CAST(:old_technologies AS JSONB), "
-            "CAST(:neutral_technologies AS JSONB))"
+            "CAST(technologies AS JSONB) = CAST(:neutral_technologies AS JSONB)"
         )
     elif bind.dialect.name == "sqlite":
         technology_condition = (
-            "json(technologies) IN "
-            "(json(:old_technologies), json(:neutral_technologies))"
+            "json(technologies) = json(:neutral_technologies)"
         )
     else:
         raise RuntimeError("Unsupported database dialect.")
@@ -73,7 +70,6 @@ def upgrade():
             "old_summary": "An e-commerce concept for catalog management, payments, and order tracking.",
             "old_body": "An e-commerce concept for catalog management, payments, and order tracking.",
             "old_card_label": "E-Commerce",
-            "old_technologies": '["Next.js", "Stripe", "PostgreSQL"]',
             "neutral_technologies": '["Next.js", "Payments", "PostgreSQL"]',
         },
     )
