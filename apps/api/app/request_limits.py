@@ -45,7 +45,9 @@ class RequestLimits:
         path = scope["path"].rstrip("/")
         method = scope["method"]
 
-        if path.startswith("/api/v1/admin/"):
+        if path == "/api/v1/admin/media" and method == "POST":
+            group, limit, maximum = "admin-media", 6 * 1024 * 1024, 30
+        elif path.startswith("/api/v1/admin/"):
             group, limit, maximum = "admin", 1024 * 1024, 300
 
             if method in {"POST", "PUT", "PATCH", "DELETE"}:

@@ -21,6 +21,7 @@ from app.pm_team import router as pm_team_router
 from app.inquiries import initialize_local_database, router, verify_storage
 from app.request_limits import RequestLimits
 from app.products import router as products_router
+from app.media import router as media_router
 from app.audit_context import AuditRequestContext
 from app.audit import router as audit_router
 from app.staff_accounts import router as staff_router
@@ -52,6 +53,7 @@ app.include_router(pm_team_router)
 app.include_router(ai_business_router)
 app.include_router(ai_insights_router)
 app.include_router(content_router)
+app.include_router(media_router)
 app.include_router(careers_router)
 app.include_router(assistant_router)
 app.include_router(products_router)

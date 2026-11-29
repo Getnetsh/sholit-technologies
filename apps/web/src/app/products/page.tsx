@@ -2,28 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { apiRequest } from "../content-api";
 import { siteCopy } from "../site-copy-server";
-import { productBranding, productDescriptions } from "./product-branding";
+import { cardBackground, productLinks, productText, type Product } from "./product-display";
 import { ShareProductButton } from "./share-product-button";
 
 export const metadata: Metadata = {
   title: "Products | Sholit Technologies",
   description: "Explore products in the Sholit ecosystem.",
-};
-
-type Product = {
-  slug: string;
-  name: string;
-  sholit_domain: string;
-  destination_url: string | null;
-  category: string | null;
-  tagline: string | null;
-  description: string | null;
-  audience: string | null;
-  benefits: string[];
-  availability: string | null;
-  verified: boolean;
-  external_enabled: boolean;
-  landing_page_available: boolean;
 };
 
 export default async function ProductsPage() {
@@ -38,27 +22,26 @@ export default async function ProductsPage() {
     {products?.length === 0 && <p>No products have been published yet.</p>}
     {products && <div className="product-directory page-details">
       {products.map((product) => {
-        const description = product.verified && product.description ? product.description : productDescriptions[product.slug] ?? "A product in the Sholit ecosystem.";
-        const hasLandingPage = product.landing_page_available && Boolean(product.destination_url);
-        const brand = productBranding[product.slug];
+        const { description, category, tagline, cta } = productText(product, "en");
+        const { hasLandingPage, launchable } = productLinks(product);
         const sharePath = hasLandingPage ? `/products/${product.slug}` : `/products/${product.slug}/coming-soon`;
         return <article className="product-card public-panel" key={product.slug}>
-          <div className="product-card-preview">
-            {brand?.shareImage && <img className="product-card-preview-image" src={brand.shareImage} alt="" />}
+          <div className="product-card-preview" style={cardBackground(product)}>
+            {product.image_url && <img className="product-card-preview-image" src={product.image_url} alt={product.image_alt ?? ""} />}
             <span className="product-card-preview-shade" aria-hidden="true" />
             <div className="product-card-preview-top"><span className="product-icon-frame" aria-hidden="true">
-              {brand?.icon ? <img className="product-icon" src={brand.icon} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}
+              {product.logo_url ? <img className="product-icon" src={product.logo_url} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}
             </span>
               <span className="product-state">{hasLandingPage ? "Product website" : "Coming soon"}</span></div>
           </div>
           <div className="product-card-content">
-            {product.category && <p className="customer-category">{product.category}</p>}
+            {category && <p className="customer-category">{category}</p>}
             <h2>{product.name}</h2>
-            {product.tagline && <p className="product-tagline">{product.tagline}</p>}
+            {tagline && <p className="product-tagline">{tagline}</p>}
             <p className="product-description">{description}</p>
             <div className="product-card-actions">
-              {product.external_enabled && hasLandingPage
-                ? <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{brand?.cta ?? `Open ${product.name}`}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>
+              {launchable
+                ? <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>
                 : !hasLandingPage
                   ? <Link className="button" href={`/products/${product.slug}/coming-soon`}>Coming soon <span aria-hidden="true">→</span></Link>
                   : <span className="product-link-disabled" role="status">External link unavailable</span>}

@@ -34,6 +34,28 @@ async function errorReason(response: Response): Promise<string> {
   return `The product could not be saved (error ${response.status}).`;
 }
 
+function lines(form: FormData, name: string): string[] {
+  return value(form, name).split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+}
+
+const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+
+/** Upload a chosen image and return its address, or the typed address when no file was chosen. */
+async function imageAddress(form: FormData, name: "logo" | "image", token: string): Promise<{ url: string | null } | { error: string }> {
+  const file = form.get(`${name}_file`);
+  if (!(file instanceof File) || file.size === 0) return { url: optional(form, `${name}_url`) };
+  const label = name === "logo" ? "Icon" : "Card picture";
+  if (file.size > 5 * 1024 * 1024) return { error: `${label}: images must be 5 MB or smaller.` };
+  if (!IMAGE_TYPES.has(file.type)) return { error: `${label}: upload a PNG, JPEG, WebP, or GIF image.` };
+  const response = await apiRequest("/api/v1/admin/media", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": file.type },
+    body: await file.arrayBuffer(),
+  }, 20000);
+  if (!response?.ok) return { error: `${label}: ${response ? await errorReason(response) : "the upload did not complete."}` };
+  return { url: (await response.json() as { url: string }).url };
+}
+
 export async function saveProduct(form: FormData) {
   const slug = value(form, "slug");
   if (!safeSlug(slug)) redirect("/admin/products?error=slug");
@@ -42,6 +64,10 @@ export async function saveProduct(form: FormData) {
   const parsedOrder = Number(value(form, "sort_order"));
   const sortOrder = Number.isInteger(parsedOrder) && parsedOrder >= 0 && parsedOrder <= 100000 ? parsedOrder : 0;
   const availability = value(form, "availability");
+  const logo = await imageAddress(form, "logo", token);
+  if ("error" in logo) redirect(`/admin/products?error=save&reason=${encodeURIComponent(logo.error)}`);
+  const image = await imageAddress(form, "image", token);
+  if ("error" in image) redirect(`/admin/products?error=save&reason=${encodeURIComponent(image.error)}`);
   const response = await apiRequest(`/api/v1/admin/products/${slug}`, {
     method: "PUT",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -53,10 +79,17 @@ export async function saveProduct(form: FormData) {
       tagline: optional(form, "tagline"),
       description: optional(form, "description"),
       audience: optional(form, "audience"),
-      benefits: value(form, "benefits").split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
-      logo_url: optional(form, "logo_url"),
+      benefits: lines(form, "benefits"),
+      category_am: optional(form, "category_am"),
+      tagline_am: optional(form, "tagline_am"),
+      description_am: optional(form, "description_am"),
+      benefits_am: lines(form, "benefits_am"),
+      cta_label: optional(form, "cta_label"),
+      cta_label_am: optional(form, "cta_label_am"),
+      card_background: form.get("card_background_default") === "on" ? null : optional(form, "card_background"),
+      logo_url: logo.url,
       logo_alt: optional(form, "logo_alt"),
-      image_url: optional(form, "image_url"),
+      image_url: image.url,
       image_alt: optional(form, "image_alt"),
       availability: availability || null,
       external_enabled: form.get("external_enabled") === "on",

@@ -1,14 +1,7 @@
 import Link from "next/link";
 import { apiRequest } from "./content-api";
-import { productAm, productCtaAm } from "./products/product-am";
-import { productBranding, productDescriptions } from "./products/product-branding";
+import { productLinks, productText, type Product } from "./products/product-display";
 import { ProductCarousel } from "./product-carousel";
-
-type Product = {
-  slug: string; name: string; tagline: string | null; description: string | null;
-  category: string | null; verified: boolean; availability: string | null;
-  destination_url: string | null; landing_page_available: boolean; external_enabled: boolean;
-};
 
 export async function ProductShowcase({ locale = "en" }: { locale?: "en" | "am" }) {
   const response = await apiRequest("/api/v1/products");
@@ -17,22 +10,20 @@ export async function ProductShowcase({ locale = "en" }: { locale?: "en" | "am" 
   if (!items.length) return null;
   const am = locale === "am";
   const products = items.map((product) => {
-    const hasLandingPage = product.landing_page_available && Boolean(product.destination_url);
-    const launchable = hasLandingPage && product.external_enabled;
+    const { hasLandingPage, launchable } = productLinks(product);
+    const text = productText(product, locale);
     return {
       slug: product.slug,
       name: product.name,
-      description: am
-        ? productAm[product.slug]?.description ?? "የዚህ ምርት መረጃ በአማርኛ እየተዘጋጀ ነው።"
-        : product.verified ? product.description ?? product.tagline ?? productDescriptions[product.slug] ?? "Explore a product in the Sholit ecosystem."
-          : productDescriptions[product.slug] ?? "Product information is being confirmed with its owner.",
-      category: am ? productAm[product.slug]?.category : product.category ?? undefined,
-      icon: productBranding[product.slug]?.icon,
-      shareImage: productBranding[product.slug]?.shareImage,
+      description: text.description,
+      category: text.category,
+      icon: product.logo_url ?? undefined,
+      shareImage: product.image_url ?? undefined,
+      background: product.card_background ?? undefined,
       status: am ? hasLandingPage ? "የምርት ድረ ገጽ" : "በቅርቡ ይመጣል" : hasLandingPage ? "Product website" : "Coming soon",
       detailPath: `${am ? "/am" : ""}/products/${product.slug}`,
       actionPath: launchable ? `/products/${product.slug}/launch` : !hasLandingPage ? `${am ? "/am" : ""}/products/${product.slug}/coming-soon` : undefined,
-      actionLabel: launchable ? (am ? productCtaAm[product.slug] ?? "ድረ ገጹን ይክፈቱ" : productBranding[product.slug]?.cta ?? `Open ${product.name}`) : !hasLandingPage ? (am ? "በቅርቡ ይመጣል" : "Coming soon") : undefined,
+      actionLabel: launchable ? text.cta : !hasLandingPage ? (am ? "በቅርቡ ይመጣል" : "Coming soon") : undefined,
       external: launchable,
       sharePath: `${am ? "/am" : ""}/products/${product.slug}${hasLandingPage ? "" : "/coming-soon"}`,
       shareAllowed: product.slug !== "yeneguday",

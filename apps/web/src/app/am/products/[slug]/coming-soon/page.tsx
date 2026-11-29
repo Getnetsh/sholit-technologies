@@ -3,12 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apiRequest } from "../../../../content-api";
-import { productBranding } from "../../../../products/product-branding";
-import { productAm } from "../../../../products/product-am";
+import { productText, type Product } from "../../../../products/product-display";
 import { ShareProductButton } from "../../../../products/share-product-button";
 import { ProductInterestForm } from "../../../../products/[slug]/coming-soon/product-interest-form";
 
-type Product = { slug: string; name: string; tagline: string | null; description: string | null; destination_url: string | null; landing_page_available: boolean; verified: boolean };
 type Props = { params: Promise<{ slug: string }> };
 async function loadProduct(slug: string): Promise<Product | undefined> { const response = await apiRequest(`/api/v1/products/${slug}`); if (!response?.ok) return; return await response.json() as Product; }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -20,8 +18,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AmharicProductComingSoon({ params }: Props) {
   const { slug } = await params; const product = await loadProduct(slug); if (!product) notFound(); if (product.landing_page_available && product.destination_url) notFound();
-  const description = product.verified ? productAm[slug]?.description ?? "የዚህ ምርት ዝርዝር መረጃ በአማርኛ እየተዘጋጀ ነው።" : "የሾሊት ምህዳር ውስጥ አዲስ ምርት።";
-  const icon = productBranding[slug]?.icon;
+  const { description } = productText(product, "am");
+  const icon = product.logo_url;
   return <main id="main" lang="am" className="product-coming-soon shell section public-page">
     <Link className="coming-soon-back" href="/am/products"><span aria-hidden="true">←</span> ወደ ሾሊት ምርቶች ይመለሱ</Link>
     <div className="coming-soon-layout"><section className="coming-soon-story" aria-labelledby="coming-soon-title">

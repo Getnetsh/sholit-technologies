@@ -3,19 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apiRequest } from "../../../content-api";
-import { productBranding, productDescriptions } from "../../product-branding";
+import { productText, type Product } from "../../product-display";
 import { ShareProductButton } from "../../share-product-button";
 import { ProductInterestForm } from "./product-interest-form";
-
-type Product = {
-  slug: string;
-  name: string;
-  tagline: string | null;
-  description: string | null;
-  destination_url: string | null;
-  landing_page_available: boolean;
-  verified: boolean;
-};
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -45,10 +35,8 @@ export default async function ProductComingSoon({ params }: Props) {
   if (!product) notFound();
   if (product.landing_page_available && product.destination_url) notFound();
 
-  const description = product.verified
-    ? product.description ?? product.tagline ?? productDescriptions[product.slug]
-    : productDescriptions[product.slug] ?? "A new product in the Sholit ecosystem.";
-  const icon = productBranding[product.slug]?.icon;
+  const { description } = productText(product, "en");
+  const icon = product.logo_url;
 
   return <main id="main" className="product-coming-soon shell section public-page">
     <Link className="coming-soon-back" href="/products"><span aria-hidden="true">←</span> Back to Sholit products</Link>
