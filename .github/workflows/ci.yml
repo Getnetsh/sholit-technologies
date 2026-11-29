@@ -1,34 +1,361 @@
-name: Validate website and API
 
-on: [push, pull_request]
+name: Sholit Technologies | CI & Quality Assurance
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+      - "feat/**"
+      - "fix/**"
+      - "bugfix/**"
+      - "hotfix/**"
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
+
+  # ==========================================
+  # FRONTEND VALIDATION
+  # ==========================================
+
   web:
+    name: Frontend | TypeScript, Tests & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     defaults:
       run:
         working-directory: apps/web
+
+    env:
+      SHOLIT_API_URL: http://127.0.0.1:1
+      SHOLIT_SITE_URL: https://sholit.com
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run build
-      - run: npm run typecheck
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate TypeScript
+        run: npm run typecheck
+
+      - name: Test CRM module
+        run: npm run test:crm
+
+      - name: Test project management module
+        run: npm run test:pm
+
+      - name: Test AI Intelligence module
+        run: npm run test:ai
+
+      - name: Test audit logging module
+        run: npm run test:audit
+
+      - name: Build production website
+        run: npm run build
+
+      - name: Frontend validation summary
+        if: success()
+        run: |
+          echo "## Frontend Validation" >> "$GITHUB_STEP_SUMMARY"
+          echo "- TypeScript: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- CRM tests: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Project management tests: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- AI Intelligence tests: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Audit tests: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Production build: Passed" >> "$GITHUB_STEP_SUMMARY"
+
+  # ==========================================
+  # BACKEND VALIDATION
+  # ==========================================
+
   api:
+    name: Backend | API, Security & Regression Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     defaults:
       run:
         working-directory: apps/api
+
+    env:
+      DATABASE_URL: sqlite:////tmp/sholit-ci-tests.db
+      SHOLIT_DATABASE_URL: sqlite:////tmp/sholit-ci-tests.db
+      AI_PROVIDER: disabled
+      OPENAI_API_KEY: ""
+      RESEND_API_KEY: ""
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -r requirements-dev.txt
-      - run: python -m pytest -q
-      - run: python -m alembic upgrade head
+          cache: pip
+          cache-dependency-path: |
+            apps/api/requirements.txt
+            apps/api/requirements-dev.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+
+      - name: Check dependency consistency
+        run: python -m pip check
+
+      - name: Verify database isolation
+        run: |
+          python - <<'PY'
+          import os
+          from app.inquiries import engine
+          from sqlalchemy.engine import make_url
+
+          expected = make_url(os.environ["DATABASE_URL"])
+
+          assert engine.url == expected
+          assert engine.url.get_backend_name() == "sqlite"
+
+          print("Database isolation verified.")
+          PY
+
+      - name: Validate Python compilation
+        run: python -m compileall -q app
+
+      - name: Run full backend regression tests
+        run: |
+          python -m pytest -q \
+            --tb=short \
+            --strict-markers \
+            --junitxml=test-results.xml
+
+      - name: Upload backend test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: apps/api/test-results.xml
+          retention-days: 14
+          if-no-files-found: warn
+
+  # ==========================================
+  # DATABASE MIGRATION VALIDATION
+  # ==========================================
+
+  migrations:
+    name: Database | Alembic Migration Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: apps/api
+
+    env:
+      AI_PROVIDER: disabled
+      OPENAI_API_KEY: ""
+      RESEND_API_KEY: ""
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            apps/api/requirements.txt
+            apps/api/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+
+      - name: Verify single migration head
+        run: |
+          python - <<'PY'
+          from alembic.config import Config
+          from alembic.script import ScriptDirectory
+
+          script = ScriptDirectory.from_config(
+              Config("alembic.ini")
+          )
+
+          heads = script.get_heads()
+
+          assert len(heads) == 1, (
+              f"Expected one migration head, found {heads}"
+          )
+
+          print(f"Migration head: {heads[0]}")
+          PY
+
+      - name: Validate migration history
+        run: python -m alembic history
+
+      - name: Test fresh database installation
+        env:
+          DATABASE_URL: sqlite:////tmp/sholit-fresh.db
+          SHOLIT_DATABASE_URL: sqlite:////tmp/sholit-fresh.db
+        run: |
+          python -m alembic upgrade head
+          python -m alembic current
+          python -m alembic upgrade head
+
+      - name: Test existing database upgrade
+        env:
+          DATABASE_URL: sqlite:////tmp/sholit-upgrade.db
+          SHOLIT_DATABASE_URL: sqlite:////tmp/sholit-upgrade.db
+        run: |
+          python -m alembic upgrade 0010_merge_products_audit
+          python -m alembic upgrade head
+          python -m alembic current
+          python -m alembic upgrade head
+
+      - name: Verify database integrity
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from alembic.config import Config
+          from alembic.script import ScriptDirectory
+
+          head = ScriptDirectory.from_config(
+              Config("alembic.ini")
+          ).get_current_head()
+
+          for database in [
+              "/tmp/sholit-fresh.db",
+              "/tmp/sholit-upgrade.db",
+          ]:
+              with sqlite3.connect(database) as connection:
+                  integrity = connection.execute(
+                      "PRAGMA integrity_check"
+                  ).fetchone()[0]
+
+                  revisions = connection.execute(
+                      "SELECT version_num FROM alembic_version"
+                  ).fetchall()
+
+                  assert integrity == "ok"
+                  assert revisions == [(head,)]
+
+                  print(f"PASS: {database}")
+          PY
+
+  # ==========================================
+  # DEPENDENCY SECURITY
+  # ==========================================
+
+  security:
+    name: Security | Dependency Vulnerability Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Audit frontend dependencies
+        working-directory: apps/web
+        run: npm audit --audit-level=high
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python security scanner
+        run: python -m pip install pip-audit
+
+      - name: Audit backend dependencies
+        working-directory: apps/api
+        run: python -m pip_audit -r requirements.txt
+
+  # ==========================================
+  # FINAL QUALITY GATE
+  # ==========================================
+
+  quality-gate:
+    name: Quality Gate | Merge Readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    needs:
+      - web
+      - api
+      - migrations
+      - security
+
+    if: always()
+
+    steps:
+      - name: Verify all required jobs
+        env:
+          WEB_RESULT: ${{ needs.web.result }}
+          API_RESULT: ${{ needs.api.result }}
+          DB_RESULT: ${{ needs.migrations.result }}
+          SECURITY_RESULT: ${{ needs.security.result }}
+        run: |
+          echo "Frontend: $WEB_RESULT"
+          echo "Backend: $API_RESULT"
+          echo "Database: $DB_RESULT"
+          echo "Security: $SECURITY_RESULT"
+
+          if [[ "$WEB_RESULT" != "success" ||
+                "$API_RESULT" != "success" ||
+                "$DB_RESULT" != "success" ||
+                "$SECURITY_RESULT" != "success" ]]; then
+            echo "Quality gate failed."
+            exit 1
+          fi
+
+          echo "All required CI checks passed."
+
+      - name: Publish CI summary
+        if: success()
+        run: |
+          echo "## Sholit Technologies CI" >> "$GITHUB_STEP_SUMMARY"
+          echo "All required quality checks passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Frontend: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Backend: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Database migrations: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Dependency security: Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Quality gate: Passed" >> "$GITHUB_STEP_SUMMARY"
