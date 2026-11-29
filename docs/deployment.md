@@ -6,9 +6,15 @@
 2. On Render, set the service root to `apps/api`. Install dependencies with `python -m pip install -r requirements.txt`.
 3. Run `python -m alembic upgrade head` once per release before starting the API. Start it with `python -m uvicorn app.main:app --host 0.0.0.0 --port "$PORT"`.
 4. Set `/ready` as the service health check. It verifies the application tables are readable. `/health` checks whether the process is serving requests.
-5. Use a database account scoped to this application. The submissions migration enables row-level security in PostgreSQL. The role running the API needs permission to insert and read submissions. The initial migration assumes the API uses the table owner, which PostgreSQL permits to bypass row-level security by default.
+5. Use a database account scoped to this application. PostgreSQL migrations enable row-level security on submissions, content, resumes and products. The role running the API needs the permissions its routes require; the current setup assumes the API uses the table owner, which PostgreSQL permits to bypass row-level security by default. Review that assumption before using a more restricted runtime role.
 6. For optional inquiry alerts, set `RESEND_API_KEY`, `SHOLIT_NOTIFICATION_FROM` (a sender on a verified domain), and `SHOLIT_NOTIFICATION_TO` (a staff inbox) in the API environment. Alerts contain the reference and inquiry type. Review the full submission in the staff inbox. Failed alerts are logged and submissions remain available. Delivery is best-effort.
 7. For job applications, provide a private ClamAV daemon reachable by the API and set `CLAMAV_HOST`, optional `CLAMAV_PORT` (default `3310`), and `RESUME_SCAN_REQUIRED=true`. The API fails closed when scanning is required but unavailable, rejects flagged PDFs, and only stores clean uploads. Keep the scanner network-private. Without these settings, local development accepts structurally valid PDFs without malware scanning.
+
+## Hostinger VPS
+
+The repository includes `scripts/deploy-hostinger.sh`, adapted from the existing SholGo product deployment pattern. It syncs this app to `/opt/sholit`, builds and starts its Docker Compose services, waits for the API and website health checks, then adds an HTTPS route to the shared Caddy instance after validating the candidate configuration. It backs up the current Caddyfile before changing it and leaves existing containers and data directories alone. By default it targets `root@2.25.240.19` and `https://sholit.com`; override `DEPLOY_HOST` or `SHOLIT_SITE_URL` when needed. SSH key access is required; do not put a server password in the repository.
+
+The deployment uses the persistent Compose volume for the local SQLite database and binds the site/API to localhost ports `3033`/`3034`, leaving the shared Caddy container as the only public web entry point. It sets `RESUME_SCAN_REQUIRED=true`; until a private scanner is configured, resume submissions fail closed. Staff administration also needs this Sholit deployment's Supabase Auth URL and publishable key configured in `/opt/sholit/.env`; credentials from another product are not interchangeable. Add those values directly on the server, never to Git.
 
 ## Website
 

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { HomeTheme } from "./home-theme";
+import { LanguageSwitcher } from "./language-switcher";
 import { HomeIcon } from "./home-icon";
 import BrandMark from "./brand-mark";
 import { MobileNavigation } from "./mobile-navigation";
@@ -48,13 +49,7 @@ export default function PublicSiteShell({
                   <div><input id="service-query" name="q" type="search" required maxLength={80} /><button type="submit">Search</button></div>
                 </form>
               </details>
-              <details className="header-languages">
-                <summary aria-label="Choose language">{amharic ? "አማ" : "EN"} <span className="mockup-chevron" aria-hidden="true" /></summary>
-                <div>
-                  <Link href={amharic ? languageHref : pathname} hrefLang="en" lang="en">English</Link>
-                  <Link href={amharic ? pathname : languageHref} hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link>
-                </div>
-              </details>
+              <LanguageSwitcher />
               <HomeTheme />
               <Link className="header-project" href={localizedPath("/request-a-project", amharic)}>
                 {amharic ? "ፕሮጀክት ይጀምሩ" : "Request a Project"} <span aria-hidden="true">{"\u2192"}</span>
@@ -74,6 +69,7 @@ export default function PublicSiteShell({
               </Link>
             </div>
             <nav aria-label={amharic ? "የሾሊት አገልግሎቶች" : "Explore Sholit services"}><h2>{amharic ? "አስስ" : "Explore"}</h2>
+              <Link href={localizedPath("/products", amharic)}>{amharic ? "\u121d\u122d\u1276\u127d" : "Products"}</Link>
               <Link href={localizedPath("/services", amharic)}>{amharic ? "አገልግሎቶች" : "Services"}</Link>
               <Link href={localizedPath("/solutions", amharic)}>{amharic ? "መፍትሔዎች" : "Solutions"}</Link>
               <Link href={localizedPath("/projects", amharic)}>{amharic ? "ፕሮጀክቶች" : "Projects"}</Link>

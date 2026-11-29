@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { languageSwitchPath, isAmharicPath, linksForPath, navigationState } from "./navigation-links";
+import { isAmharicPath, linksForPath, navigationState } from "./navigation-links";
 import { HomeTheme } from "./home-theme";
+import { LanguageSwitcher } from "./language-switcher";
 
 export function MobileNavigation() {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -23,7 +24,7 @@ export function MobileNavigation() {
       <nav aria-label="Mobile navigation">
         {linksForPath(path).map(([href, title]) => <Link href={href} key={href} aria-current={navigationState(path, href)} onClick={close}>{title}</Link>)}
         <div className="mobile-utilities">
-          <Link href={languageSwitchPath(path)} lang={amharic ? "en" : "am"} onClick={close}>{amharic ? "English" : "\u12a0\u121b\u122d\u129b"}</Link>
+          <LanguageSwitcher onNavigate={close} />
           <HomeTheme />
         </div>
         <Link className="header-project" href={amharic ? "/am/request-a-project" : "/request-a-project"} onClick={close}>

@@ -11,6 +11,7 @@ const pageTitles: Record<string, string> = {
   "/admin/projects": "Project management",
   "/admin/ai": "AI Intelligence",
   "/admin/audit": "Audit Logs",
+  "/admin/products": "Products",
   "/admin/content/projects": "Project content",
   "/admin/content/insights": "Blog & Insights",
   "/admin/content/careers": "Careers",
