@@ -84,12 +84,12 @@ class ProductPage(BaseModel):
 
 
 # Products whose public site lives on their own domain instead of <slug>.sholit.com.
-OWN_DOMAIN_PRODUCTS = {"afalig": "afalig.com", "yeneguday": "yeneguday.com"}
+OWN_DOMAIN_PRODUCTS = {"afalig": "afalig.com"}
 
 INITIAL_PRODUCTS = (
     ("dagu", "Dagu", "dagu.sholit.com", "https://dagu.sholit.com"),
     ("yeneta", "Yeneta", "yeneta.sholit.com", "https://yeneta.sholit.com"),
-    ("yeneguday", "Yeneguday", "yeneguday.sholit.com", "https://yeneguday.com"),
+    ("yeneguday", "Yeneguday", "yeneguday.sholit.com", "https://yeneguday.sholit.com"),
     ("melaex", "Melaex", "melaex.sholit.com", "https://melaex.sholit.com"),
     ("zmove", "Zmove", "zmove.sholit.com", "https://zmove.sholit.com"),
     ("zflow", "Zflow", "zflow.sholit.com", "https://zflow.sholit.com"),

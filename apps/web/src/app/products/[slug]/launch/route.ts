@@ -1,7 +1,7 @@
 import { apiRequest } from "../../../content-api";
 
 // Products whose public site lives on their own domain instead of <slug>.sholit.com.
-const ownDomainProducts: Record<string, string> = { afalig: "afalig.com", yeneguday: "yeneguday.com" };
+const ownDomainProducts: Record<string, string> = { afalig: "afalig.com" };
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
