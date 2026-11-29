@@ -42,3 +42,12 @@
 .staff-row-form .staff-button { min-height: 36px; padding: 0 12px; }
 .sholit-staff :is(a, button, input, select):focus-visible { outline: 2px solid var(--admin-orange, #f28a36); outline-offset: 2px; }
 @media (max-width: 720px) { .staff-metrics { grid-template-columns: 1fr; } }
+.staff-invite :is(input[type="text"], input[type="password"]), .staff-reset input { min-height: 40px; max-width: 28rem; padding: 0 12px; border: 1px solid var(--admin-border, #e2e8f0); border-radius: 8px; background: var(--admin-card, #fff); color: var(--admin-text, #172033); font: inherit; font-size: 14px; }
+.staff-invite-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 16px; }
+.staff-invite-grid > label { display: grid; gap: 6px; font-size: 13px; font-weight: 650; }
+.staff-invite-grid input { max-width: none !important; }
+.staff-status-inactive { background: color-mix(in srgb, #dc2626 16%, transparent); }
+.staff-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.staff-reset summary { cursor: pointer; color: var(--admin-blue, #2563eb); font-size: 13px; font-weight: 650; }
+.staff-reset form { display: flex; gap: 8px; margin-top: 8px; }
+.staff-subtle-link { color: var(--admin-muted, #64748b); font-size: 13px; }

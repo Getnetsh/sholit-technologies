@@ -16,9 +16,12 @@ const pageTitles: Record<string, string> = {
   "/admin/content/insights": "Blog & Insights",
   "/admin/content/careers": "Careers",
   "/admin/applications": "Applications",
+  "/admin/account": "My account",
+  "/admin/staff": "Staff accounts",
+  "/admin/site-content": "Site content",
 };
 
-export default function AdminHeader() {
+export default function AdminHeader({ name }: { name: string }) {
   const pathname = usePathname();
 
   const title = pageTitles[pathname] ?? "Administration";
@@ -42,19 +45,19 @@ export default function AdminHeader() {
 
       <div className="sholit-admin-header-actions">
         <AdminTheme />
-        <div className="sholit-admin-profile">
+        <Link className="sholit-admin-profile" href="/admin/account" title="My account">
           <span
             className="sholit-admin-avatar"
             aria-hidden="true"
           >
-            S
+            {name.slice(0, 1).toUpperCase() || "S"}
           </span>
 
           <div className="sholit-admin-profile-info">
-            <strong>Staff Workspace</strong>
-            <small>Sholit Technologies</small>
+            <strong>{name}</strong>
+            <small>My account</small>
           </div>
-        </div>
+        </Link>
 
         <form action={signOut}>
           <button
