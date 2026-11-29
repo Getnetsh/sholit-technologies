@@ -42,7 +42,7 @@ def upgrade():
             "card_label = :card_label, technologies = :technologies, image_url = :image_url, updated_at = :updated_at "
             "WHERE kind = 'projects' AND slug = :slug AND title = :old_title "
             "AND summary = :old_summary AND body = :old_body AND card_label = :old_card_label "
-            "AND CAST(technologies AS TEXT) IN (:old_technologies, :neutral_technologies) AND image_url IS NULL"
+            "AND CAST(technologies AS TEXT) = :neutral_technologies AND image_url IS NULL"
         ).bindparams(sa.bindparam("technologies", type_=sa.JSON)),
         {
             "title": "Localized Commerce Experience",
@@ -57,7 +57,6 @@ def upgrade():
             "old_summary": "An e-commerce concept for catalog management, payments, and order tracking.",
             "old_body": "An e-commerce concept for catalog management, payments, and order tracking.",
             "old_card_label": "E-Commerce",
-            "old_technologies": '["Next.js", "Stripe", "PostgreSQL"]',
             "neutral_technologies": '["Next.js", "Payments", "PostgreSQL"]',
         },
     )

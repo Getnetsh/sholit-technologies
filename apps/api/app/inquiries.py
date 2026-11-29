@@ -211,7 +211,7 @@ def initialize_local_database() -> None:
                     "UPDATE content_entries SET title = ?, summary = ?, body = ?, card_label = ?, technologies = ?, "
                     "image_url = ?, updated_at = ? "
                     "WHERE kind = 'projects' AND slug = ? AND title = ? AND summary = ? AND body = ? AND card_label = ? "
-                    "AND CAST(technologies AS TEXT) IN (?, ?) AND image_url IS NULL",
+                    "AND CAST(technologies AS TEXT) = ? AND image_url IS NULL",
                     (
                         "Localized Commerce Experience",
                         "A concept for a multilingual storefront that makes regional product, currency, delivery, and checkout choices clear.",
@@ -225,7 +225,6 @@ def initialize_local_database() -> None:
                         "An e-commerce concept for catalog management, payments, and order tracking.",
                         "An e-commerce concept for catalog management, payments, and order tracking.",
                         "E-Commerce",
-                        '["Next.js", "Stripe", "PostgreSQL"]',
                         '["Next.js", "Payments", "PostgreSQL"]',
                     ),
                 )

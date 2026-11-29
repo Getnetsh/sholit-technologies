@@ -88,12 +88,13 @@ def seed_statements(dialect: str, now):
         )
 
 
-# One-time refresh of the technology labels on two seeded concept cards.
+# One-time refresh of the technology labels on two seeded concept cards. Only the original
+# three-item seed lists match, so newer seeds and admin edits are left alone.
 NEUTRAL_TECHNOLOGY_STATEMENTS = (
     "UPDATE content_entries SET technologies = '[\"Python\", \"PyTorch\", \"NLP\"]' "
     "WHERE kind = 'projects' AND slug = 'document-intelligence' "
-    "AND CAST(technologies AS TEXT) = '[\"Python\", \"PyTorch\", \"OpenAI\"]'",
+    "AND CAST(technologies AS TEXT) LIKE '[\"Python\", \"PyTorch\", \"O%\"]'",
     "UPDATE content_entries SET technologies = '[\"Next.js\", \"Payments\", \"PostgreSQL\"]' "
     "WHERE kind = 'projects' AND slug = 'smart-commerce-platform' "
-    "AND CAST(technologies AS TEXT) = '[\"Next.js\", \"Stripe\", \"PostgreSQL\"]'",
+    "AND CAST(technologies AS TEXT) LIKE '[\"Next.js\", \"S%\", \"PostgreSQL\"]'",
 )

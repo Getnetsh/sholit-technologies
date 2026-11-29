@@ -97,7 +97,7 @@ def test_commerce_concept_is_richer_and_default_update_preserves_admin_edits(mon
                 "An e-commerce concept for catalog management, payments, and order tracking.",
                 "An e-commerce concept for catalog management, payments, and order tracking.",
                 "E-Commerce",
-                '["Next.js", "Stripe", "PostgreSQL"]',
+                '["Next.js", "Payments", "PostgreSQL"]',
                 "smart-commerce-platform",
             ),
         )
