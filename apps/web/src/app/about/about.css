@@ -69,3 +69,80 @@
   .about-cta-art { min-height: 11rem; }
   .about-cta-art img { mask-image: linear-gradient(#000 60%, transparent); }
 }
+
+
+/* Founder portraits integrated with editable CMS profiles. */
+.founder-portrait {
+  display: block;
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Responsive founder cards using editable CMS profiles. */
+.about-founders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  width: min(100%, 40rem);
+  margin-inline: auto;
+}
+
+.about-founders article,
+.founder-grid > article {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .75rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+  color: var(--surface-text);
+  text-align: center;
+}
+
+.about-founders h3,
+.founder-grid h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.about-founders article p,
+.founder-grid article p {
+  margin-top: .45rem;
+  font-size: .92rem;
+  font-weight: 650;
+  color: inherit;
+}
+
+.about-monogram,
+.founder-grid > article > span {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #dceaff;
+  color: #164b98;
+  font-size: 1.65rem;
+  font-weight: 800;
+}
+
+.founder-portrait {
+  border: 3px solid #fff;
+  box-shadow: 0 4px 18px #10284b26;
+  object-position: center 30%;
+}
+
+@media (max-width: 46rem) {
+  .about-founders {
+    grid-template-columns: 1fr;
+    max-width: 20rem;
+  }
+}

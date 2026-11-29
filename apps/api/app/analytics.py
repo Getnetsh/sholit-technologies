@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import Date, cast, func, select
+from sqlalchemy import Date, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from app import inquiries
@@ -122,6 +122,8 @@ def build_analytics(
         .where(
             Entry.published.is_(True),
             Entry.kind.in_(("projects", "insights", "careers")),
+            # Concept cards are illustrations, not delivered projects.
+            or_(Entry.section.is_(None), Entry.section != "concept"),
         )
         .group_by(Entry.kind)
     ).all()

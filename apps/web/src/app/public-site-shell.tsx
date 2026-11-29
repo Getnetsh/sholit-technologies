@@ -9,20 +9,22 @@ import { HomeIcon } from "./home-icon";
 import BrandMark from "./brand-mark";
 import { MobileNavigation } from "./mobile-navigation";
 import { DesktopNavigation } from "./desktop-navigation";
-import { isAmharicPath, languageSwitchPath, localizedPath } from "./navigation-links";
+import { isAmharicPath, localizedHref, languageDestination } from "./navigation-links";
 
 export default function PublicSiteShell({
   children,
+  copy,
 }: {
   children: ReactNode;
+  copy: Record<"en" | "am", Record<string, string | null>>;
 }) {
   const pathname = usePathname();
 
   const isAdmin =
     pathname === "/admin" ||
     pathname.startsWith("/admin/");
-  const amharic = isAmharicPath(pathname);
-  const languageHref = languageSwitchPath(pathname);
+
+
 
   if (isAdmin) {
     return (
@@ -32,59 +34,56 @@ export default function PublicSiteShell({
     );
   }
 
+  const am = isAmharicPath(pathname);
+  const href = (path: string) => localizedHref(path, am);
+  const t = (english: string, amharic: string) => am ? amharic : english;
+  const text = copy[am ? "am" : "en"];
+
   return (
     <>
-        <header className="site-header" lang={amharic ? "am" : "en"}>
+        <header className="site-header" lang={am ? "am" : "en"}>
           <div className="shell header-inner">
-            <Link className="wordmark" href={amharic ? "/am" : "/"} aria-label="Sholit Technologies PLC home" lang="en">
+            <Link className="wordmark" href={href("/")} aria-label={t("Sholit Technologies PLC home", "የሾሊት ቴክኖሎጂስ መነሻ ገጽ")}>
               <BrandMark />
-              <span>Sholit<span className="brand-detail">Technologies PLC</span><span className="brand-tagline">Engineering the Digital Future.</span></span>
+              <span>Sholit<span className="brand-detail">Technologies PLC</span>{text["header.tagline"] && <span className="brand-tagline">{text["header.tagline"]}</span>}</span>
             </Link>
             <DesktopNavigation />
             <div className="header-actions">
               <details className="services-header-search">
-                <summary aria-label="Search services"><HomeIcon name="search" /></summary>
-                <form action="/services#services-list-title" method="get">
-                  <label htmlFor="service-query">Search services</label>
-                  <div><input id="service-query" name="q" type="search" required maxLength={80} /><button type="submit">Search</button></div>
+                <summary aria-label={t("Search services", "አገልግሎቶችን ይፈልጉ")}><HomeIcon name="search" /></summary>
+                <form action={`${href("/services")}#services-list-title`} method="get">
+                  <label htmlFor="service-query">{t("Search services", "አገልግሎቶችን ይፈልጉ")}</label>
+                  <div><input id="service-query" name="q" type="search" required maxLength={80} /><button type="submit">{t("Search", "ፈልግ")}</button></div>
                 </form>
               </details>
               <LanguageSwitcher />
               <HomeTheme />
-              <Link className="header-project" href={localizedPath("/request-a-project", amharic)}>
-                {amharic ? "ፕሮጀክት ይጀምሩ" : "Request a Project"} <span aria-hidden="true">{"\u2192"}</span>
-              </Link>
+              {text["header.cta"] && <Link className="header-project" href={href("/request-a-project")}>{text["header.cta"]} <span aria-hidden="true">{"\u2192"}</span></Link>}
             </div>
-            <MobileNavigation />
+            <MobileNavigation cta={text["header.cta"] ?? null} />
           </div>
         </header>
         {children}
-        <footer className="site-footer" lang={amharic ? "am" : "en"}>
+        <footer className="site-footer" lang={am ? "am" : "en"}>
           <div className="shell footer-directory">
             <div className="footer-brand">
-              <Link href={amharic ? "/am" : "/"} lang="en">Sholit Technologies PLC</Link>
-              <p>{amharic ? "ለድርጅቶች የሶፍትዌር፣ የሰው ሰራሽ አስተውሎት እና ዲጂታል መፍትሔዎች።" : "Software engineering, AI, and secure digital platforms."}</p>
-              <Link className="header-project" href={localizedPath("/request-a-project", amharic)}>
-                {amharic ? "ፕሮጀክት ይጀምሩ" : "Request a Project"} <span aria-hidden="true">{"\u2192"}</span>
-              </Link>
+              <Link href={href("/")}>{text["footer.name"] ?? "Sholit Technologies PLC"}</Link>
+              {text["footer.description"] && <p>{text["footer.description"]}</p>}
+              {text["header.cta"] && <Link className="header-project" href={href("/request-a-project")}>{text["header.cta"]} <span aria-hidden="true">{"\u2192"}</span></Link>}
             </div>
-            <nav aria-label={amharic ? "የሾሊት አገልግሎቶች" : "Explore Sholit services"}><h2>{amharic ? "አስስ" : "Explore"}</h2>
-              <Link href={localizedPath("/products", amharic)}>{amharic ? "\u121d\u122d\u1276\u127d" : "Products"}</Link>
-              <Link href={localizedPath("/services", amharic)}>{amharic ? "አገልግሎቶች" : "Services"}</Link>
-              <Link href={localizedPath("/solutions", amharic)}>{amharic ? "መፍትሔዎች" : "Solutions"}</Link>
-              <Link href={localizedPath("/projects", amharic)}>{amharic ? "ፕሮጀክቶች" : "Projects"}</Link>
-              <Link href={localizedPath("/insights", amharic)}>{amharic ? "ጽሑፎች" : "Blog & Insights"}</Link>
+            <nav aria-label={t("Explore Sholit services", "የሾሊት አገልግሎቶችን ያስሱ")}>{text["footer.explore"] && <h2>{text["footer.explore"]}</h2>}
+              <Link href={href("/products")}>{t("Products", "ምርቶች")}</Link><Link href={href("/services")}>{t("Services", "አገልግሎቶች")}</Link><Link href={href("/solutions")}>{t("Solutions", "መፍትሔዎች")}</Link>
+              <Link href={href("/projects")}>{t("Projects", "ፕሮጀክቶች")}</Link><Link href={href("/insights")}>{t("Blog & Insights", "ጽሑፎችና ማስተዋሎች")}</Link>
             </nav>
-            <nav aria-label={amharic ? "የኩባንያ መረጃ" : "Company links"}><h2>{amharic ? "ኩባንያ" : "Company"}</h2>
-              <Link href={localizedPath("/about", amharic)}>{amharic ? "ስለ እኛ" : "About Us"}</Link>
-              <Link href={localizedPath("/leadership", amharic)}>{amharic ? "አመራር" : "Leadership"}</Link>
-              <Link href={localizedPath("/careers", amharic)}>{amharic ? "ሥራዎች" : "Careers"}</Link>
-              <Link href={localizedPath("/technologies", amharic)}>{amharic ? "ቴክኖሎጂዎች" : "Technologies"}</Link>
+            <nav aria-label={t("Company links", "የድርጅቱ አገናኞች")}>{text["footer.company"] && <h2>{text["footer.company"]}</h2>}
+              <Link href={href("/about")}>{t("About Us", "ስለ እኛ")}</Link><Link href={href("/leadership")}>{t("Leadership", "አመራር")}</Link>
+              <Link href={href("/careers")}>{t("Careers", "የሥራ ዕድሎች")}</Link><Link href={href("/technologies")}>{t("Technologies", "ቴክኖሎጂዎች")}</Link>
             </nav>
-            <nav aria-label={amharic ? "ያግኙን" : "Get in touch"}><h2>{amharic ? "ያግኙን" : "Get in Touch"}</h2>
-              <Link href={localizedPath("/contact", amharic)}>{amharic ? "ያግኙን" : "Contact"}</Link>
-              <Link href={amharic ? "/assistant?lang=am" : "/assistant"}>{amharic ? "የሾሊት ረዳት" : "Sholit Assistant"}</Link>
-              <Link href={languageHref} hrefLang={amharic ? "en" : "am"} lang={amharic ? "en" : "am"}>{amharic ? "English" : "\u12a0\u121b\u122d\u129b"}</Link>
+            <nav aria-label={t("Get in touch", "ያግኙን")}>{text["footer.contact"] && <h2>{text["footer.contact"]}</h2>}
+              <Link href={href("/contact")}>{t("Contact", "መገናኛ")}</Link><Link href={am ? "/assistant?lang=am" : "/assistant"}>{t("Sholit Assistant", "የሾሊት ረዳት")}</Link>
+              {am
+                ? <Link href={languageDestination(pathname, false)} hrefLang="en" lang="en">English</Link>
+                : <Link href={languageDestination(pathname, true)} hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link>}
             </nav>
           </div>
         </footer>

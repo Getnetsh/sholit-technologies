@@ -421,3 +421,17 @@ main[lang="am"] .service-grid .service {
   main[lang="am"] .am-home-hero-inner { grid-template-columns: 1fr; gap: .5rem; }
   main[lang="am"] .am-home-hero-art { min-height: clamp(13rem, 60vw, 22rem); }
 }
+
+/* Services cards follow the dark theme instead of staying white. */
+html:not(.site-light) .services-page .services-card-grid li:not(:first-child) a { border-color: #2c4a73; background: linear-gradient(145deg, #0e2a50 28%, #0a2142); box-shadow: 0 10px 24px -14px #000a; color: #e9f3ff; }
+html:not(.site-light) .services-page .services-card-grid li:not(:first-child) a:hover { border-color: #5f8fd8; box-shadow: 0 14px 30px -14px #000c, 0 0 0 1px #4bbcff2e; }
+html:not(.site-light) .services-page .services-card-grid li:not(:first-child) a p { color: #bcd0ea; }
+html:not(.site-light) .services-page .services-card-grid li:not(:first-child) .services-card-icon { background: linear-gradient(#173a68, #112e55); color: #74c4ff; }
+html:not(.site-light) .services-page .services-card-grid li:not(:first-child) .services-card-arrow { border-color: #5470a8; color: #cfe0ff; }
+
+/* Footer follows the light theme. */
+.site-light body .site-footer { background: #eef4fd; color: #304a6d; border-color: #d4e0f3; }
+.site-light body .site-footer a { color: #304a6d; }
+.site-light body .site-footer a:hover { color: #0950bd; }
+.site-light body .site-footer :is(.footer-brand > a:first-child, .footer-directory nav h2) { color: #0a1c3e; }
+.site-light body .site-footer .header-project { color: #162137; }

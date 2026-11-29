@@ -5,7 +5,7 @@ from fastapi import BackgroundTasks
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from app import inquiries, notifications
+from app import email_service, inquiries, notifications
 
 
 def test_contact_queues_alert_after_commit_without_sharing_contact_data(monkeypatch):
@@ -22,7 +22,7 @@ def test_contact_queues_alert_after_commit_without_sharing_contact_data(monkeypa
         sent.append((headers, json))
         return httpx.Response(503, request=httpx.Request("POST", url))
 
-    monkeypatch.setattr(notifications.httpx, "post", send)
+    monkeypatch.setattr(email_service.httpx, "post", send)
     jobs = BackgroundTasks()
     receipt = inquiries.contact(inquiries.Contact(
         name="Example User", email="visitor@example.com", subject="Private subject",
@@ -31,13 +31,19 @@ def test_contact_queues_alert_after_commit_without_sharing_contact_data(monkeypa
     assert not sent
     with Session(database) as session:
         assert session.scalar(select(inquiries.Submission.id)) == receipt.reference
-    task, = jobs.tasks
-    task.func(*task.args, **task.kwargs)
+    staff_task, visitor_task = jobs.tasks
+    staff_task.func(*staff_task.args, **staff_task.kwargs)
     headers, payload = sent[0]
     assert headers["Idempotency-Key"] == f"sholit-inquiry-{receipt.reference}"
     assert payload["to"] == ["staff@example.com"]
     assert str(receipt.reference) in payload["text"]
     assert "visitor@example.com" not in str(payload)
+    assert "Private inquiry details" not in payload["html"]
+    visitor_task.func(*visitor_task.args, **visitor_task.kwargs)
+    _, receipt_mail = sent[1]
+    assert receipt_mail["to"] == ["visitor@example.com"]
+    assert receipt_mail["subject"].startswith("We received your contact message")
+    assert "Private inquiry details" not in str(receipt_mail)
     with Session(database) as session:
         assert session.scalar(select(inquiries.Submission.id)) == receipt.reference
     database.dispose()
@@ -49,5 +55,5 @@ def test_notifications_are_disabled_without_configuration(monkeypatch):
     def unexpected_request(*args, **kwargs):
         raise AssertionError("Unconfigured notifications must not make network requests.")
 
-    monkeypatch.setattr(notifications.httpx, "post", unexpected_request)
+    monkeypatch.setattr(email_service.httpx, "post", unexpected_request)
     notifications.notify_staff("project", uuid4())
