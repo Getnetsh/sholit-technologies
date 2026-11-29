@@ -198,6 +198,7 @@ export default function AnalyticsChart({
           {period === "daily" ? "From date" : "From month"}
 
           <input
+            key={period}
             type={period === "daily" ? "date" : "month"}
             value={from}
             min={earliest}
@@ -213,6 +214,7 @@ export default function AnalyticsChart({
           {period === "daily" ? "To date" : "To month"}
 
           <input
+            key={period}
             type={period === "daily" ? "date" : "month"}
             value={to}
             min={earliest}
@@ -298,12 +300,8 @@ export default function AnalyticsChart({
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="group"
-          aria-labelledby={`${chartId}-title`}
+          aria-label={`${label} by ${period === "daily" ? "day" : "month"}`}
         >
-          <title id={`${chartId}-title`}>
-            {label} by {period === "daily" ? "day" : "month"}
-          </title>
-
           {Array.from({ length: 5 }, (_, index) => {
             const value = scaleMax * (4 - index) / 4;
             const y = top + plotHeight * index / 4;

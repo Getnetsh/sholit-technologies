@@ -8,17 +8,24 @@ import AdminTheme from "./admin-theme";
 const pageTitles: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/crm": "CRM",
-  "/admin/projects": "Projects",
-  "/admin/content/projects": "Projects",
+  "/admin/projects": "Project management",
+  "/admin/ai": "AI Intelligence",
+  "/admin/audit": "Audit Logs",
+  "/admin/products": "Products",
+  "/admin/content/projects": "Project content",
   "/admin/content/insights": "Blog & Insights",
   "/admin/content/careers": "Careers",
   "/admin/applications": "Applications",
+  "/admin/account": "My account",
+  "/admin/staff": "Users & support",
+  "/admin/email": "Email",
+  "/admin/site-content": "Site content",
 };
 
-export default function AdminHeader() {
+export default function AdminHeader({ name }: { name: string }) {
   const pathname = usePathname();
 
-  const title = pageTitles[pathname] ?? "Administration";
+  const title = pageTitles[pathname] ?? (pathname.startsWith("/admin/staff/") ? "User details" : "Administration");
 
   return (
     <header className="sholit-admin-header">
@@ -39,19 +46,19 @@ export default function AdminHeader() {
 
       <div className="sholit-admin-header-actions">
         <AdminTheme />
-        <div className="sholit-admin-profile">
+        <Link className="sholit-admin-profile" href="/admin/account" title="My account">
           <span
             className="sholit-admin-avatar"
             aria-hidden="true"
           >
-            S
+            {name.slice(0, 1).toUpperCase() || "S"}
           </span>
 
           <div className="sholit-admin-profile-info">
-            <strong>Staff Workspace</strong>
-            <small>Sholit Technologies</small>
+            <strong>{name}</strong>
+            <small>My account</small>
           </div>
-        </div>
+        </Link>
 
         <form action={signOut}>
           <button

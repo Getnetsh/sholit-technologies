@@ -26,6 +26,7 @@ from app.pm_work_service import (
 from app.pm_staff import eligible_pm_staff
 
 from app.pm_schemas import ProjectProgress
+from app.audit_service import record_event
 
 
 def get_member(session, project_id, staff_id):
@@ -133,6 +134,14 @@ def add_member(
         f"Project member added as {member.project_role}.",
     )
 
+    record_event(
+        session,
+        category='projects',
+        action='assigned',
+        entity_type='project_member',
+        entity_id=project.id,
+        principal=principal,
+    )
     touch_project(project)
     session.flush()
 
@@ -201,6 +210,14 @@ def update_member(
         f"Project member role: {previous} -> {target}.",
     )
 
+    record_event(
+        session,
+        category='projects',
+        action='role_changed',
+        entity_type='project_member',
+        entity_id=project.id,
+        principal=principal,
+    )
     touch_project(project)
     session.flush()
 
@@ -251,6 +268,14 @@ def remove_member(
         "Project membership removed.",
     )
 
+    record_event(
+        session,
+        category='projects',
+        action='unassigned',
+        entity_type='project_member',
+        entity_id=project.id,
+        principal=principal,
+    )
     touch_project(project)
     session.flush()
 

@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.crm_models import Customer, Lead, LeadActivity
 from app.inquiries import Submission
+from app.audit_service import record_event
 
 
 CRM_INQUIRY_KINDS = frozenset({"contact", "project"})
@@ -76,4 +77,21 @@ def capture_submission(
     session.add(activity)
     session.flush()
 
+    record_event(
+        session,
+        category='crm',
+        action='created',
+        entity_type='customer',
+        entity_id=customer.id,
+        actor_role='system',
+    )
+    record_event(
+        session,
+        category='crm',
+        action='created',
+        entity_type='lead',
+        entity_id=lead.id,
+        actor_role='system',
+    )
+    session.flush()
     return lead
