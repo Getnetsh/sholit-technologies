@@ -83,10 +83,13 @@ class ProductPage(BaseModel):
     items: list[ProductView]
 
 
+# Products whose public site lives on their own domain instead of <slug>.sholit.com.
+OWN_DOMAIN_PRODUCTS = {"afalig": "afalig.com", "yeneguday": "yeneguday.com"}
+
 INITIAL_PRODUCTS = (
     ("dagu", "Dagu", "dagu.sholit.com", "https://dagu.sholit.com"),
     ("yeneta", "Yeneta", "yeneta.sholit.com", "https://yeneta.sholit.com"),
-    ("yeneguday", "Yeneguday", "yeneguday.sholit.com", "https://yeneguday.sholit.com"),
+    ("yeneguday", "Yeneguday", "yeneguday.sholit.com", "https://yeneguday.com"),
     ("melaex", "Melaex", "melaex.sholit.com", "https://melaex.sholit.com"),
     ("zmove", "Zmove", "zmove.sholit.com", "https://zmove.sholit.com"),
     ("zflow", "Zflow", "zflow.sholit.com", "https://zflow.sholit.com"),
@@ -126,7 +129,7 @@ def approved_destination(slug: str, domain: str, value: str | None) -> None:
         port = parsed.port
     except ValueError:
         raise HTTPException(422, "Destination URL is invalid.") from None
-    allowed_host = "afalig.com" if slug == "afalig" else normalized_domain
+    allowed_host = OWN_DOMAIN_PRODUCTS.get(slug, normalized_domain)
     if (
         parsed.scheme != "https"
         or parsed.hostname is None
@@ -185,8 +188,6 @@ def save_product(
 ) -> ProductView:
     if data.verified and role != "super_admin":
         raise HTTPException(403, "Only a super administrator can verify product details.")
-    if slug == "yeneguday" and data.external_enabled:
-        raise HTTPException(422, "External linking is disabled for this product in the public directory.")
     if data.landing_page_available and data.destination_url is None:
         raise HTTPException(422, "Products with a live landing page need an approved destination URL.")
     approved_destination(slug, data.sholit_domain, data.destination_url)
