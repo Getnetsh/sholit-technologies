@@ -2,7 +2,7 @@
 
 **Engineering the Digital Future.**
 
-This repository contains the corporate website and API for Sholit Technologies PLC. Visitors can browse services and company information, contact Sholit, and submit a project inquiry.
+This repository contains the Sholit corporate website and API, and is beginning the broader product ecosystem described by the SRS. Visitors can browse company and service information, contact Sholit, submit a project inquiry, and view the product registry. The product catalog is the first ecosystem slice; unified identity, SSO, My Sholit and comprehensive CMS administration are not complete.
 
 ## Project structure
 
@@ -10,7 +10,9 @@ This repository contains the corporate website and API for Sholit Technologies P
 | --- | --- |
 | [apps/web](apps/web) | Public website built with Next.js App Router and TypeScript |
 | [apps/api](apps/api) | FastAPI backend with a health endpoint and OpenAPI documentation |
-| [docs/roadmap.md](docs/roadmap.md) | Implementation sequence for the full platform |
+| [docs/Sholit_Software_Requirements_Specification.docx](docs/Sholit_Software_Requirements_Specification.docx) | Draft platform requirements supplied for stakeholder approval |
+| [docs/requirements-traceability.md](docs/requirements-traceability.md) | Requirement status, evidence and remaining work |
+| [docs/roadmap.md](docs/roadmap.md) | Phased implementation plan derived from the SRS |
 | [docs/deployment.md](docs/deployment.md) | Hosting setup and go-live checks for current features |
 | [docs/owner-checklist.md](docs/owner-checklist.md) | Copy-ready PowerShell commands to run, check, and publish the project |
 
@@ -60,9 +62,11 @@ From the repository root, run `docker compose up -d --build --wait` to start bot
 
 For local development, the web app and API startup script read Supabase credentials from the repository-root `.env.local`. It can contain `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, or their `NEXT_PUBLIC_`-prefixed equivalents. The API startup script passes these to the API without printing them. For Docker or deployment, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the environment. Create staff accounts through Supabase Auth and set their server-controlled `app_metadata.sholit_role`. Administrators can access all modules. Use `support_manager` for inquiries, `content_editor` for projects and insights, and `hr_manager` for job publishing and applications. Visit [http://localhost:3000/admin](http://localhost:3000/admin) in frontend development mode. Deployed admin sign-in requires HTTPS.
 
+Administrators with the `admin` or `super_admin` role can manage the product registry at [http://localhost:3000/admin/products](http://localhost:3000/admin/products). The migration seeds the eight product names and proposed addresses from the SRS. They remain unverified, and product launch links stay disabled until an authorized administrator confirms product details, domain and availability. `/afalig` also stays closed until its entry is verified and active or in beta.
+
 ### Assistant
 
-The [assistant](http://localhost:3000/assistant) answers a limited set of public service questions in English or Amharic. Set `OPENAI_API_KEY` and `OPENAI_MODEL` in the API process to enable generated answers using the retrieved public facts. The API serves the built-in answers when the provider is unavailable, disabled, or at its per-process quota.
+The [assistant](http://localhost:3000/assistant) answers a limited set of public service questions in English or Amharic. Set `AI_PROVIDER=enabled`, `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` in the API process to enable generated answers using the retrieved public facts. The API serves the built-in answers when the provider is unavailable, disabled, or at its per-process quota.
 
 ## Checks
 
@@ -74,7 +78,7 @@ The [assistant](http://localhost:3000/assistant) answers a limited set of public
 
 ## Implementation status
 
-The homepage, Amharic routes, service and company pages, contact and project inquiries, staff inbox, content publishing and deletion, staff password recovery, job applications with private PDF resumes, and bilingual assistant are in place. Content editors can add Amharic translations for published entries. The [roadmap](docs/roadmap.md) lists remaining production setup, owner approval, and human translation work.
+The existing website, API, inquiry flows, staff inbox, project/insight/career editor, password recovery, private resume storage and bilingual assistant remain available. The new database-backed product registry adds eight unverified SRS entries, public catalog/detail pages, ordering, publishing and admin editing, plus guarded product launch routes. It is an initial implementation slice and does not complete the SRS. See the [traceability register](docs/requirements-traceability.md) for requirement-by-requirement status and the [roadmap](docs/roadmap.md) for next phases.
 
 Keep local credentials in ignored environment files. [`.env.example`](.env.example) documents the API URL and database connection settings.
 

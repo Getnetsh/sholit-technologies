@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pytest
@@ -74,7 +74,7 @@ def client(database, monkeypatch):
         return httpx.Response(
             200,
             json={
-                "app_metadata": metadata,
+                "id": "12345678-1234-4234-8234-123456789abc", "app_metadata": metadata,
                 "user_metadata": {
                     "sholit_role": "super_admin"
                 },

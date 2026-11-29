@@ -13,9 +13,10 @@ from app.assistant import Question, chat
 @pytest.fixture(autouse=True)
 def isolated_provider(monkeypatch):
 
-    monkeypatch.setenv("AI_PROVIDER", "openai")
+    monkeypatch.setenv("AI_PROVIDER", "enabled")
+    monkeypatch.setenv("AI_API_URL", "https://ai.example.test/v1/responses")
     monkeypatch.setenv("AI_MODEL", "test-model")
-    monkeypatch.setenv("OPENAI_API_KEY", "fictional-test-key")
+    monkeypatch.setenv("AI_API_KEY", "fictional-test-key")
 
     ai_provider.requests.clear()
 
@@ -95,7 +96,7 @@ def test_provider_disabled_by_default(monkeypatch):
 
 def test_missing_api_key(monkeypatch):
 
-    monkeypatch.delenv("OPENAI_API_KEY")
+    monkeypatch.delenv("AI_API_KEY")
 
     assert not load_ai_config().enabled
 
@@ -129,7 +130,7 @@ def test_private_provider_request(monkeypatch):
 
     def post(url, **kwargs):
 
-        assert url == ai_provider.OPENAI_ENDPOINT
+        assert url == "https://ai.example.test/v1/responses"
         assert kwargs["json"]["store"] is False
         assert kwargs["follow_redirects"] is False
         assert kwargs["json"]["max_output_tokens"] == 300

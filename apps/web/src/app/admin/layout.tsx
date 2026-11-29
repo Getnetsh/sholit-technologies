@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { getStaffSession } from "./session-verification";
 import type { ReactNode } from "react";
 import AdminSidebar from "./admin-sidebar";
 import AdminHeader from "./admin-header";
@@ -9,9 +9,8 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const signedIn = Boolean(
-    (await cookies()).get("sholit_admin_session")?.value
-  );
+  const session = await getStaffSession();
+  const signedIn = Boolean(session);
 
   if (!signedIn) {
     return (
@@ -26,7 +25,7 @@ export default async function AdminLayout({
       <AdminSidebar />
 
       <div className="admin-workspace sholit-admin-workspace">
-        <AdminHeader />
+        <AdminHeader name={session?.name ?? session?.email ?? "Staff Workspace"} />
 
         <div className="sholit-admin-content">
           {children}
