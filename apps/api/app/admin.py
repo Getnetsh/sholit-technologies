@@ -46,6 +46,11 @@ def verified_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    from app.local_auth import TOKEN_PREFIX, local_user  # Lazy: local_auth imports this module.
+
+    if token.startswith(TOKEN_PREFIX):
+        return local_user(token)
+
     url = os.getenv("SUPABASE_URL", "").rstrip("/")
     key = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
     if not url.startswith("https://") or not key:

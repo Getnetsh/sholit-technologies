@@ -1,0 +1,132 @@
+import Image from "next/image";
+import Link from "next/link";
+import { apiRequest, isContentKind, parsePage } from "../content-api";
+import type { ContentEntry, ContentPage } from "../content-api";
+import { founders } from "../about/about-page-content";
+import { HomeIcon } from "../home-icon";
+import { localizedHref } from "../navigation-links";
+import { PageIntro } from "../page-intro";
+import { services } from "../services";
+import { copyLines, type Locale } from "../site-copy";
+import { siteCopy } from "../site-copy-server";
+import { solutionAreaDefaults } from "../site-copy-pages";
+import { InquiryForm } from "./inquiry-form";
+
+export const sectionKeys = ["leadership", "solutions", "technologies", "careers", "request-a-project"] as const;
+export type SectionKey = typeof sectionKeys[number];
+export const isSectionKey = (value: string): value is SectionKey => (sectionKeys as readonly string[]).includes(value);
+
+export type SectionQuery = { page?: string | string[]; q?: string | string[]; service?: string | string[] };
+
+const ui = {
+  en: { home: "Home", about: "About Us", search: "Search", unavailable: "Listings are temporarily unavailable.", noMatch: "No results match your search.", noPage: "No entries on this page.", previous: "Previous page", next: "Next page", pages: "Listing pages", selected: "Selected service:", englishOnly: "" },
+  am: { home: "ዋና ገጽ", about: "ስለ እኛ", search: "ፈልግ", unavailable: "ዝርዝሩ ለጊዜው አይገኝም።", noMatch: "ከፍለጋዎ ጋር የሚዛመድ ውጤት አልተገኘም።", noPage: "በዚህ ገጽ ላይ ምንም የለም።", previous: "ቀዳሚ ገጽ", next: "ቀጣይ ገጽ", pages: "የገጽ አሰሳ", selected: "የተመረጠው አገልግሎት፦", englishOnly: "ይህ ይዘት በእንግሊዝኛ ነው።" },
+};
+
+/** Page title and introduction for a section, used for both the page and its metadata. */
+export async function sectionIntro(section: SectionKey, locale: Locale) {
+  const c = await siteCopy(locale);
+  return { title: c(`page.${section}.title`) ?? "", description: c(`page.${section}.description`) ?? undefined };
+}
+
+function entryText(entry: ContentEntry, locale: Locale) {
+  const translated = locale === "am" && Boolean(entry.title_am && entry.summary_am && entry.body_am);
+  return { translated, title: translated ? entry.title_am! : entry.title, summary: translated ? entry.summary_am! : entry.summary };
+}
+
+export async function SectionPageContent({ section, locale, query }: { section: SectionKey; locale: Locale; query: SectionQuery }) {
+  const c = await siteCopy(locale);
+  const t = ui[locale];
+  const am = locale === "am";
+  const href = (path: string) => localizedHref(path, am);
+  const { title, description } = await sectionIntro(section, locale);
+  const serviceSlug = typeof query.service === "string" ? query.service : undefined;
+  const projectService = section === "request-a-project" ? services.find(({ slug }) => slug === serviceSlug) : undefined;
+  const projectServiceName = projectService ? c(`service.${projectService.slug}.name`) ?? projectService.name : undefined;
+  const page = parsePage(query.page);
+  const search = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
+  const pagination = (number: number) => `${href(`/${section}`)}?${new URLSearchParams({ page: String(number), q: search })}`;
+  let entries: ContentPage | undefined;
+  if (isContentKind(section)) {
+    const response = await apiRequest(`/api/v1/content/${section}?${new URLSearchParams({ page: String(page), q: search })}`);
+    if (response?.ok) entries = await response.json() as ContentPage;
+  }
+  const team = section === "leadership" ? await founders(locale) : [];
+  const solutions = solutionAreaDefaults.flatMap(([icon, service], index) => {
+    const heading = c(`solution.${index + 1}.title`);
+    return heading ? [{ icon, service, title: heading, text: c(`solution.${index + 1}.text`) }] : [];
+  });
+  const fromAbout = section === "leadership";
+
+  return (
+    <main id="main" className={`shell section subpage public-page page-${section}`} lang={locale}>
+      <div className="themed-page-intro">
+        <PageIntro title={title} description={description} backHref={href(fromAbout ? "/about" : "/")} backLabel={fromAbout ? t.about : t.home} />
+        {(section === "solutions" || section === "careers") && <Image src={section === "solutions" ? "/images/sholit-projects.webp" : "/images/sholit-architecture.webp"} alt="" fill sizes="(max-width: 720px) 0px, 40vw" />}
+      </div>
+      {isContentKind(section) && (
+        <div className="page-details">
+          <form className="inquiry-form directory-search" method="get">
+            <label>{c("careers.search.label")}<input name="q" type="search" maxLength={100} defaultValue={search} placeholder={c("careers.search.placeholder") ?? undefined} /></label>
+            <button className="button button-secondary" type="submit">{t.search}</button>
+          </form>
+          {!entries && <p>{t.unavailable}</p>}
+          {entries?.items.length === 0 && <p>{search ? t.noMatch : page > 1 ? t.noPage : c("careers.empty")}</p>}
+          {entries?.items.map((entry) => {
+            const text = entryText(entry, locale);
+            return <article className="service public-panel" key={entry.slug} lang={am && !text.translated ? "en" : locale}>
+              {am && !text.translated && <p lang="am"><small>{t.englishOnly}</small></p>}
+              <h2><Link href={href(`/${section}/${entry.slug}`)}>{text.title}</Link></h2>
+              <p>{text.summary}</p>
+            </article>;
+          })}
+          <nav className="form-actions" aria-label={t.pages}>
+            {page > 1 && <Link href={pagination(page - 1)}>{t.previous}</Link>}
+            {entries?.has_next_page && page < 10000 && <Link href={pagination(page + 1)}>{t.next}</Link>}
+          </nav>
+        </div>
+      )}
+      {section === "leadership" && team.length > 0 && (
+        <div className="page-details founder-grid">
+          {team.map(({ name, role, initials, image }) => <article className="public-panel" key={name}>{image ? <Image className="founder-portrait" src={image} alt={name} width={96} height={96} /> : <span aria-hidden="true">{initials}</span>}<div><h2>{name}</h2>{role && <p>{role}</p>}</div></article>)}
+        </div>
+      )}
+      {section === "solutions" && (
+        <div className="page-details">
+          {c("solutions.heading") && <h2>{c("solutions.heading")}</h2>}
+          <ul className="solution-grid">
+            {solutions.map((area) => (
+              <li className="public-panel" key={area.title}>
+                <HomeIcon name={area.icon} />
+                <h3>{area.title}</h3>
+                {area.text && <p>{area.text}</p>}
+                {c("solutions.link") && <Link href={href(`/services/${area.service}`)}>{c("solutions.link")}</Link>}
+              </li>
+            ))}
+          </ul>
+          {c("solutions.button") && <Link className="button" href={href("/request-a-project")}>{c("solutions.button")}</Link>}
+        </div>
+      )}
+      {section === "technologies" && (
+        <ul className="page-details">{copyLines(c("technologies.list")).map((line) => <li key={line}>{line}</li>)}</ul>
+      )}
+      {section === "request-a-project" && (
+        <div className="project-brief-layout">
+          <div className="public-panel public-form-panel">
+            <InquiryForm kind="project" locale={locale} initialProjectType={projectServiceName} key={projectService?.slug ?? "general"} />
+          </div>
+          <aside className="public-panel project-brief-aside" aria-labelledby="project-brief-title">
+            {c("project.aside.title") && <h2 id="project-brief-title">{c("project.aside.title")}</h2>}
+            {copyLines(c("project.aside.list")).length > 0 && <ul className="public-list">
+              {copyLines(c("project.aside.list")).map((line) => <li key={line}>{line}</li>)}
+            </ul>}
+            {projectService && <p>{t.selected} <Link href={href(`/services/${projectService.slug}`)}>{projectServiceName}</Link></p>}
+            {c("project.aside.next.title") && <h3>{c("project.aside.next.title")}</h3>}
+            {c("project.aside.next.text") && <p>{c("project.aside.next.text")}</p>}
+            {c("project.aside.contact") && <Link href={href("/contact")}>{c("project.aside.contact")}</Link>}
+          </aside>
+        </div>
+      )}
+    </main>
+  );
+}

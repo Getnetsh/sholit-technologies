@@ -3,13 +3,15 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
 from fastapi.security import HTTPAuthorizationCredentials
-from pydantic import BaseModel, ConfigDict, StringConstraints
-from sqlalchemy import Boolean, DateTime, String, Text, select
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from sqlalchemy import JSON, Boolean, DateTime, Integer, String, Text, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app import inquiries
 from app.admin import bearer, verified_role
+from app.content_defaults import CARD_COLORS, CARD_ICONS, PROJECT_CATEGORIES, PROJECT_SECTIONS
+from app.links import safe_link
 
 router = APIRouter(prefix="/api/v1", tags=["content"])
 Kind = Literal["projects", "insights", "careers"]
@@ -31,6 +33,20 @@ class Entry(inquiries.Base):
     body_am: Mapped[str | None] = mapped_column(Text, nullable=True)
     published: Mapped[bool] = mapped_column(Boolean)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Card fields (used by project cards).
+    card_label: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    card_label_am: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    section: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    categories: Mapped[list[str] | None] = mapped_column(JSON, nullable=True, default=list)
+    technologies: Mapped[list[str] | None] = mapped_column(JSON, nullable=True, default=list)
+    icon: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    card_color: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    card_background: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    link_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    link_label: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    link_label_am: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
 class EntryInput(BaseModel):
@@ -43,6 +59,67 @@ class EntryInput(BaseModel):
     summary_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] = None
     body_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)] = None
     published: bool = False
+    card_label: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] = None
+    card_label_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] = None
+    section: str | None = None
+    categories: list[str] = Field(default_factory=list)
+    technologies: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]] = Field(default_factory=list)
+    icon: str | None = None
+    card_color: str | None = None
+    card_background: Annotated[str | None, StringConstraints(strip_whitespace=True, pattern=r"^#[0-9a-fA-F]{6}$")] = None
+    image_url: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=2, max_length=500)] = None
+    link_url: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=2, max_length=500)] = None
+    link_label: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] = None
+    link_label_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] = None
+    sort_order: int = Field(default=0, ge=0, le=100000)
+
+    @field_validator("categories", "technologies", mode="before")
+    @classmethod
+    def empty_list(cls, value):
+        return value or []
+
+    @field_validator("categories")
+    @classmethod
+    def known_categories(cls, value: list[str]) -> list[str]:
+        unknown = set(value) - PROJECT_CATEGORIES
+        if unknown:
+            raise ValueError(f"Unknown project categories: {', '.join(sorted(unknown))}")
+        return list(dict.fromkeys(value))
+
+    @field_validator("technologies")
+    @classmethod
+    def limit_technologies(cls, value: list[str]) -> list[str]:
+        if len(value) > 12:
+            raise ValueError("At most 12 technologies are allowed.")
+        return value
+
+    @field_validator("section")
+    @classmethod
+    def known_section(cls, value: str | None) -> str | None:
+        if value is not None and value not in PROJECT_SECTIONS:
+            raise ValueError("Section must be case_study or concept.")
+        return value
+
+    @field_validator("icon")
+    @classmethod
+    def known_icon(cls, value: str | None) -> str | None:
+        if value is not None and value not in CARD_ICONS:
+            raise ValueError("Choose one of the listed icons.")
+        return value
+
+    @field_validator("card_color")
+    @classmethod
+    def known_color(cls, value: str | None) -> str | None:
+        if value is not None and value not in CARD_COLORS:
+            raise ValueError("Choose one of the listed colour styles.")
+        return value
+
+    @field_validator("image_url", "link_url")
+    @classmethod
+    def safe_url(cls, value: str | None) -> str | None:
+        if value is not None and not safe_link(value):
+            raise ValueError("Use a path on this site (such as /services/custom-software) or a full https:// address.")
+        return value
 
 
 class EntryView(EntryInput):
@@ -69,7 +146,7 @@ def view(row: Entry) -> EntryView:
     return EntryView.model_validate(row, from_attributes=True)
 
 
-def listing(kind: Kind, page: int, public: bool, search: str = "") -> EntryPage:
+def listing(kind: Kind, page: int, public: bool, search: str = "", page_size: int = PAGE_SIZE) -> EntryPage:
     query = select(Entry).where(Entry.kind == kind)
     if public:
         query = query.where(Entry.published.is_(True))
@@ -80,18 +157,23 @@ def listing(kind: Kind, page: int, public: bool, search: str = "") -> EntryPage:
             | Entry.title_am.icontains(search, autoescape=True)
             | Entry.summary_am.icontains(search, autoescape=True)
         )
-    query = query.order_by(Entry.updated_at.desc(), Entry.slug).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1)
+    # Projects follow the admin-chosen order; other sections show the newest first.
+    order = (Entry.sort_order, Entry.updated_at.desc(), Entry.slug) if kind == "projects" else (Entry.updated_at.desc(), Entry.slug)
+    query = query.order_by(*order).offset((page - 1) * page_size).limit(page_size + 1)
     try:
         with Session(inquiries.engine) as session:
             rows = session.scalars(query).all()
-            return EntryPage(items=[view(row) for row in rows[:PAGE_SIZE]], has_next_page=len(rows) > PAGE_SIZE)
+            return EntryPage(items=[view(row) for row in rows[:page_size]], has_next_page=len(rows) > page_size)
     except SQLAlchemyError:
         raise HTTPException(503, "Content storage is unavailable.") from None
 
 
 @router.get("/content/{kind}")
-def public_entries(kind: Kind, page: Page = 1, q: Annotated[str, Query(max_length=100)] = "") -> EntryPage:
-    return listing(kind, page, True, q.strip())
+def public_entries(
+    kind: Kind, page: Page = 1, q: Annotated[str, Query(max_length=100)] = "",
+    page_size: Annotated[int, Query(ge=1, le=100)] = PAGE_SIZE,
+) -> EntryPage:
+    return listing(kind, page, True, q.strip(), page_size)
 
 
 @router.get("/content/{kind}/{slug}")
@@ -107,9 +189,9 @@ def public_entry(kind: Kind, slug: Slug) -> EntryView:
 
 
 @router.get("/admin/content/{kind}", dependencies=[Depends(content_access)])
-def staff_entries(kind: Kind, response: Response, page: Page = 1) -> EntryPage:
+def staff_entries(kind: Kind, response: Response, page: Page = 1, page_size: Annotated[int, Query(ge=1, le=100)] = PAGE_SIZE) -> EntryPage:
     response.headers["Cache-Control"] = "no-store"
-    return listing(kind, page, False)
+    return listing(kind, page, False, page_size=page_size)
 
 
 @router.put("/admin/content/{kind}/{slug}", dependencies=[Depends(content_access)])

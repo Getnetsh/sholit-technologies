@@ -2,32 +2,39 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import BrandMark from "../brand-mark";
 import { requestPasswordReset, signIn } from "./session";
 
 export default function AdminLogin({
   error,
   recovery,
   password,
-  configured,
 }: {
   error?: string;
   recovery?: string;
   password?: string;
-  configured: boolean;
+  configured?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
 
   return (
     <main id="main" className="enterprise-login">
       <section className="enterprise-login-brand">
-        <Link href="/" className="enterprise-login-logo">
-          <span>S</span>
-          <strong>Sholit Technologies</strong>
+        <Link
+          href="/"
+          className="enterprise-login-logo"
+          aria-label="Sholit Technologies PLC home"
+        >
+          <BrandMark className="enterprise-login-logo-mark" />
+          <span className="enterprise-login-wordmark">
+            <strong>Sholit</strong>
+            <small>Technologies PLC</small>
+          </span>
         </Link>
 
         <div className="enterprise-login-brand-content">
           <p>SHOLIT ADMINISTRATION</p>
-          <h1>Engineering the digital future.</h1>
+          <h1>Engineering the Digital Future.</h1>
           <p>
             One secure workspace to manage your business,
             customers, projects and digital operations.
@@ -71,11 +78,7 @@ export default function AdminLogin({
             </p>
           )}
 
-          {!configured ? (
-            <p role="alert" className="enterprise-login-error">
-              Administration sign-in is unavailable.
-            </p>
-          ) : (
+          {(
             <form action={signIn} className="enterprise-login-form">
               <label htmlFor="admin-email">
                 Email address
@@ -119,7 +122,9 @@ export default function AdminLogin({
                 <p role="alert" className="enterprise-login-error">
                   {error === "unavailable"
                     ? "The sign-in service is temporarily unavailable."
-                    : "Sign-in failed. Check your email and password."}
+                    : error === "locked"
+                      ? "Too many failed attempts. Wait 15 minutes and try again, or ask a super admin to reset your password."
+                      : "Sign-in failed. Check your email and password."}
                 </p>
               )}
 
@@ -132,10 +137,15 @@ export default function AdminLogin({
             </form>
           )}
 
-          {configured && (
-            <details className="enterprise-login-recovery">
-              <summary>Forgot your password?</summary>
-
+          <details className="enterprise-login-recovery">
+            <summary>Forgot your password?</summary>
+            <p>
+              Enter your work email and we’ll send you a link to choose a new
+              password. If you don’t receive it, ask an administrator to set a
+              temporary password for you.
+            </p>
+          {(
+            <>
               <form
                 action={requestPasswordReset}
                 className="enterprise-login-form"
@@ -160,8 +170,9 @@ export default function AdminLogin({
                   Send reset link
                 </button>
               </form>
-            </details>
+            </>
           )}
+          </details>
 
           <div className="enterprise-login-footer">
             Authorized personnel only

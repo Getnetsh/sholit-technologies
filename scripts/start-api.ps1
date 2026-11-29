@@ -47,8 +47,8 @@ foreach ($name in @(
     'AI_PROVIDER',
     'AI_BUSINESS_EXTERNAL_ENABLED',
     'AI_MODEL',
-    'OPENAI_API_KEY',
-    'OPENAI_MODEL'
+    'AI_API_URL',
+    'AI_API_KEY'
 )) {
     if (-not [Environment]::GetEnvironmentVariable($name, 'Process')) {
         $value = Get-LocalSetting $name

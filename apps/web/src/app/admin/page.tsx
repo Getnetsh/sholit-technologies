@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getStaffSession } from "./session-verification";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import AdminLogin from "./admin-login";
 import DashboardOverview from "./dashboard-overview";
 import { loadAnalytics } from "./analytics-client";
@@ -57,6 +58,8 @@ export default async function AdminPage({
           message: "Please sign in to view analytics.",
         },
       ];
+
+  if (session?.mustChangePassword) redirect("/admin/account?first=1");
 
   if (!token) {
     return <AdminLogin

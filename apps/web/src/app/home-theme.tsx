@@ -1,47 +1,52 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { isAmharicPath } from "./navigation-links";
 import { HomeIcon } from "./home-icon";
+import { applyThemePreference, preferenceEvent, readThemePreference, saveThemePreference, type ThemePreference } from "./site-preferences";
 
-const themeClasses = ["site-light", "mockup-light", "services-light"];
-const themeEvent = "sholit-theme-change";
-
-function applyTheme(light: boolean) {
-  for (const themeClass of themeClasses) {
-    document.documentElement.classList.toggle(themeClass, light);
-  }
-  window.dispatchEvent(new Event(themeEvent));
-}
-
-function subscribe(callback: () => void) {
-  window.addEventListener(themeEvent, callback);
-  return () => window.removeEventListener(themeEvent, callback);
-}
-
-function getLightTheme() {
-  return document.documentElement.classList.contains("site-light");
-}
+const nextPreference: Record<ThemePreference, ThemePreference> = { system: "light", light: "dark", dark: "system" };
+const labels: Record<ThemePreference, string> = {
+  system: "Theme: system preference. Activate to use light theme.",
+  light: "Theme: light. Activate to use dark theme.",
+  dark: "Theme: dark. Activate to follow system preference.",
+};
+const amLabels: Record<ThemePreference, string> = {
+  system: "ገጽታ፦ የመሣሪያው ምርጫ። ወደ ብሩህ ገጽታ ለመቀየር ይጫኑ።",
+  light: "ገጽታ፦ ብሩህ። ወደ ጨለማ ገጽታ ለመቀየር ይጫኑ።",
+  dark: "ገጽታ፦ ጨለማ። የመሣሪያውን ምርጫ ለመከተል ይጫኑ።",
+};
 
 export function HomeTheme() {
-  const light = useSyncExternalStore(subscribe, getLightTheme, () => false);
+  const am = isAmharicPath(usePathname() || "/");
+  const text = am ? amLabels : labels;
+  const [preference, setPreference] = useState<ThemePreference>("system");
 
   useEffect(() => {
-    try {
-      applyTheme(window.localStorage.getItem("sholit-theme") === "light");
-    } catch {
-      // Keep the default when browser storage is unavailable.
-    }
+    const sync = () => setPreference(readThemePreference());
+    const media = window.matchMedia("(prefers-color-scheme: light)");
+    const current = readThemePreference();
+    setPreference(current);
+    applyThemePreference(current);
+    window.addEventListener(preferenceEvent, sync);
+    window.addEventListener("storage", sync);
+    const onSystemChange = () => { if (readThemePreference() === "system") applyThemePreference("system"); };
+    media.addEventListener("change", onSystemChange);
+    return () => {
+      window.removeEventListener(preferenceEvent, sync);
+      window.removeEventListener("storage", sync);
+      media.removeEventListener("change", onSystemChange);
+    };
   }, []);
 
-  function toggle() {
-    const next = !getLightTheme();
-    applyTheme(next);
-    try {
-      window.localStorage.setItem("sholit-theme", next ? "light" : "navy");
-    } catch {
-      // The theme remains active for the current visit.
-    }
+  function cycle() {
+    const next = nextPreference[preference];
+    setPreference(next);
+    saveThemePreference(next);
   }
 
-  return <button className="mockup-theme site-theme-switch" type="button" onClick={toggle} aria-label="Light theme" aria-pressed={light}><HomeIcon name="sun" /></button>;
+  return <button className="mockup-theme site-theme-switch" type="button" onClick={cycle} aria-label={text[preference]} title={text[preference]}>
+    <HomeIcon name={preference === "system" ? "screen" : preference === "light" ? "sun" : "moon"} /><span className="visually-hidden">{text[preference]}</span>
+  </button>;
 }
