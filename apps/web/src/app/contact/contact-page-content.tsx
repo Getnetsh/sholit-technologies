@@ -4,6 +4,7 @@ import { HomeIcon } from "../home-icon";
 import { localizedHref } from "../navigation-links";
 import type { Locale } from "../site-copy";
 import { siteCopy } from "../site-copy-server";
+import { sholitContact } from "../site-contact";
 import { ContactForm } from "./contact-form";
 import "./contact.css";
 
@@ -16,7 +17,7 @@ export async function ContactPageContent({ locale }: { locale: Locale }) {
   });
   const contact = [
     { icon: "pin", label: c("contact.label.location"), value: process.env.SHOLIT_CONTACT_LOCATION },
-    { icon: "mail", label: c("contact.label.email"), value: process.env.SHOLIT_CONTACT_EMAIL, scheme: "mailto:" },
+    { icon: "mail", label: c("contact.label.email"), value: sholitContact.email, scheme: "mailto:" },
     { icon: "phone", label: c("contact.label.phone"), value: process.env.SHOLIT_CONTACT_PHONE, scheme: "tel:" },
     { icon: "clock", label: c("contact.label.hours"), value: process.env.SHOLIT_CONTACT_HOURS },
   ].filter(({ label, value }) => label && value?.trim());

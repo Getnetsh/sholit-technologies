@@ -63,8 +63,8 @@ SHOLIT_NOTIFICATION_TO=where-staff-alerts-go@example.com`}</pre>
           <li>Create an API key with “Sending access”.</li>
           <li>On the server, add these lines to <code>/opt/sholit/.env</code>, then redeploy:
             <pre>{`RESEND_API_KEY=re_…your key…
-SHOLIT_EMAIL_FROM=Sholit Technologies <hello@sholit.com>
-SHOLIT_EMAIL_REPLY_TO=support@sholit.com
+SHOLIT_EMAIL_FROM=Sholit Technologies <info@sholit.com>
+SHOLIT_EMAIL_REPLY_TO=info@sholit.com
 SHOLIT_NOTIFICATION_TO=you@sholit.com`}</pre>
           </li>
         </ol>

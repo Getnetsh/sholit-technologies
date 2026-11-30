@@ -1,4 +1,5 @@
 import { apiRequest } from "../../../content-api";
+import { approvedExternalRedirect } from "../../../external-redirect";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -9,15 +10,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (!product.external_enabled || !product.landing_page_available || !product.destination_url) {
     return new Response("Product is not currently available", { status: 404 });
   }
-  let target: URL;
-  try {
-    target = new URL(product.destination_url);
-  } catch {
-    return new Response("Approved product destination is invalid", { status: 503 });
-  }
-  // The API validates destinations when an admin saves them; re-check the basics before redirecting.
-  if (target.protocol !== "https:" || target.username || target.password) {
-    return new Response("Approved product destination is invalid", { status: 503 });
-  }
-  return Response.redirect(target, 307);
+  return approvedExternalRedirect(product.destination_url);
 }
