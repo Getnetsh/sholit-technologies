@@ -10,6 +10,7 @@ import BrandMark from "./brand-mark";
 import { MobileNavigation } from "./mobile-navigation";
 import { DesktopNavigation } from "./desktop-navigation";
 import { isAmharicPath, localizedHref, languageDestination } from "./navigation-links";
+import { sholitContact } from "./site-contact";
 
 export default function PublicSiteShell({
   children,
@@ -81,6 +82,7 @@ export default function PublicSiteShell({
             </nav>
             <nav aria-label={t("Get in touch", "ያግኙን")}>{text["footer.contact"] && <h2>{text["footer.contact"]}</h2>}
               <Link href={href("/contact")}>{t("Contact", "መገናኛ")}</Link><Link href={am ? "/assistant?lang=am" : "/assistant"}>{t("Sholit Assistant", "የሾሊት ረዳት")}</Link>
+              <a href={`mailto:${sholitContact.email}`}>{sholitContact.email}</a>
               {am
                 ? <Link href={languageDestination(pathname, false)} hrefLang="en" lang="en">English</Link>
                 : <Link href={languageDestination(pathname, true)} hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link>}

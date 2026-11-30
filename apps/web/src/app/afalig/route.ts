@@ -1,4 +1,5 @@
 import { apiRequest } from "../content-api";
+import { approvedExternalRedirect } from "../external-redirect";
 
 export async function GET(request: Request) {
   const response = await apiRequest("/api/v1/products/afalig");
@@ -7,5 +8,5 @@ export async function GET(request: Request) {
   if (!product.verified || product.destination_url !== "https://afalig.com" || !["active", "beta"].includes(product.availability ?? "")) {
     return new Response("Product is not currently available", { status: 404 });
   }
-  return Response.redirect("https://afalig.com", 307);
+  return approvedExternalRedirect("https://afalig.com");
 }

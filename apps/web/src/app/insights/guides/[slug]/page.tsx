@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageIntro } from "../../../page-intro";
-import { guides, topicFor } from "../../guides";
+import { guides } from "../../guides";
+import { GuideDetailContent } from "../../guide-detail-content";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -18,14 +17,5 @@ export default async function GuidePage({ params }: Props) {
   const { slug } = await params;
   const guide = guides.find((item) => item.slug === slug);
   if (!guide) notFound();
-  const [topic, label] = topicFor(guide);
-  return (
-    <main id="main" className="shell section subpage public-page">
-      <PageIntro title={guide.title} description={guide.summary} backHref="/insights" backLabel="Blog & Insights" />
-      <article className="public-panel published-body page-details">
-        {guide.sections.map(([heading, text]) => <section key={heading} className="page-details"><h2>{heading}</h2><p>{text}</p></section>)}
-        <Link className="button" href={`/insights?topic=${topic}#article-list`}>More about {label}</Link>
-      </article>
-    </main>
-  );
+  return <GuideDetailContent guide={guide} locale="en" />;
 }

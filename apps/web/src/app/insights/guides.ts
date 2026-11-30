@@ -8,7 +8,7 @@ export const topics = [
 ] as const;
 
 type Topic = typeof topics[number][0];
-type Guide = { slug: string; topic: Topic; title: string; summary: string; sections: [string, string][] };
+export type Guide = { slug: string; topic: Topic; title: string; summary: string; sections: [string, string][] };
 
 export const guides: Guide[] = [
   {
