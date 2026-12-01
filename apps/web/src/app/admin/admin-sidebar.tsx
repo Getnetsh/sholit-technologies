@@ -39,6 +39,7 @@ const navigation = [
       { href: "/admin/site-content", label: "Site content", icon: "book" },
       { href: "/admin/staff", label: "Users & support", icon: "team" },
       { href: "/admin/email", label: "Email", icon: "mail" },
+      { href: "/admin/account", label: "Settings", icon: "settings" },
     ],
   },
 ];

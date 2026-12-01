@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { apiRequest } from "../../content-api";
@@ -15,8 +14,8 @@ const availabilityLabels: Record<string, string> = {
 };
 
 function ImageField({ label, name, url, alt, hint }: { label: string; name: "logo" | "image"; url: string | null; alt: string | null; hint: string }) {
-  return <fieldset className="product-image-field"><legend>{label}</legend>
-    <div className="product-image-preview">{url ? <img src={url} alt="" /> : <span>No image</span>}</div>
+  return <fieldset className="sholit-admin-image-field"><legend>{label}</legend>
+    <div className="sholit-admin-image-preview">{url ? <img src={url} alt="" /> : <span>No image</span>}</div>
     <div>
       <label>Upload a new image<input name={`${name}_file`} type="file" accept="image/png,image/jpeg,image/webp,image/gif" /></label>
       <label>Or image address<input name={`${name}_url`} defaultValue={url ?? ""} maxLength={500} placeholder="/products/name.png or https://…" /></label>
@@ -27,7 +26,7 @@ function ImageField({ label, name, url, alt, hint }: { label: string; name: "log
 }
 
 function ProductForm({ product }: { product?: ProductRecord }) {
-  return <form className="inquiry-form product-admin-form" action={saveProduct}>
+  return <form className="sholit-admin-editor-form" action={saveProduct}>
     <fieldset><legend>Basics</legend>
       <label>Registry key<input name="slug" defaultValue={product?.slug} readOnly={!!product} maxLength={80} required pattern="[a-z0-9]+(-[a-z0-9]+)*" /></label>
       <label>Product name<input name="name" defaultValue={product?.name} maxLength={160} required /></label>
@@ -53,7 +52,7 @@ function ProductForm({ product }: { product?: ProductRecord }) {
     <fieldset><legend>Card look</legend>
       <ImageField label="Icon" name="logo" url={product?.logo_url ?? null} alt={product?.logo_alt ?? null} hint="Shown in the small square on the card." />
       <ImageField label="Card picture" name="image" url={product?.image_url ?? null} alt={product?.image_alt ?? null} hint="Fills the top of the card and is shown on the product page." />
-      <div className="product-colour-field">
+      <div className="sholit-admin-colour-field">
         <label>Card background colour<input name="card_background" type="color" defaultValue={product?.card_background ?? "#0c2445"} /></label>
         <label className="consent"><input name="card_background_default" type="checkbox" defaultChecked={!product?.card_background} />Use the standard Sholit background</label>
         <small>The colour shows behind the icon, and wherever the card picture does not cover.</small>
@@ -81,31 +80,151 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
   const products = response?.ok ? (await response.json() as ProductResponse).items : undefined;
   if (response?.status === 404) notFound();
 
-  return <main id="main" className="shell section subpage">
-    <Link href="/admin">Back to administration</Link>
-    <h1>Product registry</h1>
-    <p>Set “landing page is live” only after its public destination works. Otherwise, visitors see the Sholit coming-soon page and can request an update.</p>
-    {query.saved && <p role="status">Saved {query.saved}.</p>}
-    {query.deleted && <p role="status">Deleted {query.deleted}.</p>}
-    {query.archived && <p role="status">Archived {query.archived}; it is hidden from the public directory.</p>}
-    {query.restored && <p role="status">Restored {query.restored}.</p>}
-    {query.error && <p role="alert">{query.error === "permissions" ? "Only a super administrator can change the “details confirmed” setting." : query.error === "save" ? `The product was not saved. ${query.reason ?? "Check its fields and try again."}` : "That action did not complete. Try again."}</p>}
-    {!products && <p role="alert">Product registry is unavailable. {response?.status === 403 ? "Your role cannot manage products." : "Try again later."}</p>}
-    {products && <div className="page-details">
-      <details className="service"><summary>Add a product</summary><ProductForm /></details>
-      {products.map((product) => <details className="service" key={product.slug}>
-        <summary>{product.name} · {product.archived ? "Archived" : product.verified ? "Verified" : "Needs verification"} · {product.landing_page_available ? "Landing page live" : "Coming soon"} · {product.published ? "Published" : "Hidden"}</summary>
-        <ProductForm product={product} />
-        <form action={setProductArchiveState}>
-          <input type="hidden" name="slug" value={product.slug} />
-          <input type="hidden" name="archive_action" value={product.archived ? "restore" : "archive"} />
-          <button className="button button-secondary" type="submit">{product.archived ? "Restore to registry" : "Archive and hide from directory"}</button>
-        </form>
-        <details className="page-details"><summary>Delete product permanently</summary>
-          <p>This permanently removes the registry entry. The product application and its data are not affected.</p>
-          <form action={deleteProduct}><input type="hidden" name="slug" value={product.slug} /><button className="button button-secondary" type="submit">Confirm permanent deletion</button></form>
+  const counts = products
+    ? {
+        total: products.length,
+        published: products.filter((product) => product.published && !product.archived).length,
+        verified: products.filter((product) => product.verified).length,
+        live: products.filter((product) => product.landing_page_available).length,
+      }
+    : null;
+
+  return (
+    <main id="main" className="sholit-admin-page products-admin">
+      <header className="sholit-admin-page-heading product-admin-heading">
+        <div>
+          <p className="sholit-admin-eyebrow">Administration / Products</p>
+          <h1>Product registry</h1>
+          <p>
+            Manage product information, publishing, and public destinations.
+            Confirm a destination works before marking its landing page live.
+          </p>
+        </div>
+        <details className="product-admin-create">
+          <summary className="sholit-admin-button is-primary">Add product</summary>
+          <div className="sholit-admin-popover product-admin-create-panel">
+            <h2>Create a product</h2>
+            <ProductForm />
+          </div>
         </details>
-      </details>)}
-    </div>}
-  </main>;
+      </header>
+
+      {query.saved && <p className="sholit-admin-notice" data-state="success" role="status">Saved {query.saved}.</p>}
+      {query.deleted && <p className="sholit-admin-notice" data-state="success" role="status">Deleted {query.deleted}.</p>}
+      {query.archived && <p className="sholit-admin-notice" data-state="success" role="status">Archived {query.archived}; it is hidden from the public directory.</p>}
+      {query.restored && <p className="sholit-admin-notice" data-state="success" role="status">Restored {query.restored}.</p>}
+      {query.error && <p className="sholit-admin-notice" data-state="error" role="alert">{query.error === "permissions" ? "Only a super administrator can change the “details confirmed” setting." : query.error === "save" ? `The product was not saved. ${query.reason ?? "Check its fields and try again."}` : "That action did not complete. Try again."}</p>}
+
+      {!products && (
+        <section className="sholit-admin-panel" role="alert">
+          <h2>Product registry unavailable</h2>
+          <p>{response?.status === 403 ? "Your role cannot manage products." : "The product registry could not be loaded. Try again later."}</p>
+        </section>
+      )}
+
+      {products && counts && (
+        <>
+          <section className="sholit-admin-stat-grid product-admin-stats" aria-label="Product registry summary">
+            {[
+              ["Products", counts.total],
+              ["Published", counts.published],
+              ["Verified", counts.verified],
+              ["Live destinations", counts.live],
+            ].map(([label, amount]) => (
+              <article className="sholit-admin-stat" key={label}>
+                <span>{label}</span>
+                <strong>{amount}</strong>
+              </article>
+            ))}
+          </section>
+
+          <section className="sholit-admin-panel product-admin-list" aria-labelledby="product-admin-list-title">
+            <header className="sholit-admin-panel-heading product-admin-list-heading">
+              <div>
+                <h2 id="product-admin-list-title">Products</h2>
+                <p>{products.length} registry {products.length === 1 ? "entry" : "entries"}</p>
+              </div>
+            </header>
+
+            {products.length === 0 ? (
+              <div className="sholit-admin-empty">
+                <h3>No products yet</h3>
+                <p>Add a product to start building the public directory.</p>
+              </div>
+            ) : (
+              <div className="product-admin-grid">
+                {products.map((product) => (
+                  <article className="sholit-admin-panel product-admin-card" key={product.slug}>
+                    <header className="product-admin-card-heading">
+                      <div className="product-admin-identity">
+                        <div className="product-admin-logo">
+                          {product.logo_url ? <img src={product.logo_url} alt="" /> : <span aria-hidden="true">{product.name.slice(0, 1)}</span>}
+                        </div>
+                        <div>
+                          <p className="product-admin-category">{product.category || "Product"}</p>
+                          <h3>{product.name}</h3>
+                        </div>
+                      </div>
+                      <div className="product-admin-badges">
+                        <span data-state={product.verified ? "verified" : "unverified"}>
+                          {product.verified ? "Verified" : "Needs verification"}
+                        </span>
+                        <span data-state={product.archived ? "archived" : product.published ? "published" : "hidden"}>
+                          {product.archived ? "Archived" : product.published ? "Published" : "Hidden"}
+                        </span>
+                      </div>
+                    </header>
+
+                    <p className="product-admin-tagline">
+                      {product.tagline || product.description || "No product description has been added."}
+                    </p>
+
+                    <dl className="product-admin-facts">
+                      <div>
+                        <dt>Availability</dt>
+                        <dd>{availabilityLabels[product.availability ?? ""] ?? "Not confirmed"}</dd>
+                      </div>
+                      <div>
+                        <dt>Destination</dt>
+                        <dd>{product.landing_page_available ? "Live" : "Coming soon"}</dd>
+                      </div>
+                      <div>
+                        <dt>Domain</dt>
+                        <dd>{product.sholit_domain}</dd>
+                      </div>
+                    </dl>
+
+                    <div className="product-admin-card-actions">
+                      <details className="product-admin-edit">
+                        <summary className="sholit-admin-button">Edit product</summary>
+                        <div className="sholit-admin-popover product-admin-edit-panel">
+                          <ProductForm product={product} />
+                        </div>
+                      </details>
+                      <form action={setProductArchiveState}>
+                        <input type="hidden" name="slug" value={product.slug} />
+                        <input type="hidden" name="archive_action" value={product.archived ? "restore" : "archive"} />
+                        <button className="sholit-admin-button" type="submit">
+                          {product.archived ? "Restore" : "Archive"}
+                        </button>
+                      </form>
+                    </div>
+
+                    <details className="product-admin-delete">
+                      <summary>Delete product permanently</summary>
+                      <p>This permanently removes the registry entry. The product application and its data are not affected.</p>
+                      <form action={deleteProduct}>
+                        <input type="hidden" name="slug" value={product.slug} />
+                        <button className="sholit-admin-button is-danger" type="submit">Confirm permanent deletion</button>
+                      </form>
+                    </details>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </main>
+  );
 }

@@ -12,12 +12,13 @@ export default async function AdminLayout({
   children: ReactNode;
 }) {
   const session = await getStaffSession();
-  const signedIn = Boolean(session);
 
-  if (!signedIn) {
+  if (!session) {
     return (
-      <div className="admin-frame">
-        <div className="admin-workspace">{children}</div>
+      <div className="enterprise-admin-root">
+        <div className="admin-frame">
+          <div className="admin-workspace">{children}</div>
+        </div>
       </div>
     );
   }
@@ -29,14 +30,20 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="admin-frame sholit-admin-shell">
-      <AdminSidebar />
+    <div className="enterprise-admin-root">
+      <div className="admin-frame sholit-admin-shell">
+        <AdminSidebar />
 
-      <div className="admin-workspace sholit-admin-workspace">
-        <AdminHeader name={session?.name ?? session?.email ?? "Staff Workspace"} />
+        <div className="admin-workspace sholit-admin-workspace">
+          <AdminHeader
+            name={session.name ?? session.email ?? "Staff Workspace"}
+            email={session.email}
+            role={session.role}
+          />
 
-        <div className="sholit-admin-content">
-          {children}
+          <div className="sholit-admin-content">
+            {children}
+          </div>
         </div>
       </div>
     </div>

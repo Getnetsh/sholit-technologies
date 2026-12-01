@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "./session";
 import AdminTheme from "./admin-theme";
+import type { StaffRole } from "./session-verification";
 
 const pageTitles: Record<string, string> = {
   "/admin": "Dashboard",
@@ -22,7 +23,24 @@ const pageTitles: Record<string, string> = {
   "/admin/site-content": "Site content",
 };
 
-export default function AdminHeader({ name }: { name: string }) {
+const roleLabels: Record<StaffRole, string> = {
+  super_admin: "Super administrator",
+  admin: "Administrator",
+  support_manager: "Support manager",
+  content_editor: "Content editor",
+  hr_manager: "HR manager",
+  employee: "Employee",
+};
+
+export default function AdminHeader({
+  name,
+  email,
+  role,
+}: {
+  name: string;
+  email: string | null;
+  role: StaffRole;
+}) {
   const pathname = usePathname();
 
   const title = pageTitles[pathname] ?? (pathname.startsWith("/admin/staff/") ? "User details" : "Administration");
@@ -55,8 +73,8 @@ export default function AdminHeader({ name }: { name: string }) {
           </span>
 
           <div className="sholit-admin-profile-info">
-            <strong>{name}</strong>
-            <small>My account</small>
+            <strong>{email ?? name}</strong>
+            <small>{roleLabels[role]}</small>
           </div>
         </Link>
 

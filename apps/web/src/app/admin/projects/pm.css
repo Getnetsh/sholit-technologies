@@ -1,12 +1,5 @@
 /* Enterprise project management dashboard */
 
-.sholit-pm {
-  display: grid;
-  gap: 24px;
-  min-width: 0;
-  color: var(--admin-text, #172033);
-}
-
 .sholit-pm h1,
 .sholit-pm h2,
 .sholit-pm h3,
@@ -14,7 +7,6 @@
   margin: 0;
 }
 
-.pm-heading,
 .pm-section-heading,
 .pm-project-top {
   display: flex;
@@ -24,13 +16,6 @@
   gap: 14px;
 }
 
-.pm-heading h1 {
-  margin: 5px 0 8px;
-  font-size: clamp(24px, 3vw, 32px);
-  letter-spacing: -0.035em;
-}
-
-.pm-heading p,
 .pm-section-heading p,
 .pm-caption {
   color: var(--admin-muted, #64748b);
@@ -38,20 +23,6 @@
   line-height: 1.6;
 }
 
-.pm-eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  font-weight: 700;
-}
-
-.pm-metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.pm-metric,
-.pm-panel,
 .pm-project-card {
   min-width: 0;
   border: 1px solid var(--admin-border, #e2e8f0);
@@ -59,26 +30,9 @@
   background: var(--admin-card, #ffffff);
 }
 
-.pm-metric {
-  display: grid;
-  gap: 14px;
-  padding: 22px;
-}
-
-.pm-metric span {
-  color: var(--admin-muted, #64748b);
-  font-size: 12px;
-}
-
-.pm-metric strong {
-  font-size: 32px;
-  line-height: 1;
-}
-
 .pm-panel {
   display: grid;
   gap: 22px;
-  padding: 24px;
 }
 
 .pm-panel h2 {

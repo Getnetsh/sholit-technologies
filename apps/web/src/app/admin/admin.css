@@ -724,6 +724,64 @@
   position: sticky;
 }
 
+/* Match the administration workspace proportions without changing the theme palette. */
+.enterprise-admin-root .sholit-admin-shell {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+.enterprise-admin-root .sholit-admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 12px;
+}
+
+.enterprise-admin-root .sholit-admin-sidebar nav {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.enterprise-admin-root .sholit-admin-sidebar-footer {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.enterprise-admin-root .sholit-admin-brand {
+  min-height: 66px;
+}
+
+.enterprise-admin-root .sholit-admin-header {
+  min-height: 74px;
+  align-content: center;
+  flex-wrap: nowrap;
+  padding-block: 12px;
+}
+
+.enterprise-admin-root .sholit-admin-header-title {
+  min-width: 0;
+}
+
+.enterprise-admin-root .sholit-admin-breadcrumb {
+  min-height: 18px;
+  line-height: 18px;
+}
+
+.enterprise-admin-root .sholit-admin-page-title {
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.enterprise-admin-root .sholit-admin-header-actions {
+  flex-shrink: 0;
+}
+
+.enterprise-admin-root .admin-workspace .subpage {
+  padding: 26px 28px 32px;
+}
+
 .sholit-sidebar-collapse {
   display: inline-flex;
   align-items: center;
@@ -1631,8 +1689,6 @@
 }
 
 .enterprise-admin-root .sholit-admin-content > :is(
-  .sholit-crm,
-  .sholit-pm,
   .sholit-ai,
   .sholit-audit
 ) {
@@ -1640,34 +1696,26 @@
 }
 
 .enterprise-admin-root .sholit-admin-content :is(
-  .crm-page-heading h1,
-  .pm-heading h1,
-  .ai-heading h1,
-  .audit-heading h1
-) {
-  margin: 5px 0 7px;
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 700;
-  letter-spacing: -.035em;
-}
-
-.enterprise-admin-root .sholit-admin-content :is(
-  .crm-metric,
-  .pm-metric,
   .ai-metric,
   .audit-metric,
-  .crm-panel,
-  .pm-panel,
   .ai-panel,
   .audit-panel
 ) {
+  border: 1px solid var(--admin-border);
   border-radius: 12px;
+  background: var(--admin-card);
   padding: 20px;
 }
 
 .enterprise-admin-root .sholit-admin-content :is(
-  .crm-metric strong,
-  .pm-metric strong,
+  .crm-panel,
+  .pm-panel
+) {
+  border: 1px solid var(--admin-border);
+  background: var(--admin-card);
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
   .ai-metric strong,
   .audit-metric strong
 ) {
@@ -1677,8 +1725,6 @@
 }
 
 .enterprise-admin-root .sholit-admin-content :is(
-  .crm-filters input,
-  .crm-filters select,
   .pm-filters input,
   .pm-filters select,
   .ai-form input,
@@ -1718,6 +1764,43 @@
   border-color: var(--admin-orange);
   background: var(--admin-orange);
   color: var(--admin-navy);
+}
+
+/* Shared admin metric cards */
+
+.sholit-admin-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sholit-admin-stat {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background: var(--admin-card);
+  color: var(--admin-text);
+}
+
+.sholit-admin-stat > span {
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sholit-admin-stat > strong {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .sholit-admin-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Consistent content and recruitment admin pages */
@@ -1769,6 +1852,27 @@
   border-radius: 12px;
   background: var(--admin-card);
   color: var(--admin-text);
+}
+
+.sholit-admin-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 9px);
+  display: grid;
+  gap: 14px;
+  max-height: min(78vh, 900px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background: var(--admin-card);
+  box-shadow: 0 18px 48px rgb(3 19 46 / 20%);
+  color: var(--admin-text);
+}
+
+.sholit-admin-popover h2 {
+  margin: 0;
+  font-size: 18px;
 }
 
 .sholit-admin-panel-heading {
@@ -1917,6 +2021,164 @@
   accent-color: var(--admin-blue);
 }
 
+.sholit-admin-editor-form {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  color: var(--admin-text);
+}
+
+.sholit-admin-editor-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+}
+
+.sholit-admin-editor-form legend {
+  padding-inline: 5px;
+  color: var(--admin-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sholit-admin-editor-form label {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  color: var(--admin-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sholit-admin-editor-form :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea
+) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 9px;
+  border: 1px solid var(--admin-border);
+  border-radius: 7px;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  font: inherit;
+}
+
+.sholit-admin-editor-form textarea {
+  resize: vertical;
+}
+
+.sholit-admin-editor-form .sholit-admin-image-field,
+.sholit-admin-editor-form .sholit-admin-colour-field {
+  grid-column: 1 / -1;
+}
+
+.sholit-admin-image-field {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.sholit-admin-image-field > div:last-child {
+  display: grid;
+  gap: 9px;
+}
+
+.sholit-admin-image-preview {
+  display: grid;
+  width: 6rem;
+  height: 6rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px dashed var(--admin-border);
+  border-radius: 9px;
+  background: var(--admin-navy);
+  color: #a9c4e4;
+  font-size: 11px;
+}
+
+.sholit-admin-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sholit-admin-colour-field {
+  display: grid;
+  gap: 8px;
+}
+
+.sholit-admin-colour-field input[type="color"] {
+  width: 4rem;
+  height: 2.5rem;
+  padding: 2px;
+}
+
+.sholit-admin-editor-form small {
+  color: var(--admin-muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.sholit-admin-editor-form label.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.sholit-admin-editor-form label.consent input {
+  margin: 2px 0 0;
+  accent-color: var(--admin-blue);
+}
+
+.sholit-admin-editor-form > button {
+  justify-self: start;
+}
+
+.sholit-admin-icon-picker {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px !important;
+}
+
+.sholit-admin-icon-picker label {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sholit-admin-icon-picker label:has(input:checked) {
+  border-color: var(--admin-blue);
+  background: color-mix(in srgb, var(--admin-blue) 10%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--admin-blue) 20%, transparent);
+}
+
+.sholit-admin-icon-picker input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sholit-admin-icon-picker svg {
+  width: 20px;
+  height: 20px;
+}
+
 .sholit-admin-button {
   display: inline-flex;
   align-items: center;
@@ -2047,6 +2309,13 @@
     padding: 16px;
   }
 
+  .sholit-admin-popover {
+    position: fixed;
+    inset: 12vh 12px auto;
+    width: auto;
+    max-height: 76vh;
+  }
+
   .sholit-admin-entry summary {
     padding: 12px;
   }
@@ -2055,7 +2324,883 @@
   .sholit-admin-form {
     padding-inline: 12px;
   }
+
+  .sholit-admin-editor-form fieldset,
+  .sholit-admin-image-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 a.sholit-admin-profile { color: inherit; text-decoration: none; border-radius: 10px; }
 a.sholit-admin-profile:hover strong { text-decoration: underline; }
+
+/* Shared presentation for every signed-in administration page. */
+.enterprise-admin-root {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.enterprise-admin-root > .sholit-admin-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: stretch;
+}
+
+.enterprise-admin-root .sholit-admin-workspace {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+.enterprise-admin-root .sholit-admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.enterprise-admin-root .sholit-admin-content {
+  flex: 1;
+  width: 100%;
+}
+
+.enterprise-admin-root .sholit-admin-content > :is(
+  .sholit-admin-page,
+  .sholit-staff,
+  .sholit-crm,
+  .sholit-pm,
+  .sholit-ai,
+  .sholit-audit,
+  .email-admin,
+  .products-admin
+) {
+  min-width: 0;
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
+  .sholit-admin-page-heading,
+  .staff-heading,
+  .crm-page-heading,
+  .pm-heading,
+  .ai-heading,
+  .audit-heading
+) {
+  align-items: flex-start;
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
+  .sholit-admin-page-heading h1,
+  .staff-heading h1,
+  .crm-page-heading h1,
+  .pm-heading h1,
+  .ai-heading h1,
+  .audit-heading h1,
+  .email-admin h1
+) {
+  color: var(--admin-text);
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
+  .sholit-admin-panel,
+  .staff-panel,
+  .audit-panel,
+  .audit-metric,
+  .ai-panel,
+  .ai-metric,
+  .ai-result,
+  .crm-panel,
+  .pm-panel,
+  .pm-project-card,
+  .sholit-dashboard-actions,
+  .sholit-admin-metric,
+  .email-template-card
+) {
+  border-radius: 12px;
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
+  .sholit-admin-panel,
+  .staff-panel,
+  .audit-panel,
+  .ai-panel,
+  .crm-panel,
+  .pm-panel,
+  .sholit-dashboard-actions
+) {
+  padding: 20px;
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
+  .sholit-admin-panel-heading h2,
+  .staff-panel h2,
+  .audit-panel h2,
+  .ai-panel h2,
+  .crm-panel-heading h2,
+  .pm-panel h2,
+  .sholit-dashboard-actions h2,
+  .email-admin h2
+) {
+  color: var(--admin-text);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
+  .sholit-admin-tabs,
+  .sholit-admin-pagination,
+  .audit-pagination,
+  .pm-pagination
+) {
+  margin-top: 2px;
+}
+
+.enterprise-admin-root .sholit-admin-content table {
+  border-collapse: collapse;
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
+  .staff-table-wrap,
+  .audit-table-scroll,
+  .crm-table-wrapper,
+  .sholit-chart-table-wrap
+) {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
+  .staff-table-wrap,
+  .audit-table-scroll,
+  .crm-table-wrapper,
+  .sholit-chart-table-wrap
+) :is(th, td) {
+  border-bottom-color: var(--admin-border);
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
+  .sholit-admin-content,
+  .staff-invite,
+  .staff-profile-form,
+  .ai-form,
+  .audit-filters,
+  .pm-filters,
+  .crm-form
+) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: 8px;
+}
+
+.enterprise-admin-root .sholit-admin-content :is(
+  .sholit-admin-button,
+  .staff-button,
+  .audit-button,
+  .audit-primary,
+  .ai-button,
+  .ai-primary,
+  .crm-primary-button,
+  .crm-secondary-button,
+  .pm-button,
+  .pm-primary
+) {
+  border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .enterprise-admin-root .sholit-admin-header {
+    position: static;
+    flex-wrap: wrap;
+  }
+
+  .enterprise-admin-root .sholit-admin-workspace {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 580px) {
+  .enterprise-admin-root .sholit-admin-content :is(
+    .sholit-admin-panel,
+    .staff-panel,
+    .audit-panel,
+    .ai-panel,
+    .crm-panel,
+    .pm-panel,
+    .sholit-dashboard-actions
+  ) {
+    padding: 16px;
+  }
+}
+
+/* Compact dashboard layout inspired by the administration reference. */
+.enterprise-admin-root .sholit-admin-shell {
+  grid-template-columns: 188px minmax(0, 1fr);
+}
+
+.enterprise-admin-root .sholit-admin-sidebar {
+  padding: 14px 12px 12px;
+}
+
+.enterprise-admin-root .sholit-admin-brand {
+  gap: 7px;
+  padding-inline: 3px;
+}
+
+.enterprise-admin-root .sholit-admin-nav-group {
+  margin-top: 14px;
+}
+
+.enterprise-admin-root .sholit-admin-nav-label {
+  margin-left: 4px;
+  margin-bottom: 6px;
+  font-size: 9px;
+}
+
+.enterprise-admin-root .sholit-admin-nav-link {
+  min-height: 34px;
+  gap: 9px;
+  padding: 7px 9px;
+  margin-bottom: 2px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.enterprise-admin-root .sholit-admin-nav-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+.enterprise-admin-root .sholit-admin-nav-link.is-active {
+  background: var(--admin-blue);
+  box-shadow: none;
+}
+
+.enterprise-admin-root .sholit-admin-header {
+  min-height: 66px;
+  padding: 8px 24px;
+  background: var(--admin-card);
+}
+
+.enterprise-admin-root .sholit-admin-profile {
+  gap: 10px;
+}
+
+.enterprise-admin-root .sholit-admin-avatar {
+  width: 34px;
+  height: 34px;
+  background: var(--admin-blue);
+  color: #ffffff;
+}
+
+.enterprise-admin-root .sholit-admin-profile-info strong {
+  font-size: 11px;
+}
+
+.enterprise-admin-root .sholit-admin-profile-info small {
+  font-size: 10px;
+}
+
+.enterprise-admin-root .sholit-admin-signout {
+  min-height: 34px;
+  padding: 7px 10px;
+}
+
+.enterprise-admin-root .sholit-admin-content {
+  max-width: none;
+  padding: 18px 24px 24px;
+}
+
+.enterprise-admin-root .sholit-admin-content > .subpage {
+  padding: 0;
+}
+
+.enterprise-admin-root .admin-workspace .subpage .page-details {
+  display: grid;
+  gap: 14px;
+}
+
+.enterprise-admin-root .sholit-dashboard-overview {
+  gap: 10px;
+}
+
+.enterprise-admin-root .sholit-dashboard-welcome {
+  align-items: center;
+  gap: 14px;
+  padding: 0 0 3px;
+}
+
+.enterprise-admin-root .sholit-dashboard-welcome h2 {
+  margin: 0 0 3px;
+  font-size: clamp(20px, 2vw, 23px);
+  line-height: 1.2;
+}
+
+.enterprise-admin-root .sholit-dashboard-welcome p:not(.sholit-dashboard-eyebrow) {
+  font-size: 12px;
+}
+
+.sholit-dashboard-welcome-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.enterprise-admin-root .sholit-dashboard-primary-action {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.enterprise-admin-root .sholit-analytics-status {
+  min-height: 22px;
+  padding: 0;
+  font-size: 10px;
+}
+
+.enterprise-admin-root .sholit-analytics-refresh {
+  gap: 7px;
+}
+
+.enterprise-admin-root .sholit-refresh-button {
+  min-height: 32px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.enterprise-admin-root .sholit-refresh-interval {
+  gap: 4px;
+  font-size: 10px;
+}
+
+.enterprise-admin-root .sholit-refresh-interval select {
+  min-height: 30px;
+  padding: 4px 7px;
+  border-radius: 7px;
+}
+
+.enterprise-admin-root .sholit-dashboard-metrics {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.enterprise-admin-root .sholit-dashboard-metric {
+  position: relative;
+  min-height: 126px;
+  overflow: hidden;
+  padding: 13px;
+  border-radius: 11px;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 5%);
+}
+
+.enterprise-admin-root .sholit-dashboard-metric:first-child {
+  border-color: var(--admin-navy);
+  background: linear-gradient(145deg, #123f70, var(--admin-navy));
+  color: #ffffff;
+}
+
+.enterprise-admin-root .sholit-dashboard-metric:first-child
+.sholit-dashboard-metric-header,
+.enterprise-admin-root .sholit-dashboard-metric:first-child
+.sholit-dashboard-metric-value,
+.enterprise-admin-root .sholit-dashboard-metric:first-child p {
+  color: #ffffff;
+}
+
+.enterprise-admin-root .sholit-dashboard-metric:first-child p {
+  color: #d3e2f5;
+}
+
+.enterprise-admin-root .sholit-dashboard-metric-header {
+  align-items: flex-start;
+  font-size: 11px;
+}
+
+.enterprise-admin-root .sholit-metric-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.enterprise-admin-root .sholit-metric-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.enterprise-admin-root .sholit-dashboard-metric-value {
+  margin-top: 7px;
+  font-size: 27px;
+  line-height: 1.05;
+}
+
+.enterprise-admin-root .sholit-dashboard-metric p {
+  margin-top: 5px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.enterprise-admin-root .sholit-dashboard-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(250px, .9fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.enterprise-admin-root .sholit-analytics-chart,
+.enterprise-admin-root .sholit-dashboard-actions,
+.enterprise-admin-root .sholit-dashboard-portfolio,
+.enterprise-admin-root .sholit-inquiries-panel {
+  min-width: 0;
+  border: 1px solid var(--admin-border);
+  border-radius: 11px;
+  background: var(--admin-card);
+  box-shadow: 0 2px 7px rgb(15 23 42 / 5%);
+}
+
+.enterprise-admin-root .sholit-analytics-chart {
+  padding: 15px;
+}
+
+.enterprise-admin-root .sholit-chart-heading h2,
+.enterprise-admin-root .sholit-dashboard-actions h2,
+.enterprise-admin-root .sholit-dashboard-portfolio h2,
+.enterprise-admin-root .sholit-inquiries-heading h2 {
+  margin: 0;
+  color: var(--admin-text);
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.enterprise-admin-root .sholit-chart-heading p,
+.enterprise-admin-root .sholit-inquiries-heading p {
+  margin-top: 3px;
+  color: var(--admin-muted);
+  font-size: 10px;
+}
+
+.enterprise-admin-root .sholit-chart-periods {
+  gap: 2px;
+  padding: 3px;
+}
+
+.enterprise-admin-root .sholit-chart-periods button {
+  padding: 6px 8px;
+  font-size: 10px;
+}
+
+.enterprise-admin-root .sholit-chart-date-filters {
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.enterprise-admin-root .sholit-chart-date-filters label {
+  gap: 3px;
+  font-size: 9px;
+}
+
+.enterprise-admin-root .sholit-chart-date-filters input,
+.enterprise-admin-root .sholit-chart-date-filters button {
+  min-height: 30px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+
+.enterprise-admin-root .sholit-chart-range-info,
+.enterprise-admin-root .sholit-chart-selection {
+  margin-top: 8px;
+  font-size: 10px;
+}
+
+.enterprise-admin-root .sholit-chart-toolbar {
+  margin-top: 10px;
+}
+
+.enterprise-admin-root .sholit-chart-total strong {
+  font-size: 21px;
+}
+
+.enterprise-admin-root .sholit-chart-total span,
+.enterprise-admin-root .sholit-chart-total small,
+.enterprise-admin-root .sholit-chart-filter {
+  font-size: 10px;
+}
+
+.enterprise-admin-root .sholit-chart-filter select {
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+
+.enterprise-admin-root .sholit-chart-canvas {
+  margin-top: 7px;
+}
+
+.enterprise-admin-root .sholit-chart-canvas svg {
+  min-width: 0;
+}
+
+.sholit-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--admin-muted);
+  font-size: 10px;
+}
+
+.sholit-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sholit-chart-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.sholit-chart-legend i.is-primary {
+  background: var(--admin-blue);
+}
+
+.sholit-chart-legend i.is-comparison {
+  background: var(--admin-orange);
+}
+
+.sholit-chart-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.sholit-chart-line.is-primary,
+.sholit-chart-point.is-primary {
+  stroke: var(--admin-blue);
+  fill: var(--admin-blue);
+}
+
+.sholit-chart-line.is-comparison,
+.sholit-chart-point.is-comparison {
+  stroke: var(--admin-orange);
+  fill: var(--admin-orange);
+}
+
+.sholit-chart-selection-line {
+  stroke: var(--admin-border);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+
+.sholit-dashboard-side-panels {
+  display: grid;
+  gap: 12px;
+}
+
+.enterprise-admin-root .sholit-dashboard-actions,
+.enterprise-admin-root .sholit-dashboard-portfolio {
+  padding: 14px;
+}
+
+.enterprise-admin-root .sholit-dashboard-action-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.enterprise-admin-root .sholit-dashboard-action {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 4px;
+  border-color: transparent;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.enterprise-admin-root .sholit-dashboard-action:hover {
+  border-color: var(--admin-border);
+}
+
+.enterprise-admin-root .sholit-dashboard-action-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.enterprise-admin-root .sholit-dashboard-action-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.enterprise-admin-root .sholit-dashboard-action > span:nth-child(2) {
+  min-width: 0;
+}
+
+.enterprise-admin-root .sholit-dashboard-action strong {
+  display: block;
+  font-size: 9px;
+  line-height: 1.25;
+}
+
+.enterprise-admin-root .sholit-dashboard-action small,
+.enterprise-admin-root .sholit-dashboard-action > span:last-child {
+  display: none;
+}
+
+.enterprise-admin-root .sholit-dashboard-portfolio {
+  display: grid;
+  gap: 0;
+}
+
+.enterprise-admin-root .sholit-dashboard-portfolio h2 {
+  margin-bottom: 8px;
+}
+
+.enterprise-admin-root .sholit-dashboard-portfolio > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--admin-border);
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.enterprise-admin-root .sholit-dashboard-portfolio strong {
+  color: var(--admin-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.enterprise-admin-root .sholit-inquiries-panel {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.sholit-inquiries-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sholit-inquiries-count {
+  color: var(--admin-muted);
+  font-size: 10px;
+}
+
+.sholit-inquiries-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.sholit-inquiries-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--admin-text);
+  font-size: 10px;
+  text-align: left;
+}
+
+.sholit-inquiries-table th {
+  padding: 8px 10px;
+  background: var(--admin-bg);
+  color: var(--admin-muted);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sholit-inquiries-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--admin-border);
+  vertical-align: middle;
+}
+
+.sholit-inquiries-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sholit-inquiries-table td:first-child {
+  white-space: nowrap;
+}
+
+.sholit-inquiries-table td:first-child code {
+  display: block;
+  margin-top: 2px;
+  color: var(--admin-muted);
+  font: inherit;
+  font-size: 9px;
+}
+
+.sholit-inquiries-table td:nth-child(2) strong,
+.sholit-inquiries-table td:nth-child(2) small {
+  display: block;
+}
+
+.sholit-inquiries-table td:nth-child(2) small {
+  margin-top: 2px;
+  color: var(--admin-muted);
+  font-size: 9px;
+}
+
+.sholit-inquiry-kind {
+  display: block;
+  color: var(--admin-blue);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.sholit-inquiry-message {
+  display: -webkit-box;
+  max-width: 280px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.sholit-inquiry-details {
+  margin-top: 3px;
+}
+
+.sholit-inquiry-details summary {
+  width: fit-content;
+  color: var(--admin-blue);
+  cursor: pointer;
+  font-size: 9px;
+}
+
+.sholit-inquiry-details dl {
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+  margin: 8px 0 0;
+  padding: 9px;
+  border: 1px solid var(--admin-border);
+  border-radius: 7px;
+  background: var(--admin-bg);
+  white-space: normal;
+}
+
+.sholit-inquiry-details dl > div {
+  display: grid;
+  gap: 2px;
+}
+
+.sholit-inquiry-details dt {
+  color: var(--admin-muted);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.sholit-inquiry-details dd {
+  margin: 0;
+  color: var(--admin-text);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.sholit-inquiries-empty {
+  padding: 18px;
+  color: var(--admin-muted);
+  text-align: center;
+}
+
+.sholit-inquiries-pagination {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sholit-inquiries-pagination a {
+  padding: 6px 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: 7px;
+  color: var(--admin-text);
+  font-size: 10px;
+}
+
+.sholit-inquiries-pagination a:hover {
+  border-color: var(--admin-blue);
+}
+
+@media (max-width: 1100px) {
+  .enterprise-admin-root .sholit-dashboard-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .enterprise-admin-root .sholit-dashboard-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sholit-dashboard-side-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .enterprise-admin-root .sholit-admin-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .enterprise-admin-root .sholit-admin-sidebar {
+    height: auto;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .enterprise-admin-root .sholit-admin-content {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .enterprise-admin-root .sholit-admin-header {
+    padding: 10px 14px;
+  }
+
+  .enterprise-admin-root .sholit-admin-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .enterprise-admin-root .sholit-dashboard-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .enterprise-admin-root .sholit-dashboard-welcome-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .enterprise-admin-root .sholit-dashboard-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sholit-dashboard-side-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .enterprise-admin-root .sholit-dashboard-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -6,7 +6,7 @@ import { apiRequest, cardColors, cardIcons, contentKinds, isContentKind, parsePa
 import type { ContentEntry, ContentKind, ContentPage } from "../../../content-api";
 import { deleteContent, saveContent } from "../actions";
 import { HomeIcon } from "../../../home-icon";
-import "../../products/products-admin.css";
+import "./content-admin.css";
 
 function ProjectCardFields({ entry }: { entry?: ContentEntry }) {
   return <>
@@ -27,18 +27,18 @@ function ProjectCardFields({ entry }: { entry?: ContentEntry }) {
       <label>Position in the list (lower shows first)<input name="sort_order" type="number" min={0} max={100000} defaultValue={entry?.sort_order ?? 0} /></label>
     </fieldset>
     <fieldset><legend>Card look</legend>
-      <fieldset className="project-icon-picker"><legend>Icon</legend>
+      <fieldset className="sholit-admin-icon-picker"><legend>Icon</legend>
         {cardIcons.map((icon) => <label key={icon} title={icon}><input type="radio" name="icon" value={icon} defaultChecked={(entry?.icon ?? "code") === icon} /><HomeIcon name={icon} /><span className="visually-hidden">{icon}</span></label>)}
       </fieldset>
       <label>Colour style<select name="card_color" defaultValue={entry?.card_color ?? "indigo"}>
         {cardColors.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
-      <div className="product-colour-field">
+      <div className="sholit-admin-colour-field">
         <label>Or a custom background colour<input name="card_background" type="color" defaultValue={entry?.card_background ?? "#142977"} /></label>
         <label className="consent"><input name="card_background_default" type="checkbox" defaultChecked={!entry?.card_background} />Use the colour style above</label>
       </div>
-      <fieldset className="product-image-field"><legend>Card picture (optional, replaces the icon)</legend>
-        <div className="product-image-preview">{entry?.image_url ? <img src={entry.image_url} alt="" /> : <span>No picture</span>}</div>
+      <fieldset className="sholit-admin-image-field"><legend>Card picture (optional, replaces the icon)</legend>
+        <div className="sholit-admin-image-preview">{entry?.image_url ? <img src={entry.image_url} alt="" /> : <span>No picture</span>}</div>
         <div>
           <label>Upload a picture<input name="image_file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" /></label>
           <label>Or picture address<input name="image_url" defaultValue={entry?.image_url ?? ""} maxLength={500} /></label>
@@ -63,7 +63,7 @@ const sectionTitles: Record<ContentKind, string> = {
 function EntryForm({ kind, entry }: { kind: ContentKind; entry?: ContentEntry }) {
   return (
     <>
-    <form className="sholit-admin-form product-admin-form" action={saveContent}>
+    <form className="sholit-admin-form sholit-admin-editor-form" action={saveContent}>
       <input type="hidden" name="kind" value={kind} />
       <label>URL slug<input name="slug" defaultValue={entry?.slug} readOnly={!!entry} maxLength={100} required pattern="[a-z0-9]+(-[a-z0-9]+)*" /></label>
       <label>Title<input name="title" defaultValue={entry?.title} maxLength={160} required /></label>
@@ -102,36 +102,127 @@ export default async function ContentAdmin({ params, searchParams }: {
   const page = parsePage(query.page);
   const response = await apiRequest(`/api/v1/admin/content/${kind}?page=${page}&page_size=${kind === "projects" ? 100 : 20}`, { headers: { Authorization: `Bearer ${token}` } });
   const entries = response?.ok ? await response.json() as ContentPage : undefined;
+  const projectStats = kind === "projects" && entries
+    ? [
+        ["Projects on this page", entries.items.length],
+        ["Published", entries.items.filter((entry) => entry.published).length],
+        ["Case studies", entries.items.filter((entry) => entry.section !== "concept").length],
+        ["Concepts", entries.items.filter((entry) => entry.section === "concept").length],
+      ]
+    : [];
 
   return (
-    <main id="main" className="sholit-admin-page">
+    <main
+      id="main"
+      className={`sholit-admin-page content-admin-page${kind === "projects" ? " is-project-content" : ""}`}
+    >
       <header className="sholit-admin-page-heading">
         <div>
-          <p className="sholit-admin-eyebrow">Website content</p>
+          <p className="sholit-admin-eyebrow">
+            {kind === "projects" ? "Website / Project portfolio" : "Website content"}
+          </p>
           <h1>{sectionTitles[kind]}</h1>
-          <p>Create, update, and publish content for the public website.</p>
+          <p>
+            {kind === "projects"
+              ? "Manage the case studies and portfolio cards shown on your public Projects page."
+              : "Create, update, and publish content for the public website."}
+          </p>
         </div>
+        {kind === "projects" && entries && (
+          <details className="project-content-create">
+            <summary className="sholit-admin-button is-primary">
+              Add project
+            </summary>
+            <div className="sholit-admin-popover project-content-create-panel">
+              <h2>Add a project</h2>
+              <EntryForm kind={kind} />
+            </div>
+          </details>
+        )}
       </header>
       <nav className="sholit-admin-tabs" aria-label="Content sections">
         {contentKinds.map((item) => <Link key={item} href={`/admin/content/${item}`} aria-current={item === kind ? "page" : undefined}>{sectionTitles[item]}</Link>)}
       </nav>
+      {kind === "projects" && entries && (
+        <section
+          className="sholit-admin-stat-grid project-content-stats"
+          aria-label="Project content summary"
+        >
+          {projectStats.map(([label, amount]) => (
+            <article className="sholit-admin-stat" key={label}>
+              <span>{label}</span>
+              <strong>{amount}</strong>
+            </article>
+          ))}
+        </section>
+      )}
       {query.saved && <p className="sholit-admin-notice" data-state="success" role="status">Entry saved.</p>}
       {query.deleted && <p className="sholit-admin-notice" data-state="success" role="status">Entry deleted.</p>}
       {query.error && <p className="sholit-admin-notice" data-state="error" role="alert">The entry was not saved. {query.reason ?? "Check your permissions and required fields."}</p>}
       {!entries && <p className="sholit-admin-notice" data-state="error" role="alert">{response?.status === 403 ? "Your role does not allow editing this section." : "Content administration is unavailable."}</p>}
       {entries && (
-        <section className="sholit-admin-panel" aria-label={`${sectionTitles[kind]} entries`}>
-          <details className="sholit-admin-entry">
-            <summary>Add an entry</summary>
-            <EntryForm kind={kind} />
-          </details>
+        <section
+          className={`sholit-admin-panel content-admin-list${kind === "projects" ? " project-content-list" : ""}`}
+          aria-label={`${sectionTitles[kind]} entries`}
+        >
+          <header className="sholit-admin-panel-heading content-admin-list-heading">
+            <div>
+              <h2>{kind === "projects" ? "Project portfolio" : "Content entries"}</h2>
+              <p>{entries.items.length} {kind === "projects" ? "projects" : "entries"} on this page</p>
+            </div>
+            {kind === "projects" && (
+              <Link className="sholit-admin-inline-link" href="/projects" target="_blank" rel="noopener noreferrer">
+                Preview public page
+              </Link>
+            )}
+          </header>
+          {kind !== "projects" && (
+            <details className="sholit-admin-entry">
+              <summary>Add an entry</summary>
+              <EntryForm kind={kind} />
+            </details>
+          )}
           {entries.items.map((entry) => (
-            <details className="sholit-admin-entry" key={entry.slug}>
-              <summary>{entry.title} · {entry.published ? "Published" : "Draft"}{kind === "projects" ? ` · ${entry.section === "concept" ? "Concept" : "Case study"}` : ""}</summary>
+            <details
+              className={`sholit-admin-entry${kind === "projects" ? " project-content-entry" : ""}`}
+              key={entry.slug}
+            >
+              <summary className={kind === "projects" ? "project-content-summary" : undefined}>
+                {kind === "projects" ? (
+                  <>
+                    <span className="project-content-title">
+                      <strong>{entry.title}</strong>
+                      <small>{entry.slug}</small>
+                    </span>
+                    <span className="project-content-badges">
+                      <span data-state={entry.published ? "published" : "draft"}>
+                        {entry.published ? "Published" : "Draft"}
+                      </span>
+                      <span data-section={entry.section === "concept" ? "concept" : "case-study"}>
+                        {entry.section === "concept" ? "Concept" : "Case study"}
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  `${entry.title} · ${entry.published ? "Published" : "Draft"}`
+                )}
+              </summary>
               <EntryForm kind={kind} entry={entry} />
             </details>
           ))}
-          {entries.items.length === 0 && <p className="sholit-admin-empty">No entries in this section yet.</p>}
+          {entries.items.length === 0 && (
+            <div className="sholit-admin-empty">
+              <h3>{kind === "projects" ? "No project cards yet" : "No entries in this section yet"}</h3>
+              <p>{kind === "projects"
+                ? "Add a project to start building your public portfolio."
+                : "Add an entry to start publishing on the website."}</p>
+            </div>
+          )}
+          {kind === "projects" && (entries.has_next_page || page > 1) && (
+            <p className="project-content-page-note">
+              Summary counts include only the projects on this page.
+            </p>
+          )}
           <nav className="sholit-admin-pagination" aria-label="Content pages">
             {page > 1 && <Link className="sholit-admin-button" href={`?page=${page - 1}`}>Previous page</Link>}
             {entries.has_next_page && page < 10000 && <Link className="sholit-admin-button" href={`?page=${page + 1}`}>Next page</Link>}

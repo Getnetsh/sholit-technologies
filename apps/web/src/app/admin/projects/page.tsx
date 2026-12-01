@@ -110,7 +110,7 @@ export default async function ProjectManagementPage({
 
   if (result.status !== "success") {
     return (
-      <main className="sholit-pm">
+      <main className="sholit-admin-page sholit-pm">
         <h1>Project management</h1>
         <div className="pm-panel" role="alert">
           <h2>Projects unavailable</h2>
@@ -153,11 +153,11 @@ export default async function ProjectManagementPage({
   };
 
   return (
-    <main className="sholit-pm">
+    <main className="sholit-admin-page sholit-pm">
 
-      <header className="pm-heading">
+      <header className="sholit-admin-page-heading pm-heading">
         <div>
-          <p className="pm-eyebrow">Business management</p>
+          <p className="sholit-admin-eyebrow pm-eyebrow">Business management</p>
           <h1>Project management</h1>
           <p>
             Organize software delivery, milestones and project teams.
@@ -172,7 +172,7 @@ export default async function ProjectManagementPage({
         </div>
       </header>
 
-      <section className="pm-metrics" aria-label="Project statistics">
+      <section className="sholit-admin-stat-grid pm-metrics" aria-label="Project statistics">
 
         {[
           ["Matching projects", records.total],
@@ -180,7 +180,7 @@ export default async function ProjectManagementPage({
           ["In progress on this page", pageCounts.active],
           ["Completed on this page", pageCounts.completed],
         ].map(([label, amount]) => (
-          <article className="pm-metric" key={label}>
+          <article className="sholit-admin-stat pm-metric" key={label}>
             <span>{label}</span>
             <strong>{amount}</strong>
           </article>
