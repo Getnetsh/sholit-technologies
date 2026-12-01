@@ -64,6 +64,12 @@ export default function AnalyticsChart({
     metrics.find((item) => item.key === metric)?.label ??
     "Total inquiries";
 
+  const comparisonMetric: Metric =
+    metric === "project_requests" ? "inquiries" : "project_requests";
+  const comparisonLabel =
+    metrics.find((item) => item.key === comparisonMetric)?.label ??
+    "Project requests";
+
   const total = data.reduce(
     (sum, item) => sum + item[metric],
     0,
@@ -71,7 +77,10 @@ export default function AnalyticsChart({
 
   const maxValue = Math.max(
     1,
-    ...data.map((item) => item[metric]),
+    ...data.flatMap((item) => [
+      item[metric],
+      item[comparisonMetric],
+    ]),
   );
 
   const scaleMax = Math.ceil(maxValue / 4) * 4;
@@ -87,7 +96,6 @@ export default function AnalyticsChart({
   const plotHeight = height - top - bottom;
 
   const slot = plotWidth / Math.max(data.length, 1);
-  const barWidth = Math.min(36, slot * 0.65);
 
   const formatter = new Intl.DateTimeFormat("en-GB", {
     timeZone: "UTC",
@@ -193,6 +201,17 @@ export default function AnalyticsChart({
         </div>
       </div>
 
+      <div className="sholit-chart-legend" aria-label="Chart series">
+        <span>
+          <i className="is-primary" aria-hidden="true" />
+          {label}
+        </span>
+        <span>
+          <i className="is-comparison" aria-hidden="true" />
+          {comparisonLabel}
+        </span>
+      </div>
+
       <div className="sholit-chart-date-filters">
         <label>
           {period === "daily" ? "From date" : "From month"}
@@ -290,7 +309,7 @@ export default function AnalyticsChart({
 
       <div className="sholit-chart-selection" role="status">
         {active
-          ? `${formatPeriod(active.period)}: ${active[metric].toLocaleString("en-US")}`
+          ? `${formatPeriod(active.period)}: ${label} ${active[metric].toLocaleString("en-US")}, ${comparisonLabel} ${active[comparisonMetric].toLocaleString("en-US")}`
           : invalidRange
             ? "Correct the reporting range to view activity."
             : "Select a period in the chart to inspect its value."}
@@ -300,7 +319,7 @@ export default function AnalyticsChart({
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="group"
-          aria-label={`${label} by ${period === "daily" ? "day" : "month"}`}
+          aria-label={`${label} and ${comparisonLabel} by ${period === "daily" ? "day" : "month"}`}
         >
           {Array.from({ length: 5 }, (_, index) => {
             const value = scaleMax * (4 - index) / 4;
@@ -328,13 +347,35 @@ export default function AnalyticsChart({
             );
           })}
 
+          {data.length > 1 && (
+            <>
+              <polyline
+                points={data.map((item, index) => {
+                  const x = left + slot * index + slot / 2;
+                  const y = top + plotHeight -
+                    (item[metric] / scaleMax) * plotHeight;
+                  return `${x},${y}`;
+                }).join(" ")}
+                className="sholit-chart-line is-primary"
+              />
+              <polyline
+                points={data.map((item, index) => {
+                  const x = left + slot * index + slot / 2;
+                  const y = top + plotHeight -
+                    (item[comparisonMetric] / scaleMax) * plotHeight;
+                  return `${x},${y}`;
+                }).join(" ")}
+                className="sholit-chart-line is-comparison"
+              />
+            </>
+          )}
+
           {data.map((item, index) => {
             const x = left + slot * index + slot / 2;
-
-            const barHeight =
+            const y = top + plotHeight -
               (item[metric] / scaleMax) * plotHeight;
-
-            const y = top + plotHeight - barHeight;
+            const comparisonY = top + plotHeight -
+              (item[comparisonMetric] / scaleMax) * plotHeight;
 
             const showLabel =
               period === "monthly"
@@ -343,17 +384,28 @@ export default function AnalyticsChart({
 
             return (
               <g key={item.period}>
-                <rect
-                  x={x - barWidth / 2}
-                  y={y}
-                  width={barWidth}
-                  height={barHeight}
-                  rx="3"
-                  className={
-                    selected === item.period
-                      ? "sholit-chart-bar is-selected"
-                      : "sholit-chart-bar"
-                  }
+                {selected === item.period && (
+                  <line
+                    x1={x}
+                    x2={x}
+                    y1={top}
+                    y2={top + plotHeight}
+                    className="sholit-chart-selection-line"
+                  />
+                )}
+
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={selected === item.period ? 3.5 : 2}
+                  className="sholit-chart-point is-primary"
+                  aria-hidden="true"
+                />
+                <circle
+                  cx={x}
+                  cy={comparisonY}
+                  r={selected === item.period ? 3.5 : 2}
+                  className="sholit-chart-point is-comparison"
                   aria-hidden="true"
                 />
 

@@ -5,6 +5,7 @@ import AnalyticsChart from "./analytics-chart";
 import AnalyticsRefresh from "./analytics-refresh";
 
 type DashboardOverviewProps = {
+  name: string;
   serviceCount: number;
   analytics: AnalyticsResult;
 };
@@ -37,6 +38,7 @@ const quickActions = [
 ];
 
 export default function DashboardOverview({
+  name,
   serviceCount,
   analytics,
 }: DashboardOverviewProps) {
@@ -75,20 +77,6 @@ export default function DashboardOverview({
       color: "blue",
     },
     {
-      label: "Published projects",
-      value: totals?.published_projects,
-      description: "Published database entries",
-      icon: "layers",
-      color: "green",
-    },
-    {
-      label: "Published articles",
-      value: totals?.published_articles,
-      description: "Published database articles",
-      icon: "book",
-      color: "cyan",
-    },
-    {
       label: "Active vacancies",
       value: totals?.active_vacancies,
       description: "Published career opportunities",
@@ -99,34 +87,30 @@ export default function DashboardOverview({
 
   return (
     <div className="sholit-dashboard-overview">
-      <section
+      <header
         className="sholit-dashboard-welcome"
         aria-labelledby="dashboard-welcome-title"
       >
         <div>
-          <p className="sholit-dashboard-eyebrow">
-            Sholit Administration
-          </p>
-
           <h2 id="dashboard-welcome-title">
-            Business overview
+            Welcome back, {name}
           </h2>
 
           <p>
-            Monitor and manage your business operations
-            from one workspace.
+            Monitor your business, projects, and opportunities in one place.
           </p>
         </div>
 
-        <Link
-          href="/admin#admin-inquiries"
-          className="sholit-dashboard-primary-action"
-        >
-          View inquiries
-        </Link>
-      </section>
-
-      <AnalyticsRefresh />
+        <div className="sholit-dashboard-welcome-actions">
+          <AnalyticsRefresh />
+          <Link
+            href="/admin#admin-inquiries"
+            className="sholit-dashboard-primary-action"
+          >
+            View inquiries
+          </Link>
+        </div>
+      </header>
 
       <div className="sholit-analytics-status">
         {analytics.status === "success" ? (
@@ -184,63 +168,63 @@ export default function DashboardOverview({
             </article>
           ))}
 
-          <article className="sholit-dashboard-metric">
-            <div className="sholit-dashboard-metric-header">
-              <span>Service areas</span>
-
-              <span
-                className="sholit-metric-icon blue"
-                aria-hidden="true"
-              >
-                <HomeIcon name="grid" />
-              </span>
-            </div>
-
-            <strong className="sholit-dashboard-metric-value">
-              {serviceCount.toLocaleString("en-US")}
-            </strong>
-
-            <p>Configured company service portfolio</p>
-          </article>
         </section>
       )}
 
       {analytics.status === "success" && (
-        <AnalyticsChart
-          dailyActivity={analytics.data.daily_activity}
-          monthlyActivity={analytics.data.monthly_activity}
-        />
-      )}
+        <div className="sholit-dashboard-workspace-grid">
+          <AnalyticsChart
+            dailyActivity={analytics.data.daily_activity}
+            monthlyActivity={analytics.data.monthly_activity}
+          />
 
-      <section
-        className="sholit-dashboard-actions"
-        aria-labelledby="dashboard-actions-title"
-      >
-        <h2 id="dashboard-actions-title">
-          Quick actions
-        </h2>
-
-        <div className="sholit-dashboard-action-grid">
-          {quickActions.map((action) => (
-            <Link
-              key={action.href}
-              href={action.href}
-              className="sholit-dashboard-action"
+          <div className="sholit-dashboard-side-panels">
+            <section
+              className="sholit-dashboard-actions"
+              aria-labelledby="dashboard-actions-title"
             >
-              <span className="sholit-dashboard-action-icon">
-                <HomeIcon name={action.icon} />
-              </span>
+              <h2 id="dashboard-actions-title">Quick actions</h2>
 
-              <span>
-                <strong>{action.label}</strong>
-                <small>{action.description}</small>
-              </span>
+              <div className="sholit-dashboard-action-grid">
+                {quickActions.map((action) => (
+                  <Link
+                    key={action.href}
+                    href={action.href}
+                    className="sholit-dashboard-action"
+                  >
+                    <span className="sholit-dashboard-action-icon">
+                      <HomeIcon name={action.icon} />
+                    </span>
+                    <span>
+                      <strong>{action.label}</strong>
+                      <small>{action.description}</small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
 
-              <span aria-hidden="true">&rarr;</span>
-            </Link>
-          ))}
+            <section
+              className="sholit-dashboard-portfolio"
+              aria-labelledby="dashboard-portfolio-title"
+            >
+              <h2 id="dashboard-portfolio-title">Published content</h2>
+              <div>
+                <span>Projects</span>
+                <strong>{totals?.published_projects.toLocaleString("en-US")}</strong>
+              </div>
+              <div>
+                <span>Articles</span>
+                <strong>{totals?.published_articles.toLocaleString("en-US")}</strong>
+              </div>
+              <div>
+                <span>Service areas</span>
+                <strong>{serviceCount.toLocaleString("en-US")}</strong>
+              </div>
+            </section>
+          </div>
         </div>
-      </section>
+      )}
     </div>
   );
 }

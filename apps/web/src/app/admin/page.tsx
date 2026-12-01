@@ -15,6 +15,17 @@ type RecordPage = {
   has_next_page: boolean;
 };
 
+function getInquiryDetail(
+  details: Record<string, string | boolean | null>,
+  keys: string[],
+): string {
+  for (const key of keys) {
+    const value = details[key];
+    if (typeof value === "string" && value.trim()) return value;
+  }
+  return "";
+}
+
 async function loadInquiries(token: string, page: number): Promise<RecordPage | string> {
   try {
     const url = new URL("/api/v1/admin/inquiries", process.env.SHOLIT_API_URL ?? "http://localhost:8000");
@@ -77,31 +88,102 @@ export default async function AdminPage({
         <div className="page-details">
 
           <DashboardOverview
+            name={session?.name ?? session?.email?.split("@")[0] ?? "Admin"}
             serviceCount={services.length}
             analytics={analytics}
           />
-          <h2 id="admin-inquiries" className="sholit-inquiries-title">Recent Inquiries</h2>
-          {typeof result === "string" && <p role="alert">{result}</p>}
-          {result && typeof result !== "string" && (
-            <>
-              {result.items.length === 0 && <p>No inquiries on this page.</p>}
-              {result.items.map((item) => (
-                <details className="service" key={item.id}>
-                  <summary>{item.kind === "project" ? "Project request" : "Contact message"} · {item.created_at.slice(0, 10)}</summary>
-                  <dl className="form-review page-details">
-                    {Object.entries(item.details).map(([key, value]) => value && typeof value === "string"
-                      ? <div key={key}><dt>{key.replaceAll("_", " ")}</dt><dd>{value}</dd></div>
-                      : null)}
-                    <div><dt>Reference</dt><dd>{item.id}</dd></div>
-                  </dl>
-                </details>
-              ))}
-              <nav className="form-actions" aria-label="Inquiry pages">
-                {page > 1 && <Link href={`/admin?page=${page - 1}`}>Previous page</Link>}
-                {result.has_next_page && page < 10000 && <Link href={`/admin?page=${page + 1}`}>Next page</Link>}
-              </nav>
-            </>
-          )}
+          <section
+            id="admin-inquiries"
+            className="sholit-inquiries-panel"
+            aria-labelledby="admin-inquiries-title"
+          >
+            <header className="sholit-inquiries-heading">
+              <div>
+                <h2 id="admin-inquiries-title">Recent inquiries</h2>
+                <p>Latest contact and project inquiries</p>
+              </div>
+              <span className="sholit-inquiries-count">
+                {result && typeof result !== "string" ? `${result.items.length} shown` : ""}
+              </span>
+            </header>
+            {typeof result === "string" && <p role="alert">{result}</p>}
+            {result && typeof result !== "string" && result.items.length === 0 && (
+              <p className="sholit-inquiries-empty">No inquiries on this page.</p>
+            )}
+            {result && typeof result !== "string" && result.items.length > 0 && (
+              <div className="sholit-inquiries-table-wrap">
+                <table className="sholit-inquiries-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Reference</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Service / interest</th>
+                      <th scope="col">Message</th>
+                      <th scope="col">Received</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.items.map((item) => {
+                      const name = getInquiryDetail(item.details, ["name"]);
+                      const interest = getInquiryDetail(item.details, ["service", "project_type", "subject"]);
+                      const message = getInquiryDetail(item.details, ["message", "project_description", "subject"]);
+                      const email = getInquiryDetail(item.details, ["email"]);
+
+                      return (
+                        <tr key={item.id}>
+                          <td>
+                            <span className="sholit-inquiry-kind">
+                              {item.kind === "project" ? "Project" : "Contact"}
+                            </span>
+                            <code title={item.id}>#{item.id.slice(0, 8).toUpperCase()}</code>
+                            <details className="sholit-inquiry-details">
+                              <summary>View details</summary>
+                              <dl>
+                                {Object.entries(item.details).map(([key, value]) =>
+                                  typeof value === "string" && value ? (
+                                    <div key={key}>
+                                      <dt>{key.replaceAll("_", " ")}</dt>
+                                      <dd>{value}</dd>
+                                    </div>
+                                  ) : null,
+                                )}
+                                <div>
+                                  <dt>Reference</dt>
+                                  <dd>{item.id}</dd>
+                                </div>
+                              </dl>
+                            </details>
+                          </td>
+                          <td>
+                            <strong>{name || "—"}</strong>
+                            {email && <small>{email}</small>}
+                          </td>
+                          <td>{interest || "—"}</td>
+                          <td>
+                            <span className="sholit-inquiry-message" title={message}>
+                              {message || "—"}
+                            </span>
+                          </td>
+                          <td>
+                            {new Intl.DateTimeFormat("en-GB", {
+                              dateStyle: "medium",
+                              timeZone: "UTC",
+                            }).format(new Date(item.created_at))}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <nav className="sholit-inquiries-pagination" aria-label="Inquiry pages">
+              {page > 1 && <Link href={`/admin?page=${page - 1}`}>Previous page</Link>}
+              {result && typeof result !== "string" && result.has_next_page && page < 10000 && (
+                <Link href={`/admin?page=${page + 1}`}>Next page</Link>
+              )}
+            </nav>
+          </section>
         </div>
       )}
     </main>

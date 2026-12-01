@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { HomeIcon } from "../../home-icon";
 
 import {
   loadCRMSummary,
@@ -81,7 +82,7 @@ export default async function CRMPage({
     || leads.status === "forbidden"
   ) {
     return (
-      <section className="sholit-crm">
+      <section className="sholit-admin-page sholit-crm">
         <div className="crm-empty-panel" role="alert">
           <h1>Access restricted</h1>
           <p>
@@ -101,7 +102,7 @@ export default async function CRMPage({
     || leads.status !== "success"
   ) {
     return (
-      <section className="sholit-crm">
+      <section className="sholit-admin-page sholit-crm">
         <div className="crm-empty-panel" role="alert">
           <h1>CRM temporarily unavailable</h1>
           <p>
@@ -129,7 +130,7 @@ export default async function CRMPage({
     )
   ) {
     return (
-      <section className="sholit-crm">
+      <section className="sholit-admin-page sholit-crm">
         <div className="crm-empty-panel" role="alert">
           <h1>CRM response unavailable</h1>
           <p>
@@ -170,39 +171,45 @@ export default async function CRMPage({
       label: "Total leads",
       value: formatNumber(data.total_leads),
       description: "All business opportunities",
+      icon: "growth",
     },
     {
       label: "Open opportunities",
       value: formatNumber(data.open_leads),
       description: "Active sales pipeline",
+      icon: "layers",
     },
     {
       label: "Total customers",
       value: formatNumber(data.total_customers),
       description: "Customer records",
+      icon: "team",
     },
     {
       label: "Won opportunities",
       value: formatNumber(data.won_leads),
       description: "Successful conversions",
+      icon: "shield",
     },
     {
       label: "Overdue follow-ups",
       value: formatNumber(data.overdue_follow_ups),
       description: "Requires attention",
+      icon: "clock",
     },
     {
       label: "Conversion rate",
       value: `${data.conversion_rate.toFixed(2)}%`,
       description: "Won leads / total leads",
+      icon: "grid",
     },
   ];
 
   return (
-    <section className="sholit-crm">
-      <header className="crm-page-heading">
+    <section className="sholit-admin-page sholit-crm">
+      <header className="sholit-admin-page-heading crm-page-heading">
         <div>
-          <span className="crm-eyebrow">
+          <span className="sholit-admin-eyebrow crm-eyebrow">
             Business management
           </span>
           <h1>Customer relationships</h1>
@@ -224,13 +231,18 @@ export default async function CRMPage({
         </div>
       </header>
 
-      <div className="crm-metrics">
+      <div className="sholit-admin-stat-grid crm-metrics">
         {metrics.map((metric) => (
           <article
-            className="crm-metric"
+            className="sholit-admin-stat crm-metric"
             key={metric.label}
           >
-            <span>{metric.label}</span>
+            <div className="crm-metric-heading">
+              <span>{metric.label}</span>
+              <span className="sholit-metric-icon blue" aria-hidden="true">
+                <HomeIcon name={metric.icon} />
+              </span>
+            </div>
             <strong>{metric.value}</strong>
             <small>{metric.description}</small>
           </article>
