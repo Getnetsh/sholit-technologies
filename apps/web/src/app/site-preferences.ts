@@ -21,7 +21,7 @@ export function readThemePreference(): ThemePreference {
   const value = readCookie(themeKey) ?? (() => {
     try { return localStorage.getItem(themeKey) ?? undefined; } catch { return undefined; }
   })();
-  return value === "light" || value === "dark" || value === "system" ? value : "system";
+  return value === "light" || value === "dark" || value === "system" ? value : "light";
 }
 
 export function readLanguagePreference(): LanguagePreference {

@@ -1,5 +1,5 @@
 export const mainLinks = [
-  ["/", "Home", "መነሻ"], ["/products", "Products", "ምርቶች"], ["/about", "About Us", "ስለ እኛ"], ["/services", "Services", "አገልግሎቶች"],
+  ["/", "Home", "መነሻ"], ["/about", "About Us", "ስለ እኛ"], ["/services", "Services", "አገልግሎቶች"],
   ["/solutions", "Solutions", "መፍትሔዎች"], ["/projects", "Projects", "ፕሮጀክቶች"], ["/careers", "Careers", "የሥራ ዕድሎች"],
   ["/insights", "Blog", "ጽሑፎች"], ["/contact", "Contact", "ያግኙን"],
 ] as const;

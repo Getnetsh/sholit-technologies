@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { apiRequest } from "../content-api";
 import { siteCopy } from "../site-copy-server";
-import { cardBackground, productLinks, productText, type Product } from "./product-display";
+import { cardBackground, productLinks, productStatus, productText, type Product } from "./product-display";
 import { ShareProductButton } from "./share-product-button";
 import { ClampedText } from "../clamped-text";
 
@@ -25,7 +25,10 @@ export default async function ProductsPage() {
       {products.map((product) => {
         const { description, category, tagline, cta } = productText(product, "en");
         const { hasLandingPage, launchable } = productLinks(product);
-        const sharePath = hasLandingPage ? `/products/${product.slug}` : `/products/${product.slug}/coming-soon`;
+        const status = productStatus(product, "en");
+        const sharePath = !product.verified || hasLandingPage
+          ? `/products/${product.slug}`
+          : `/products/${product.slug}/coming-soon`;
         return <article className="product-card public-panel" key={product.slug}>
           <div className="product-card-preview" style={cardBackground(product)}>
             {product.image_url && <img className="product-card-preview-image" src={product.image_url} alt={product.image_alt ?? ""} />}
@@ -33,7 +36,7 @@ export default async function ProductsPage() {
             <div className="product-card-preview-top"><span className="product-icon-frame" aria-hidden="true">
               {product.logo_url ? <img className="product-icon" src={product.logo_url} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}
             </span>
-              <span className="product-state">{hasLandingPage ? "Product website" : "Coming soon"}</span></div>
+              <span className={`product-state product-status-${status.key}`}>{status.label}</span></div>
           </div>
           <div className="product-card-content">
             {category && <p className="customer-category">{category}</p>}
@@ -43,9 +46,9 @@ export default async function ProductsPage() {
             <div className="product-card-actions">
               {launchable
                 ? <a className="button" href={`/products/${product.slug}/launch`} target="_blank" rel="noopener noreferrer">{cta}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a>
-                : !hasLandingPage
+                : product.verified && !hasLandingPage
                   ? <Link className="button" href={`/products/${product.slug}/coming-soon`}>Coming soon <span aria-hidden="true">→</span></Link>
-                  : <span className="product-link-disabled" role="status">External link unavailable</span>}
+                  : product.verified && <span className="product-link-disabled" role="status">External link unavailable</span>}
               {product.slug !== "yeneguday" && <ShareProductButton name={product.name} description={description} path={sharePath} />}
               <Link className="product-overview-link" href={`/products/${product.slug}`}>Product overview <span aria-hidden="true">→</span></Link>
             </div>

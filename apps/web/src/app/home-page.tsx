@@ -40,13 +40,13 @@ export async function HomePage({ locale }: { locale: Locale }) {
     <main id="main" className="mockup-home" lang={locale}>
       <section className="mockup-hero" aria-labelledby="hero-title">
         <div className="mockup-shell mockup-hero-inner">
-          <div className="mockup-copy">
+          <div className="mockup-copy position-relative">
             {c("home.hero.label") && <p className="mockup-label">{c("home.hero.label")}</p>}
             <h1 id="hero-title">{c("home.hero.title")} {c("home.hero.highlight") && <span>{c("home.hero.highlight")}</span>}</h1>
             {c("home.hero.lead") && <p className="mockup-lead">{c("home.hero.lead")}</p>}
-            <div className="mockup-hero-actions">
+            <div className="mockup-hero-actions d-flex flex-wrap align-items-center">
               {c("home.hero.primary") && <Link className="mockup-button" href={href("/request-a-project")}>{c("home.hero.primary")} {arrow}</Link>}
-              {c("home.hero.secondary") && <Link className="mockup-button mockup-outline" href={href("/solutions")}>{c("home.hero.secondary")}</Link>}
+              {c("home.hero.secondary") && <Link className="mockup-button mockup-outline" href={href("/projects")}>{c("home.hero.secondary")}</Link>}
             </div>
             <ul className="mockup-featured" aria-label={am ? "ዋና ብቃቶች" : "Featured capabilities"}>
               {featured.map(([slug, icon], index) => {
@@ -56,7 +56,11 @@ export async function HomePage({ locale }: { locale: Locale }) {
             </ul>
           </div>
           <div className="mockup-globe" aria-hidden="true">
-            <Image src="/images/sholit-globe.webp" alt="" fill preload sizes="(max-width: 820px) 100vw, 60vw" />
+            <Image src="/images/sholit-home-globe.svg" alt="" fill preload sizes="(max-width: 820px) 100vw, 60vw" />
+            <span className="mockup-tech-tile mockup-tech-code"><HomeIcon name="code" /></span>
+            <span className="mockup-tech-tile mockup-tech-cloud"><HomeIcon name="cloud" /></span>
+            <span className="mockup-tech-tile mockup-tech-security"><HomeIcon name="shield" /></span>
+            <span className="mockup-tech-tile mockup-tech-chip"><HomeIcon name="chip" /></span>
           </div>
         </div>
       </section>

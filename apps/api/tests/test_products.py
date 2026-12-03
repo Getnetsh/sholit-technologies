@@ -57,7 +57,45 @@ def test_registry_seeds_all_srs_products_without_enabling_launches(monkeypatch):
             "dagu", "yeneta", "yeneguday", "melaex", "zmove", "zflow", "afalig", "sholgo",
         ]
         assert all(item["verified"] is False for item in products)
-        assert client.get("/api/v1/products/afalig").json()["destination_url"] == "https://afalig.com"
+        assert all(item["destination_url"] is None for item in products)
+        assert all(item["external_enabled"] is False and item["landing_page_available"] is False for item in products)
+        assert client.get("/api/v1/products/afalig").json()["destination_url"] is None
+    engine.dispose()
+
+
+def test_unverified_product_launch_details_are_hidden_from_public_but_kept_for_admin(monkeypatch):
+    engine = configure_product_test(monkeypatch)
+    with TestClient(app) as client:
+        headers = {"Authorization": "Bearer admin"}
+        configured = client.put(
+            "/api/v1/admin/products/dagu",
+            headers=headers,
+            json=product_payload(
+                name="Dagu",
+                sholit_domain="dagu.sholit.com",
+                verified=False,
+                landing_page_available=True,
+                external_enabled=True,
+            ),
+        )
+        assert configured.status_code == 200
+        assert configured.json()["destination_url"] == "https://afalig.com"
+        assert configured.json()["external_enabled"] is True
+        assert configured.json()["landing_page_available"] is True
+
+        public = client.get("/api/v1/products/dagu").json()
+        assert public["verified"] is False
+        assert public["destination_url"] is None
+        assert public["external_enabled"] is False
+        assert public["landing_page_available"] is False
+
+        admin_product = next(
+            item for item in client.get("/api/v1/admin/products", headers=headers).json()["items"]
+            if item["slug"] == "dagu"
+        )
+        assert admin_product["destination_url"] == "https://afalig.com"
+        assert admin_product["external_enabled"] is True
+        assert admin_product["landing_page_available"] is True
     engine.dispose()
 
 
@@ -72,7 +110,9 @@ def test_product_verification_and_destinations_are_server_enforced(monkeypatch):
         saved = client.put("/api/v1/admin/products/afalig", headers=headers, json=product_payload())
         assert saved.status_code == 200
         assert saved.json()["verified"] is True
-        assert client.get("/api/v1/products/afalig").json()["availability"] == "active"
+        public = client.get("/api/v1/products/afalig").json()
+        assert public["availability"] == "active"
+        assert public["destination_url"] == "https://afalig.com"
     engine.dispose()
 
 
@@ -91,14 +131,14 @@ def test_admin_controls_yeneguday_address_and_link(monkeypatch):
     engine = configure_product_test(monkeypatch)
     with TestClient(app) as client:
         seeded = client.get("/api/v1/products/yeneguday").json()
-        assert seeded["destination_url"] == "https://yeneguday.sholit.com"
+        assert seeded["destination_url"] is None
         assert seeded["external_enabled"] is False
         headers = {"Authorization": "Bearer super_admin"}
         payload = dict(sholit_domain="yeneguday.sholit.com", name="Yeneguday", verified=False)
         other_host = client.put("/api/v1/admin/products/yeneguday", headers=headers,
                                 json=product_payload(**payload, destination_url="https://yeneguday.com"))
         assert other_host.status_code == 200
-        assert client.get("/api/v1/products/yeneguday").json()["destination_url"] == "https://yeneguday.com"
+        assert client.get("/api/v1/products/yeneguday").json()["destination_url"] is None
         with_password = client.put("/api/v1/admin/products/yeneguday", headers=headers,
                                    json=product_payload(**payload, destination_url="https://user:pw@yeneguday.sholit.com"))
         assert with_password.status_code == 422

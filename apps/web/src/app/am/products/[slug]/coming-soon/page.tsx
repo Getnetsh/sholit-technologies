@@ -10,14 +10,14 @@ import { ProductInterestForm } from "../../../../products/[slug]/coming-soon/pro
 type Props = { params: Promise<{ slug: string }> };
 async function loadProduct(slug: string): Promise<Product | undefined> { const response = await apiRequest(`/api/v1/products/${slug}`); if (!response?.ok) return; return await response.json() as Product; }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params; const product = await loadProduct(slug); if (!product) return {};
+  const { slug } = await params; const product = await loadProduct(slug); if (!product?.verified) return {};
   const description = `${product.name} ምርት ለማስተዋወቅ የተዘጋጀ ገጽ እየተሠራ ነው። ዝማኔ ይጠይቁ፤ ገጹ ሲዘጋጅ እናሳውቅዎታለን።`;
   const image = slug === "yeneguday" ? undefined : productShareImage(slug);
   return { title: `${product.name} በቅርቡ ይመጣል | ሾሊት ቴክኖሎጂስ`, description, robots: { index: false, follow: true }, alternates: { languages: { am: `/am/products/${slug}/coming-soon`, en: `/products/${slug}/coming-soon` } }, openGraph: { title: `${product.name} በቅርቡ ይመጣል`, description, ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: `${product.name} ምስል` }] } : {}) }, twitter: { card: image ? "summary_large_image" : "summary", title: `${product.name} በቅርቡ ይመጣል`, description, ...(image ? { images: [image] } : {}) } };
 }
 
 export default async function AmharicProductComingSoon({ params }: Props) {
-  const { slug } = await params; const product = await loadProduct(slug); if (!product) notFound(); if (product.landing_page_available && product.destination_url) notFound();
+  const { slug } = await params; const product = await loadProduct(slug); if (!product || !product.verified) notFound(); if (product.landing_page_available && product.destination_url) notFound();
   const { description } = productText(product, "am");
   const icon = product.logo_url;
   return <main id="main" lang="am" className="product-coming-soon shell section public-page">

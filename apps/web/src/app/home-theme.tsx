@@ -21,7 +21,7 @@ const amLabels: Record<ThemePreference, string> = {
 export function HomeTheme() {
   const am = isAmharicPath(usePathname() || "/");
   const text = am ? amLabels : labels;
-  const [preference, setPreference] = useState<ThemePreference>("system");
+  const [preference, setPreference] = useState<ThemePreference>("light");
 
   useEffect(() => {
     const sync = () => setPreference(readThemePreference());

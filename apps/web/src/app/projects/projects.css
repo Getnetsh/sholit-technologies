@@ -30,6 +30,7 @@
 .projects-search button { display: grid; align-items: center; padding: .55rem .55rem .55rem .75rem; border: 0; border-radius: inherit; background: transparent; color: #080f36; cursor: pointer; }
 .projects-search input { width: 100%; min-width: 0; padding: .55rem .7rem .55rem 0; border: 0; border-radius: inherit; background: transparent; color: #080f36; font: inherit; font-size: .87rem; }
 .projects-concepts-title, .projects-published h2 { margin: 1rem 0 .55rem; font-size: 1.1rem; letter-spacing: -.02em; }
+.projects-section-note { max-width: 62rem; margin: 0 0 .7rem; color: #415475; font-size: .88rem; }
 .projects-results { display: flex; flex-wrap: wrap; gap: .75rem 1rem; justify-content: space-between; margin-bottom: .5rem; }
 .projects-results a { color: #0646ed; }
 .projects-notice { color: #415475; margin-bottom: .7rem; }
@@ -44,6 +45,10 @@
 .project-tile-indigo { background: radial-gradient(circle at 10% 20%, #1b7cff, transparent 55%), linear-gradient(150deg, #142977, #080f33); }
 .project-tile-orchid { background: radial-gradient(circle at 20% 0%, #edbaff, transparent 65%), linear-gradient(150deg, #8267e8, #442690); }
 .projects-card-copy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: .18rem .1rem .2rem 0; }
+.projects-card-copy > p.project-kind { max-width: 100%; margin: 0 0 .28rem; padding: .2rem .48rem; border-radius: 999px; font-size: .67rem; font-weight: 750; line-height: 1.2; overflow-wrap: anywhere; }
+.project-kind-concept { background: #fff3df; color: #79511a; }
+.project-kind-case-study { background: #e5f7ef; color: #166b4b; }
+.project-kind-other { background: #eff4fc; color: #52637d; }
 .projects-card-copy .project-sector { max-width: 100%; margin-bottom: .4rem; padding: .2rem .55rem; border-radius: 999px; background: #e7eeff; color: #1631b2; font-size: .73rem; font-weight: 750; overflow-wrap: anywhere; }
 .projects-card h3 { font-size: clamp(1rem, 1.35vw, 1.24rem); line-height: 1.1; letter-spacing: -.025em; }
 .projects-card-copy > p:not(.project-sector), .projects-card-copy .clamped-text > p { margin-top: .35rem; font-size: .87rem; }
@@ -65,6 +70,10 @@
 @media (max-width: 37rem) {
   .projects-shell { width: calc(100% - 2rem); }
   .projects-grid { grid-template-columns: 1fr; }
+  .projects-controls { align-items: stretch; }
+  .projects-filters { width: 100%; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; padding: 0 .1rem .5rem; scrollbar-width: thin; scroll-snap-type: inline proximity; }
+  .projects-filters a { flex: 0 0 auto; scroll-snap-align: start; }
+  .projects-search { width: 100%; }
   .projects-card { min-height: 11rem; }
   .projects-capabilities svg { width: 1.35rem; height: 1.35rem; }
   .projects-capabilities li { font-size: .78rem; padding-inline: .45rem; }

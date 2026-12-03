@@ -150,12 +150,14 @@ export async function InsightsPageContent({ locale, searchParams }: {
           </form>
           <nav className="insights-topics" aria-label={am ? "የጽሑፍ ምድቦች" : "Article categories"}>
             <h2><HomeIcon name="layers" />{am ? "ምድቦች" : "Categories"}</h2>
-            <Link href={resultsUrl()} aria-current={!selectedKey ? "page" : undefined}><HomeIcon name="book" />{am ? "ሁሉም ጽሑፎች" : "All Articles"}</Link>
-            {topicNames[locale].map(([key, name, icon]) => (
-              <Link key={key} href={resultsUrl(key)} aria-current={selectedKey === key ? "page" : undefined}>
-                <HomeIcon name={icon} />{name}<span>{guides.filter((guide) => guide.topic === key).length}</span>
-              </Link>
-            ))}
+            <div className="insights-topic-links">
+              <Link href={resultsUrl()} aria-current={!selectedKey ? "page" : undefined}><HomeIcon name="book" />{am ? "ሁሉም ጽሑፎች" : "All Articles"}</Link>
+              {topicNames[locale].map(([key, name, icon]) => (
+                <Link key={key} href={resultsUrl(key)} aria-current={selectedKey === key ? "page" : undefined}>
+                  <HomeIcon name={icon} />{name}<span>{guides.filter((guide) => guide.topic === key).length}</span>
+                </Link>
+              ))}
+            </div>
           </nav>
           {c("insights.suggest.title") && (
             <div className="insights-callout">
