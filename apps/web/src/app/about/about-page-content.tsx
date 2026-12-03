@@ -100,6 +100,29 @@ export async function AboutPageContent({ locale }: { locale: Locale }) {
         </ul>}
       </section>
 
+      <section className="about-shell about-engagement" aria-labelledby="about-engagement-title">
+        <div className="about-section-title">
+          <p className="about-eyebrow">{c("about.engagement.eyebrow")}</p>
+          <h2 id="about-engagement-title">{c("about.engagement.title")}</h2>
+        </div>
+        <div className="about-engagement-grid">
+          {[
+            ["pin", "about.engagement.1.title", "about.engagement.1.text"],
+            ["layers", "about.engagement.2.title", "about.engagement.2.text"],
+            ["shield", "about.engagement.3.title", "about.engagement.3.text"],
+            ["team", "about.engagement.4.title", "about.engagement.4.text"],
+          ].map(([icon, titleKey, textKey]) => {
+            const title = c(titleKey);
+            return title ? (
+              <article key={titleKey}>
+                <span><HomeIcon name={icon} /></span>
+                <div><h3>{title}</h3>{c(textKey) && <p>{c(textKey)}</p>}</div>
+              </article>
+            ) : null;
+          })}
+        </div>
+      </section>
+
       {values.length > 0 && <section className="about-shell about-values" aria-labelledby="about-values-title">
         <div className="about-section-title">
           <h2 id="about-values-title" className="about-eyebrow">{c("about.values.title")}</h2>

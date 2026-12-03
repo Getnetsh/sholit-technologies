@@ -121,8 +121,8 @@ def seed_initial_products() -> None:
         session.add_all([
             Product(slug=slug, name=name, sholit_domain=domain, destination_url=destination, benefits=[], availability=None,
                     **{"benefits_am": [], **PRODUCT_CARD_DEFAULTS.get(slug, {})},
-                    landing_page_available=slug in {"dagu", "melaex", "afalig", "yeneguday", "yeneta", "zmove", "zflow"},
-                    external_enabled=slug != "yeneguday", verified=False, published=True, sort_order=index, updated_at=now)
+                    landing_page_available=False, external_enabled=False,
+                    verified=False, published=True, sort_order=index, updated_at=now)
             for index, (slug, name, domain, destination) in enumerate(INITIAL_PRODUCTS)
         ])
 
@@ -153,12 +153,23 @@ def view(row: Product) -> ProductView:
     return ProductView.model_validate(row, from_attributes=True)
 
 
+def public_view(row: Product) -> ProductView:
+    product = view(row)
+    if product.verified:
+        return product
+    return product.model_copy(update={
+        "destination_url": None,
+        "external_enabled": False,
+        "landing_page_available": False,
+    })
+
+
 @router.get("/products", response_model=ProductPage)
 def list_products() -> ProductPage:
     query = select(Product).where(Product.published.is_(True), Product.archived.is_(False)).order_by(Product.sort_order, Product.name)
     try:
         with Session(inquiries.engine) as session:
-            return ProductPage(items=[view(row) for row in session.scalars(query).all()])
+            return ProductPage(items=[public_view(row) for row in session.scalars(query).all()])
     except SQLAlchemyError:
         raise HTTPException(503, "Product registry is unavailable.") from None
 
@@ -170,7 +181,7 @@ def get_product(slug: Slug) -> ProductView:
             row = session.get(Product, slug)
             if row is None or not row.published or row.archived:
                 raise HTTPException(404, "Product not found.")
-            return view(row)
+            return public_view(row)
     except SQLAlchemyError:
         raise HTTPException(503, "Product registry is unavailable.") from None
 

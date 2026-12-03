@@ -9,6 +9,9 @@
 .contact-hero h1 { margin-block: .46rem .42rem; font-size: clamp(3rem, 5vw, 4.6rem); letter-spacing: -.052em; }
 .contact-hero h1 span { display: inline; color: #2f24e5; }
 .contact-hero-copy > p:last-child { max-width: 34rem; font-size: clamp(1.01rem, 1.52vw, 1.22rem); }
+.contact-hero-cta { display: inline-flex; align-items: center; gap: .65rem; margin-top: .85rem; padding: .68rem 1.05rem; border-radius: 999px; background: linear-gradient(135deg, #ff9a19, #ff7800); color: #17213a; font-size: .9rem; font-weight: 800; text-decoration: none; box-shadow: 0 8px 20px #ff890033; transition: transform .18s ease, box-shadow .18s ease; }
+.contact-hero-cta:hover { transform: translateY(-2px); box-shadow: 0 11px 24px #ff890044; }
+.contact-hero-cta:focus-visible { outline: 3px solid #154cff; outline-offset: 3px; }
 .contact-hero-art { position: absolute; z-index: -1; inset: 0 -4% 0 43%; }
 .contact-hero-art img { object-fit: cover; object-position: center 53%; mix-blend-mode: multiply; mask-image: linear-gradient(90deg, transparent, #000 27%), linear-gradient(#000 76%, transparent); mask-composite: intersect; }
 .contact-highlights { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 0; width: fit-content; margin: 1.65rem 0 0; padding: 0; list-style: none; }
@@ -26,6 +29,15 @@
 .contact-info::after { position: absolute; z-index: -1; content: ""; inset: auto -10% -4.5rem 39%; height: 7.5rem; border-radius: 75% 35% 0 0; transform: rotate(-8deg); background: linear-gradient(125deg, #efdcff, #cce5ff, #d5c6f8); }
 .contact-info h2, .contact-message h2 { font-size: clamp(1.35rem, 2.25vw, 1.85rem); letter-spacing: -.033em; }
 .contact-info h2::before { content: ""; display: block; width: 2.3rem; height: .26rem; margin-bottom: .55rem; border-radius: 8px; background: #ff8900; }
+.contact-hq-eyebrow { margin: .55rem 0 1rem; color: #315887; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.contact-hq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.contact-hq-card { position: relative; display: grid; grid-template-columns: 2.7rem minmax(0, 1fr); align-items: center; gap: .7rem; min-height: 6.1rem; padding: .75rem; border: 1px solid #d4e1f7; border-radius: 1rem; background: linear-gradient(145deg, #ffffff, #edf4ff); box-shadow: 0 7px 18px #16365f0d; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.contact-hq-card:hover { transform: translateY(-3px); border-color: #91b3ef; box-shadow: 0 13px 25px #16365f18; }
+.contact-hq-card:focus-within { outline: 3px solid #ffb45166; outline-offset: 2px; }
+.contact-hq-code { display: grid; place-items: center; width: 2.55rem; height: 2.55rem; border-radius: 50%; background: linear-gradient(135deg, #ff9300, #ff6a00); color: #fff; font-size: .75rem; font-weight: 900; letter-spacing: .04em; box-shadow: 0 6px 16px #ff790038; }
+.contact-hq-card p { margin: 0; color: #315887; font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+.contact-hq-card strong { display: block; margin-top: .12rem; color: #10284d; font-size: .96rem; }
+.contact-hq-card div > span { display: block; margin-top: .22rem; color: #58708f; font-size: .72rem; line-height: 1.35; }
 .contact-channels, .contact-details { display: grid; gap: .8rem; margin: 1.1rem 0 0; }
 .contact-channels a, .contact-details > div { display: grid; grid-template-columns: 2.65rem minmax(0, 1fr); align-items: center; gap: .75rem; text-decoration: none; }
 .contact-channels a > svg, .contact-details > div > span { display: grid; place-items: center; width: 2.55rem; height: 2.55rem; padding: .5rem; border-radius: .85rem; background: #e8f1ff; color: #1653f9; }
@@ -75,6 +87,7 @@
 }
 @media (max-width: 34rem) {
   .contact-shell { width: calc(100% - 2rem); }
+  .contact-hq-grid { grid-template-columns: 1fr; }
   .contact-field-grid { grid-template-columns: 1fr; }
   .contact-highlights li + li { border-left: 0; }
   .contact-highlights li { padding-inline: 0 .8rem; }

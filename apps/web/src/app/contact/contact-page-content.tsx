@@ -16,10 +16,9 @@ export async function ContactPageContent({ locale }: { locale: Locale }) {
     return title ? [{ icon, title, text: c(`contact.highlight.${index + 1}.text`) }] : [];
   });
   const contact = [
-    { icon: "pin", label: c("contact.label.location"), value: process.env.SHOLIT_CONTACT_LOCATION },
     { icon: "mail", label: c("contact.label.email"), value: sholitContact.email, scheme: "mailto:" },
-    { icon: "phone", label: c("contact.label.phone"), value: process.env.SHOLIT_CONTACT_PHONE, scheme: "tel:" },
-    { icon: "clock", label: c("contact.label.hours"), value: process.env.SHOLIT_CONTACT_HOURS },
+    { icon: "phone", label: c("contact.label.phone"), value: sholitContact.phone, scheme: "tel:" },
+    { icon: "clock", label: c("contact.label.hours"), value: sholitContact.hours },
   ].filter(({ label, value }) => label && value?.trim());
   const channels = [
     { icon: "mail", href: "#contact-message", index: 1 },
@@ -38,6 +37,7 @@ export async function ContactPageContent({ locale }: { locale: Locale }) {
             {c("contact.pill") && <p className="contact-pill"><HomeIcon name="message" />{c("contact.pill")}</p>}
             <h1 id="contact-title">{c("contact.title")} {c("contact.highlight") && <span>{c("contact.highlight")}</span>}</h1>
             {c("contact.lead") && <p>{c("contact.lead")}</p>}
+            {c("contact.form.title") && <Link className="contact-hero-cta" href="#contact-message">{c("contact.form.title")} <span aria-hidden="true">{"→"}</span></Link>}
           </div>
           <div className="contact-hero-art" aria-hidden="true"><Image src="/images/sholit-contact.webp" alt="" fill preload sizes="(max-width: 800px) 100vw, 58vw" /></div>
           {highlights.length > 0 && <ul className="contact-highlights">
@@ -50,9 +50,28 @@ export async function ContactPageContent({ locale }: { locale: Locale }) {
         <div className="contact-info-column">
           <section className="contact-info" aria-labelledby="contact-info-title">
             <h2 id="contact-info-title">{c("contact.info.title")}</h2>
+            {c("contact.hq.eyebrow") && <p className="contact-hq-eyebrow">{c("contact.hq.eyebrow")}</p>}
+            <div className="contact-hq-grid" aria-label={c("contact.hq.title") ?? undefined}>
+              <article className="contact-hq-card">
+                <span className="contact-hq-code" aria-hidden="true">US</span>
+                <div>
+                  <p>{c("contact.label.us.location")}</p>
+                  <strong>{sholitContact.usHeadquarters}</strong>
+                  <span>{c("contact.hq.us.text")}</span>
+                </div>
+              </article>
+              <article className="contact-hq-card">
+                <span className="contact-hq-code" aria-hidden="true">EU</span>
+                <div>
+                  <p>{c("contact.label.eu.location")}</p>
+                  <strong>{sholitContact.europeHeadquarters}</strong>
+                  <span>{c("contact.hq.eu.text")}</span>
+                </div>
+              </article>
+            </div>
             {contact.length > 0 && <dl className="contact-details">
               {contact.map(({ icon, label, value, scheme }) => (
-                <div key={icon}><span><HomeIcon name={icon} /></span><div><dt>{label}</dt><dd>{scheme ? <a href={scheme + value?.trim()}>{value}</a> : value}</dd></div></div>
+                <div key={String(label)}><span><HomeIcon name={icon} /></span><div><dt>{label}</dt><dd>{scheme ? <a href={scheme + value?.trim()}>{value}</a> : value}</dd></div></div>
               ))}
             </dl>}
             {channels.length > 0 && <div className="contact-channels">

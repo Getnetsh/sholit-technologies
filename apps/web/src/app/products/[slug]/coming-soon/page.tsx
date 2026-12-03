@@ -18,7 +18,7 @@ async function loadProduct(slug: string): Promise<Product | undefined> {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await loadProduct(slug);
-  if (!product) return {};
+  if (!product?.verified) return {};
   const image = slug === "yeneguday" ? undefined : productShareImage(slug);
   return {
     title: `${product.name} is coming soon | Sholit Technologies`,
@@ -33,7 +33,7 @@ export default async function ProductComingSoon({ params }: Props) {
   const { slug } = await params;
   const product = await loadProduct(slug);
   if (!product) notFound();
-  if (product.landing_page_available && product.destination_url) notFound();
+  if (!product.verified || (product.landing_page_available && product.destination_url)) notFound();
 
   const { description } = productText(product, "en");
   const icon = product.logo_url;

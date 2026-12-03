@@ -39,6 +39,7 @@ function ProjectCard({ entry, locale }: { entry: ContentEntry; locale: Locale })
   const am = locale === "am";
   const copy = text(entry, locale);
   const concept = entry.section === "concept";
+  const caseStudy = entry.section === "case_study";
   const image = projectImage(entry);
   const href = entry.link_url
     ? (/^https?:\/\//.test(entry.link_url) ? entry.link_url : localizedHref(entry.link_url, am))
@@ -51,7 +52,12 @@ function ProjectCard({ entry, locale }: { entry: ContentEntry; locale: Locale })
         {image ? <img src={image} alt="" loading="lazy" /> : <HomeIcon name={entry.icon ?? "code"} />}
       </div>
       <div className="projects-card-copy">
-        <p className="project-sector">{copy.sector ?? (concept ? (am ? "ምንቅስቃሴ" : "Concept") : (am ? "የታተመ ጉዳይ" : "Published case study"))}</p>
+        <p className={`project-kind project-kind-${concept ? "concept" : caseStudy ? "case-study" : "other"}`}>
+          {concept ? (am ? "ጽንሰ-ሐሳብ" : "Concept")
+            : caseStudy ? (am ? "የታተመ ጉዳይ" : "Published case study")
+              : (am ? "ፕሮጀክት" : "Project")}
+        </p>
+        {copy.sector && <p className="project-sector">{copy.sector}</p>}
         <h3>{copy.title}</h3>
         <ClampedText text={copy.summary} locale={locale} />
         {Boolean(entry.technologies?.length) && (
@@ -88,8 +94,9 @@ export async function ProjectsPageContent({ locale, searchParams }: {
     return (category === "all" || entry.categories?.includes(category)) &&
       (!needle || [copy.title, copy.summary, copy.sector, ...(entry.technologies ?? [])].join(" ").toLowerCase().includes(needle));
   });
-  const caseStudies = matching.filter((entry) => entry.section !== "concept");
+  const caseStudies = matching.filter((entry) => entry.section === "case_study");
   const concepts = matching.filter((entry) => entry.section === "concept");
+  const otherProjects = matching.filter((entry) => entry.section !== "case_study" && entry.section !== "concept");
   const capabilities = (["code", "chip", "rocket"] as const).flatMap((icon, index) => {
     const label = c(`projects.capability.${index + 1}`);
     return label ? [{ icon, label }] : [];
@@ -145,7 +152,21 @@ export async function ProjectsPageContent({ locale, searchParams }: {
         </div>}
         {concepts.length > 0 && <div>
           <h2 className="projects-concepts-title">{am ? "የጽንሰ-ሐሳብ ፖርትፎሊዮ" : "Concept portfolio"}</h2>
+          <p className="projects-section-note">
+            {am
+              ? "ለማሳያ የቀረቡ ሀሳቦች ናቸው፤ ከደንበኛ ጋር ተሠርተው የተጠናቀቁ ፕሮጀክቶች አይደሉም።"
+              : "Illustrative ideas—not commissioned client work or completed case studies."}
+          </p>
           <ul className="projects-grid">{concepts.map((entry) => <ProjectCard key={entry.slug} entry={entry} locale={locale} />)}</ul>
+        </div>}
+        {otherProjects.length > 0 && <div>
+          <h2 className="projects-concepts-title">{am ? "ሌሎች የታተሙ ፕሮጀክቶች" : "Other published projects"}</h2>
+          <p className="projects-section-note">
+            {am
+              ? "እነዚህ ፕሮጀክቶች እንደ የሥራ ምሳሌ ወይም ጽንሰ-ሐሳብ ገና አልተመደቡም።"
+              : "These projects have not been classified as a case study or a concept."}
+          </p>
+          <ul className="projects-grid">{otherProjects.map((entry) => <ProjectCard key={entry.slug} entry={entry} locale={locale} />)}</ul>
         </div>}
         {all && matching.length === 0 && <p className="projects-notice">{am ? "ከማጣሪያዎቹ ጋር የሚዛመዱ ፕሮጀክቶች አልተገኙም።" : "No projects match your filters."}</p>}
       </section>

@@ -39,6 +39,13 @@
 .about-facts li:nth-child(n+3) svg, .about-values li:nth-child(4) svg { color: #793dff; }
 .about-facts strong { font-size: clamp(1.35rem, 3vw, 2.1rem); line-height: 1.03; letter-spacing: -.035em; }
 .about-facts span, .about-values span { font-size: .83rem; font-weight: 650; }
+.about-engagement { margin-top: clamp(2rem, 5vw, 3.1rem); }
+.about-engagement-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.about-engagement-grid article { display: grid; grid-template-columns: 2.45rem minmax(0, 1fr); align-items: start; gap: .65rem; min-height: 8.5rem; padding: .85rem; border: 1px solid #dce6f4; border-radius: .85rem; background: linear-gradient(145deg, #fff, #f3f7fd); box-shadow: 0 3px 8px #101d4710; }
+.about-engagement-grid article > span { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: .65rem; background: #e7f0ff; color: #1554bd; }
+.about-engagement-grid svg { width: 1.35rem; height: 1.35rem; }
+.about-engagement-grid h3 { margin: .12rem 0 .35rem; color: #071333; font-size: .92rem; line-height: 1.15; }
+.about-engagement-grid p { color: #536985; font-size: .78rem; line-height: 1.42; }
 .about-values { margin-top: clamp(2rem, 5vw, 3.1rem); margin-bottom: 2.4rem; }
 .about-section-title { margin-bottom: 1.05rem; text-align: center; }
 .about-section-title h2 { margin-block: .18rem .35rem; }
@@ -58,6 +65,7 @@
 
 @media (max-width: 64rem) {
   .about-values ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .about-engagement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 46rem) {
   .about-shell { width: calc(100% - 2rem); }
@@ -66,6 +74,8 @@
   .about-desktop-break { display: none; }
   .about-principles { grid-template-columns: 1fr; gap: .8rem; }
   .about-facts, .about-values ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-engagement-grid { grid-template-columns: 1fr; }
+  .about-engagement-grid article { min-height: 0; gap: .55rem; padding: .7rem; }
   .about-cta-art { min-height: 11rem; }
   .about-cta-art img { mask-image: linear-gradient(#000 60%, transparent); }
 }

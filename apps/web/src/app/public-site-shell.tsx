@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { HomeTheme } from "./home-theme";
@@ -11,6 +12,7 @@ import { MobileNavigation } from "./mobile-navigation";
 import { DesktopNavigation } from "./desktop-navigation";
 import { isAmharicPath, localizedHref, languageDestination } from "./navigation-links";
 import { sholitContact } from "./site-contact";
+import { applyThemePreference, readThemePreference } from "./site-preferences";
 
 export default function PublicSiteShell({
   children,
@@ -20,6 +22,19 @@ export default function PublicSiteShell({
   copy: Record<"en" | "am", Record<string, string | null>>;
 }) {
   const pathname = usePathname();
+
+  useEffect(() => {
+    applyThemePreference(readThemePreference());
+    const updateDevice = () => {
+      const width = window.innerWidth;
+      const device = width <= 640 ? "mobile" : width <= 1024 ? "tablet" : "desktop";
+      document.documentElement.dataset.device = device;
+      document.documentElement.dataset.pointer = window.matchMedia("(pointer: coarse)").matches ? "touch" : "mouse";
+    };
+    updateDevice();
+    window.addEventListener("resize", updateDevice);
+    return () => window.removeEventListener("resize", updateDevice);
+  }, []);
 
   const isAdmin =
     pathname === "/admin" ||
@@ -43,7 +58,7 @@ export default function PublicSiteShell({
   return (
     <>
         <header className="site-header" lang={am ? "am" : "en"}>
-          <div className="shell header-inner">
+          <div className="shell header-inner d-flex align-items-center">
             <Link className="wordmark" href={href("/")} aria-label={t("Sholit Technologies PLC home", "የሾሊት ቴክኖሎጂስ መነሻ ገጽ")}>
               <BrandMark />
               <span>Sholit<span className="brand-detail">Technologies PLC</span>{text["header.tagline"] && <span className="brand-tagline">{text["header.tagline"]}</span>}</span>
@@ -73,7 +88,7 @@ export default function PublicSiteShell({
               {text["header.cta"] && <Link className="header-project" href={href("/request-a-project")}>{text["header.cta"]} <span aria-hidden="true">{"\u2192"}</span></Link>}
             </div>
             <nav aria-label={t("Explore Sholit services", "የሾሊት አገልግሎቶችን ያስሱ")}>{text["footer.explore"] && <h2>{text["footer.explore"]}</h2>}
-              <Link href={href("/products")}>{t("Products", "ምርቶች")}</Link><Link href={href("/services")}>{t("Services", "አገልግሎቶች")}</Link><Link href={href("/solutions")}>{t("Solutions", "መፍትሔዎች")}</Link>
+              <Link href={href("/services")}>{t("Services", "አገልግሎቶች")}</Link><Link href={href("/solutions")}>{t("Solutions", "መፍትሔዎች")}</Link>
               <Link href={href("/projects")}>{t("Projects", "ፕሮጀክቶች")}</Link><Link href={href("/insights")}>{t("Blog & Insights", "ጽሑፎችና ማስተዋሎች")}</Link>
             </nav>
             <nav aria-label={t("Company links", "የድርጅቱ አገናኞች")}>{text["footer.company"] && <h2>{text["footer.company"]}</h2>}
@@ -83,9 +98,10 @@ export default function PublicSiteShell({
             <nav aria-label={t("Get in touch", "ያግኙን")}>{text["footer.contact"] && <h2>{text["footer.contact"]}</h2>}
               <Link href={href("/contact")}>{t("Contact", "መገናኛ")}</Link><Link href={am ? "/assistant?lang=am" : "/assistant"}>{t("Sholit Assistant", "የሾሊት ረዳት")}</Link>
               <a href={`mailto:${sholitContact.email}`}>{sholitContact.email}</a>
-              {am
-                ? <Link href={languageDestination(pathname, false)} hrefLang="en" lang="en">English</Link>
-                : <Link href={languageDestination(pathname, true)} hrefLang="am" lang="am">{"\u12a0\u121b\u122d\u129b"}</Link>}
+              <div className="footer-offices" aria-label={t("Headquarters", "ዋና ቢሮዎች")}>
+                <span><strong>HQ</strong> USA &amp; Europe</span>
+              </div>
+              {am && <Link href={languageDestination(pathname, false)} hrefLang="en" lang="en">English</Link>}
             </nav>
           </div>
         </footer>

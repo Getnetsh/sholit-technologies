@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ShareProductButton } from "./products/share-product-button";
 import { ClampedText } from "./clamped-text";
+import type { ProductStatusKey } from "./products/product-display";
 
 type ProductCarouselItem = {
   slug: string; name: string; description: string; category?: string;
   icon?: string; shareImage?: string; background?: string; status: string;
+  statusKey: ProductStatusKey;
   detailPath: string; actionPath?: string; actionLabel?: string;
   external: boolean; sharePath: string; shareAllowed: boolean; locale: "en" | "am";
 };
@@ -110,7 +112,7 @@ export function ProductCarousel({ products, locale }: { products: ProductCarouse
           {product.shareImage && <img className="product-showcase-image" src={product.shareImage} alt="" loading="lazy" />}
           <span className="product-showcase-shade" aria-hidden="true" />
           <span className="product-icon-frame">{product.icon ? <img className="product-icon" src={product.icon} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}</span>
-          <span className="product-state">{product.status}</span>
+          <span className={`product-state product-status-${product.statusKey}`}>{product.status}</span>
         </Link>
         <div className="product-showcase-card-content">
           {product.category && <p className="customer-category">{product.category}</p>}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" fill="none">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#397eaa" stroke-opacity=".12" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="grid-fade" cx="360" cy="260" r="470" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".42"/>
+      <stop offset=".72" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="grid-mask">
+      <rect width="720" height="520" fill="url(#grid-fade)"/>
+    </mask>
+    <radialGradient id="globe" cx="0" cy="0" r="1" gradientTransform="matrix(250 210 -210 250 280 150)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8F7FF"/>
+      <stop offset="1" stop-color="#78B8E8"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="290" x2="425" y1="190" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#168FE0"/>
+      <stop offset="1" stop-color="#064B91"/>
+    </linearGradient>
+    <filter id="shadow" x="90" y="0" width="540" height="520" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <clipPath id="globe-clip">
+      <circle cx="360" cy="260" r="214"/>
+    </clipPath>
+  </defs>
+  <rect width="720" height="520" fill="url(#grid)" mask="url(#grid-mask)"/>
+  <circle cx="360" cy="260" r="214" fill="#0876C6" filter="url(#shadow)" opacity=".15"/>
+  <circle cx="360" cy="260" r="214" fill="url(#globe)" stroke="#66ADDB" stroke-width="3"/>
+  <g clip-path="url(#globe-clip)" stroke="#197DB8" stroke-linecap="round" stroke-opacity=".26" stroke-width="2">
+    <path d="M146 260h428"/>
+    <path d="M165 180c108 56 282 56 390 0"/>
+    <path d="M165 340c108-56 282-56 390 0"/>
+    <path d="M360 46c-105 83-105 345 0 428"/>
+    <path d="M360 46c105 83 105 345 0 428"/>
+  </g>
+  <ellipse cx="360" cy="260" rx="280" ry="86" stroke="#FF970F" stroke-linecap="round" stroke-width="7" transform="rotate(-13 360 260)"/>
+  <text x="360" y="314" fill="url(#mark)" font-family="Arial,sans-serif" font-size="168" font-weight="800" text-anchor="middle">S</text>
+  <circle cx="106" cy="319" r="7" fill="#FF970F"/>
+  <circle cx="608" cy="193" r="7" fill="#19A7E0"/>
+</svg>
