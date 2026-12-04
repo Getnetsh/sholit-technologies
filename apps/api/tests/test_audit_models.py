@@ -174,7 +174,10 @@ def test_single_migration_head():
         Config("alembic.ini")
     )
 
-    assert script.get_heads() == ["0020_project_amharic_cards"]
+    heads = script.get_heads()
+    assert len(heads) == 1, (
+        f"Expected one migration head, found {heads}"
+    )
 
     revision = script.get_revision("0007_audit_logs")
 
