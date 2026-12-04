@@ -54,6 +54,9 @@ def test_concept_projects_are_seeded_once_and_editable_like_any_project(monkeypa
     timetable = projects[0]
     assert timetable.section == "concept" and timetable.icon == "calendar" and timetable.card_color == "ocean"
     assert timetable.categories == ["web", "enterprise"] and timetable.link_url == "/services/custom-software"
+    assert timetable.title_am == "የጊዜ ሰሌዳ አዘጋጅ"
+    assert timetable.summary_am and timetable.card_label_am == "ትምህርት"
+    assert timetable.link_label_am == "ተዛማጅ አገልግሎትን ያስሱ"
 
     edited = content.EntryInput(**{**timetable.model_dump(exclude={"slug", "kind", "updated_at"}),
                                    "title": "Campus Scheduler", "icon": "clock", "card_background": "#224466",
@@ -73,6 +76,35 @@ def test_concept_projects_are_seeded_once_and_editable_like_any_project(monkeypa
                 {"image_url": "/../secret"}, {"card_background": "blue"}, {"section": "other"}):
         with pytest.raises(ValueError):
             content.EntryInput(title="x", summary="x", body="x", **bad)
+    engine.dispose()
+
+
+def test_concept_card_translations_backfill_without_overwriting_admin_edits(monkeypatch):
+    engine = create_engine("sqlite://")
+    monkeypatch.setattr(inquiries, "engine", engine)
+    inquiries.initialize_local_database()
+
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "UPDATE content_entries SET title_am = NULL, summary_am = NULL, card_label_am = NULL, link_label_am = NULL "
+            "WHERE kind = 'projects' AND section = 'concept'"
+        )
+        connection.exec_driver_sql(
+            "UPDATE content_entries SET title_am = ? WHERE kind = 'projects' AND slug = ?",
+            ("የተስተካከለ ርዕስ", "timetable-generator"),
+        )
+        connection.exec_driver_sql(
+            "DELETE FROM sholit_data_migrations WHERE revision = ?",
+            ("0020_project_amharic_cards",),
+        )
+
+    inquiries.initialize_local_database()
+    timetable = content.public_entry("projects", "timetable-generator")
+    addisgo = content.public_entry("projects", "addisgo-platform")
+    assert timetable.title_am == "የተስተካከለ ርዕስ"
+    assert timetable.summary_am and timetable.card_label_am and timetable.link_label_am
+    assert addisgo.title_am == "አዲስጎ መድረክ"
+    assert addisgo.summary_am and addisgo.card_label_am and addisgo.link_label_am
     engine.dispose()
 
 

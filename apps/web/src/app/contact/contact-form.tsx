@@ -41,8 +41,11 @@ export function ContactForm({ locale = "en" }: { locale?: Locale }) {
       </label>
       <label>{t.subject} <em aria-hidden="true">*</em><input name="subject" placeholder={t.subjectPlaceholder} required maxLength={160} /></label>
       <label>{t.message} <em aria-hidden="true">*</em>
-        <textarea name="message" placeholder={t.messagePlaceholder} rows={4} minLength={10} maxLength={MESSAGE_LIMIT} required onChange={(event) => setLength(event.target.value.length)} aria-describedby="contact-character-count" />
-        <span className="contact-counter" id="contact-character-count">{length} / {MESSAGE_LIMIT}</span>
+        <textarea name="message" placeholder={t.messagePlaceholder} rows={4} minLength={10} maxLength={MESSAGE_LIMIT} required onChange={(event) => setLength(event.target.value.length)} aria-describedby="contact-message-minimum contact-character-count" />
+        <span className="contact-message-meta">
+          <span className="contact-message-hint" id="contact-message-minimum">{t.messageMinimum}</span>
+          <span className="contact-counter" id="contact-character-count">{length} / {MESSAGE_LIMIT}</span>
+        </span>
       </label>
       <div className="contact-consent">
         <label><input name="consent" type="checkbox" required />{t.contactConsent}</label>

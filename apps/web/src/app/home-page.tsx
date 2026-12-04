@@ -14,6 +14,7 @@ const featured = [["custom-software", "code"], ["artificial-intelligence", "chip
 
 // Icons for the homepage concept tiles; their text is edited under Site content.
 const homeConceptIcons = ["calendar", "bus", "chip", "heart", "growth", "cart"];
+const trustIcons = ["vision", "layers", "shield", "eye"];
 
 export async function HomePage({ locale }: { locale: Locale }) {
   const c = await siteCopy(locale);
@@ -33,6 +34,13 @@ export async function HomePage({ locale }: { locale: Locale }) {
     const title = c(`delivery.${index + 1}.title`);
     return title ? [{ title, text: c(`delivery.${index + 1}.text`) }] : [];
   });
+  const trustPoints = Array.from({ length: trustIcons.length }, (_, index) => ({
+    title: c(`home.trust.${index + 1}.title`),
+    text: c(`home.trust.${index + 1}.text`),
+    icon: trustIcons[index],
+  })).filter((point): point is { title: string; text: string | null; icon: string } => Boolean(point.title));
+  const trustTitle = c("home.trust.title");
+  const trustEyebrow = c("home.trust.eyebrow");
   const vision = c("home.about.vision.title");
   const mission = c("home.about.mission.title");
 
@@ -65,6 +73,25 @@ export async function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
+      {trustTitle && trustPoints.length > 0 && <section className="mockup-trust" aria-labelledby="trust-title">
+        <div className="mockup-shell">
+          <div className="mockup-trust-heading">
+            <div>
+              {trustEyebrow && <p className="mockup-eyebrow">{trustEyebrow}</p>}
+              <h2 id="trust-title">{trustTitle}</h2>
+            </div>
+          </div>
+          <ul className="mockup-trust-grid">
+            {trustPoints.map(({ title, text, icon }) => (
+              <li key={title}>
+                <span><HomeIcon name={icon} /></span>
+                <div><h3>{title}</h3>{text && <p>{text}</p>}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>}
+
       {services.length > 0 && <section className="mockup-services" id="services" aria-labelledby="services-title">
         <div className="mockup-shell">
           <div className="mockup-services-heading">
@@ -83,6 +110,9 @@ export async function HomePage({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
+          {c("home.services.link") && <div className="mockup-services-footer">
+            <Link className="customer-text-link" href={href("/services")}>{c("home.services.link")} {arrow}</Link>
+          </div>}
         </div>
       </section>}
 

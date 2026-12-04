@@ -13,6 +13,8 @@ const initials = (name: string) => name.split(/\s+/).map((part) => part[0]).join
 const founderDisplayNames: Readonly<Record<string, string>> = {
   "Zinaw Shiferaw": "Zinaw.S",
   "Getnet Shiferaw": "Getnet.S",
+  "Belay S.": "Belay.S",
+  "Tadess S.": "Tadess.S",
 };
 
 /** English founder names give stable monogram initials in both languages. */
@@ -134,11 +136,10 @@ export async function AboutPageContent({ locale }: { locale: Locale }) {
       {team.length > 0 && <section className="about-leadership" id="founders" aria-labelledby="about-leadership-title">
         <div className="about-shell">
           <div className="about-section-title">
-            {c("about.leadership.eyebrow") && <p className="about-eyebrow">{c("about.leadership.eyebrow")}</p>}
             <h2 id="about-leadership-title">{c("about.leadership.title")}</h2>
-            {c("about.leadership.intro") && <p>{c("about.leadership.intro")}</p>}
+            {c("about.leadership.scrollHint") && <p className="about-founder-scroll-hint">{c("about.leadership.scrollHint")}</p>}
           </div>
-          <div className="about-founders">
+          <div className="about-founders" role="region" aria-label={locale === "am" ? "የመሥራቾች መገለጫዎች" : "Founder profiles"} tabIndex={0}>
             {team.map(({ name, role, initials: monogram, image }) => (
               <article className="about-founder-card" key={name}>
                 {image ? (

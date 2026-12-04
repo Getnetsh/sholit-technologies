@@ -14,11 +14,9 @@
 .projects-copy > p:last-of-type { max-width: 38rem; font-size: clamp(.99rem, 1.35vw, 1.13rem); }
 .projects-art { position: absolute; z-index: -1; inset: 0 -2% 0 47%; }
 .projects-art img { object-fit: cover; object-position: center 52%; mix-blend-mode: multiply; mask-image: radial-gradient(ellipse 73% 72% at 54% 51%, #000 64%, transparent 98%); }
-.projects-capabilities { display: flex; flex-wrap: wrap; gap: .8rem 0; margin: 1.4rem 0 0; padding: 0; list-style: none; }
-.projects-capabilities li { display: flex; align-items: center; gap: .7rem; padding-inline: clamp(.5rem, 2vw, 1.6rem); font-size: .88rem; font-weight: 700; }
-.projects-capabilities li:first-child { padding-left: 0; }
-.projects-capabilities li + li { border-left: 1px solid #bac5e3; }
-.projects-capabilities svg { width: 2rem; height: 2rem; color: #154cff; }
+.projects-capabilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
+.projects-capabilities li { display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .5rem .6rem; border: 1px solid #8da7ce66; border-radius: .75rem; background: #0a214399; font-size: .8rem; font-weight: 700; line-height: 1.2; }
+.projects-capabilities svg { flex: 0 0 auto; width: 1.55rem; height: 1.55rem; color: #4bbcff; }
 
 .projects-list { padding-block: 1rem 2.5rem; }
 .projects-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .8rem 1.35rem; margin-bottom: 1rem; }
@@ -35,7 +33,8 @@
 .projects-results a { color: #0646ed; }
 .projects-notice { color: #415475; margin-bottom: .7rem; }
 .projects-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
-.projects-card { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: clamp(.65rem, 1.5vw, 1.25rem); min-height: 12.6rem; padding: .7rem; border: 1px solid #e0eafe; border-radius: 1rem; background: #fff; box-shadow: 0 3px 9px #17386b17; }
+.projects-card { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: clamp(.65rem, 1.5vw, 1.25rem); min-height: 12.6rem; padding: .7rem; border: 1px solid #e0eafe; border-radius: 1rem; background: #fff; box-shadow: 0 3px 9px #17386b17; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.projects-card:hover, .projects-card:focus-within { border-color: #8ba9d7; box-shadow: 0 12px 26px #17386b24; transform: translateY(-2px); }
 .project-tile { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; min-height: 9.5rem; border-radius: .73rem; background: radial-gradient(circle at 22% 6%, #249eff, transparent 60%), linear-gradient(145deg, #2144b7, #081946); color: #fff; }
 .project-tile::before { content: ""; position: absolute; z-index: -1; inset: 0; background: repeating-linear-gradient(0deg, #fff0 0 17px, #c9e0ff45 18px 19px), repeating-linear-gradient(90deg, #fff0 0 17px, #c9e0ff45 18px 19px); mask-image: linear-gradient(135deg, #000, #0000 83%); }
 .project-tile svg { width: 55%; aspect-ratio: 1; padding: 11%; border: 1px solid #b8dbff9c; border-radius: 27%; background: #659bff36; box-shadow: 0 0 38px #87bcff78; transform: rotate(-9deg); }
@@ -66,6 +65,7 @@
   .projects-copy { width: 100%; }
   .projects-art { position: relative; inset: auto; min-height: clamp(10rem, 57vw, 22rem); }
   .projects-art img { object-fit: contain; }
+  .projects-capabilities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 37rem) {
   .projects-shell { width: calc(100% - 2rem); }
@@ -75,8 +75,8 @@
   .projects-filters a { flex: 0 0 auto; scroll-snap-align: start; }
   .projects-search { width: 100%; }
   .projects-card { min-height: 11rem; }
-  .projects-capabilities svg { width: 1.35rem; height: 1.35rem; }
-  .projects-capabilities li { font-size: .78rem; padding-inline: .45rem; }
+  .projects-capabilities svg { width: 1.2rem; height: 1.2rem; }
+  .projects-capabilities li { gap: .4rem; padding: .45rem; font-size: .74rem; }
 }
 .project-tile-picture { padding: 0; }
 .project-tile-picture::before { display: none; }

@@ -96,11 +96,18 @@
 
 /* Responsive founder cards using editable CMS profiles. */
 .about-founders {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: .2rem;
+  scrollbar-color: #718bd0 #dce5f7;
+  scrollbar-width: thin;
   gap: 1.1rem;
-  width: min(100%, 52rem);
+  width: min(100%, 76rem);
   margin-inline: auto;
+  padding: .35rem .2rem .95rem;
 }
 
 .about-page .about-founders .about-founder-card {
@@ -113,21 +120,24 @@
   justify-items: start;
   gap: 1rem;
   min-width: 0;
+  flex: 0 0 calc((100% - 2.2rem) / 3);
   min-height: 9rem;
   padding: 1.25rem;
-  border: 1px solid var(--surface-line);
-  border-radius: 1.25rem;
-  background: var(--surface);
+  scroll-snap-align: start;
+  border: 1px solid #dce5f7;
+  border-radius: 1.35rem;
+  background: linear-gradient(145deg, #fff 0%, #f6f9ff 68%, #f1edff 100%);
   color: var(--surface-text);
   text-align: left;
-  box-shadow: 0 .6rem 1.8rem #10284b12;
+  box-shadow: 0 .7rem 1.8rem #10284b14;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .about-page .about-founders .about-founder-card::before {
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
-  height: .3rem;
+  height: .35rem;
   background: linear-gradient(90deg, #0874ff, #8952f5);
   content: "";
 }
@@ -137,17 +147,23 @@
   z-index: -1;
   top: -3.2rem;
   right: -2.6rem;
-  width: 7rem;
+  width: 9rem;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, #7d9fff20, transparent 70%);
+  background: radial-gradient(circle, #7d9fff2b, transparent 70%);
   content: "";
+}
+
+.about-page .about-founders .about-founder-card:hover {
+  transform: translateY(-3px);
+  border-color: #b7c8f5;
+  box-shadow: 0 1rem 2rem #10284b20;
 }
 
 .about-page .about-founder-photo {
   display: grid;
   place-items: center;
-  width: 6.5rem;
+  width: 6.25rem;
   aspect-ratio: 1;
   padding: .2rem;
   border-radius: 50%;
@@ -174,12 +190,19 @@
   align-items: center;
   margin: 0;
   padding: .35rem .7rem;
-  border: 1px solid var(--surface-line);
+  border: 1px solid #d8e3f7;
   border-radius: 999px;
-  color: var(--surface-text);
+  background: #edf3ff;
+  color: #23406f;
   font-size: .78rem;
   font-weight: 750;
   line-height: 1.2;
+}
+
+.about-page .about-founder-photo .about-monogram {
+  border: 3px solid var(--surface);
+  background: linear-gradient(145deg, #e5efff, #ece5ff);
+  color: #234b9a;
 }
 
 .about-page .about-founder-photo .about-monogram {
@@ -197,6 +220,45 @@
 .about-page .about-leadership .about-section-title > p:not(.about-eyebrow) {
   margin-top: .35rem;
   font-size: .98rem;
+}
+
+.about-founder-scroll-hint {
+  margin-top: .35rem;
+  font-size: .82rem;
+  font-weight: 650;
+  opacity: .8;
+}
+
+.about-founder-scroll-hint::after {
+  content: " →";
+  display: inline-block;
+  animation: founder-hint-nudge 1.4s ease-in-out infinite;
+}
+
+.about-founders:focus-visible {
+  outline: 2px solid #6fa7ff;
+  outline-offset: 3px;
+  border-radius: .8rem;
+}
+
+@keyframes founder-card-enter {
+  from { opacity: 0; translate: 0 .75rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes founder-hint-nudge {
+  50% { translate: .25rem 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-page .about-leadership .about-section-title,
+  .about-page .about-founders .about-founder-card {
+    animation: founder-card-enter .5s ease both;
+  }
+
+  .about-page .about-founders .about-founder-card:nth-child(2) { animation-delay: 80ms; }
+  .about-page .about-founders .about-founder-card:nth-child(3) { animation-delay: 160ms; }
+  .about-page .about-founders .about-founder-card:nth-child(4) { animation-delay: 240ms; }
 }
 
 .founder-grid h2 {
@@ -227,8 +289,17 @@
 
 @media (max-width: 46rem) {
   .about-founders {
-    grid-template-columns: 1fr;
-    max-width: 27rem;
+    max-width: 100%;
+  }
+
+  .about-page .about-founders .about-founder-card {
+    flex-basis: min(27rem, 84vw);
+  }
+}
+
+@media (max-width: 64rem) and (min-width: 46.01rem) {
+  .about-page .about-founders .about-founder-card {
+    flex-basis: calc((100% - 1.1rem) / 2);
   }
 }
 
@@ -242,4 +313,14 @@
   .about-page .about-founder-photo {
     width: 5rem;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page .about-leadership .about-section-title,
+  .about-page .about-founders .about-founder-card,
+  .about-founder-scroll-hint::after {
+    animation: none;
+  }
+
+  .about-page .about-founders .about-founder-card { transition: none; }
 }

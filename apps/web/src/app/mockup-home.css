@@ -81,6 +81,10 @@ html:not(.site-light) .mockup-tech-tile { border-color: #3c648b; background: lin
 .mockup-service-grid h3 { margin: .04rem 0 .35rem; font-size: .91rem; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; }
 .mockup-service-grid p { font-size: .79rem; line-height: 1.25; }
 .mockup-service-arrow { align-self: center; font-size: 1rem; }
+.mockup-services-footer { display: flex; justify-content: center; margin-top: 1rem; }
+.mockup-services-footer a { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none; }
+.mockup-services-footer a span { transition: transform .18s ease; }
+.mockup-services-footer a:hover span { transform: translateX(3px); }
 
 .mockup-about { padding-block: 1.3rem; color: #071333; background: linear-gradient(105deg, #edf5ff, #f8fbff 72%, #e7f1ff); border-block: 1px solid #d5e3f3; }
 .mockup-about-inner { display: grid; grid-template-columns: 1fr 1.28fr .95fr; align-items: center; gap: clamp(1rem, 3vw, 3.4rem); }

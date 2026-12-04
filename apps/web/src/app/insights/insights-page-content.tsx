@@ -6,7 +6,7 @@ import { HomeIcon } from "../home-icon";
 import { localizedHref } from "../navigation-links";
 import { siteCopy } from "../site-copy-server";
 import type { Locale } from "../site-copy";
-import { guides, topicFor, topics } from "./guides";
+import { guideText, guides, topicFor, topics } from "./guides";
 import "./insights.css";
 
 const topicNames = {
@@ -45,10 +45,13 @@ export async function InsightsPageContent({ locale, searchParams }: {
     : null;
   const published = response?.ok ? await response.json() as ContentPage : undefined;
   const feature = !selectedKey && !query && page === 1 ? guides[0] : undefined;
-  const matching = page === 1 ? guides.filter((guide) =>
-    (!selectedKey || selectedKey === guide.topic) && guide !== feature &&
-    (!query || `${guide.title} ${guide.summary} ${topicFor(guide)[1]}`.toLowerCase().includes(query.toLowerCase())),
-  ) : [];
+  const matching = page === 1 ? guides.filter((guide) => {
+    const [, englishLabel] = topicFor(guide);
+    const label = topicNames[locale].find(([key]) => key === guide.topic)?.[1] ?? englishLabel;
+    const searchableText = `${guide.title} ${guide.summary} ${guide.am.title} ${guide.am.summary} ${englishLabel} ${label}`;
+    return (!selectedKey || selectedKey === guide.topic) && guide !== feature &&
+      (!query || searchableText.toLowerCase().includes(query.toLowerCase()));
+  }) : [];
   const highlights = (["book", "growth", "code"] as const).flatMap((icon, index) => {
     const label = c(`insights.highlight.${index + 1}`);
     return label ? [{ icon, label }] : [];
@@ -79,12 +82,12 @@ export async function InsightsPageContent({ locale, searchParams }: {
       <div className="insights-shell insights-layout">
         <section className="insights-articles" id="article-list" aria-label={am ? "ጽሑፎች" : "Articles"}>
           {feature && (
-            <article className="insights-feature">
+            <article className="insights-feature" lang={locale}>
               <div className="insights-tile insights-tile-ai insights-feature-tile" aria-hidden="true"><span>{am ? "ተለይቶ የቀረበ ጽሑፍ" : "Featured Article"}</span><HomeIcon name="chip" /></div>
               <div className="insights-feature-copy">
-                <p className="insights-topic">{selectedKey ? topicNames[locale].find(([key]) => key === selectedKey)?.[1] : topicFor(feature)[1]}</p>
-                <h2>{feature.title}</h2>
-                <p>{feature.summary}</p>
+                <p className="insights-topic">{topicNames[locale].find(([key]) => key === feature.topic)?.[1] ?? topicFor(feature)[1]}</p>
+                <h2>{guideText(feature, locale).title}</h2>
+                <p>{guideText(feature, locale).summary}</p>
                 <Link className="insights-button" href={localizedHref(`/insights/guides/${feature.slug}`, am)}>{am ? "ሙሉ ጽሑፍ ያንብቡ" : "Read Full Article"} <span aria-hidden="true">→</span></Link>
               </div>
             </article>
@@ -117,12 +120,13 @@ export async function InsightsPageContent({ locale, searchParams }: {
                 {matching.map((guide) => {
                   const [, englishLabel, icon] = topicFor(guide);
                   const label = topicNames[locale].find(([key]) => key === guide.topic)?.[1] ?? englishLabel;
+                  const text = guideText(guide, locale);
                   return (
                     <li key={guide.slug}>
-                      <article className="insights-card" lang={am ? "en" : "en"}>
+                      <article className="insights-card" lang={locale}>
                         <div className={`insights-tile insights-tile-${guide.topic}`} aria-hidden="true"><HomeIcon name={icon} /></div>
                         <div className="insights-card-copy">
-                          <p className="insights-topic">{label}</p><h3>{guide.title}</h3><p>{guide.summary}</p>
+                          <p className="insights-topic">{label}</p><h3>{text.title}</h3><p>{text.summary}</p>
                           <Link href={localizedHref(`/insights/guides/${guide.slug}`, am)}>{am ? "ተጨማሪ ያንብቡ" : "Read More"} <span aria-hidden="true">→</span></Link>
                         </div>
                       </article>

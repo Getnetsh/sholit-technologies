@@ -216,7 +216,7 @@ class PasswordChange(BaseModel):
 @router.post("/login", response_model=LoginResult)
 def login(request: LoginRequest, response: Response) -> LoginResult:
     response.headers["Cache-Control"] = "no-store"
-    failed = HTTPException(401, "Sign-in failed. Check your email and password.")
+    failed = HTTPException(401, "Sign-in failed. Check your work email and current password. For security, we can't identify which credential was incorrect. Use your account's password recovery option if needed.")
     try:
         email = normalize_email(request.email)
     except ValueError:
