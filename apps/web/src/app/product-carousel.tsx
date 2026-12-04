@@ -111,7 +111,7 @@ export function ProductCarousel({ products, locale }: { products: ProductCarouse
         <Link className="product-showcase-art" href={product.detailPath} style={product.background && /^#[0-9a-fA-F]{6}$/.test(product.background) ? { background: product.background } : undefined} aria-label={`${product.name} ${am ? "ዝርዝር" : "overview"}`}>
           {product.shareImage && <img className="product-showcase-image" src={product.shareImage} alt="" loading="lazy" />}
           <span className="product-showcase-shade" aria-hidden="true" />
-          <span className="product-icon-frame">{product.icon ? <img className="product-icon" src={product.icon} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}</span>
+          {!product.shareImage && <span className="product-icon-frame">{product.icon ? <img className="product-icon" src={product.icon} alt="" /> : <span className="product-monogram">{product.name.slice(0, 1)}</span>}</span>}
           <span className={`product-state product-status-${product.statusKey}`}>{product.status}</span>
         </Link>
         <div className="product-showcase-card-content">

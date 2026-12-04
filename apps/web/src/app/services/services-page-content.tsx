@@ -21,6 +21,7 @@ export async function ServicesPageContent({ locale, q }: { locale: Locale; q?: s
   };
   const featured = servicesFeaturedSlugs.flatMap(card);
   const additional = servicesAdditionalSlugs.flatMap(card);
+  const allServices = [...featured, ...additional];
   const steps = deliveryStepDefaults.flatMap((_, index) => {
     const title = c(`delivery.${index + 1}.title`);
     return title ? [{ title, description: c(`delivery.${index + 1}.text`) }] : [];
@@ -28,10 +29,10 @@ export async function ServicesPageContent({ locale, q }: { locale: Locale; q?: s
   const query = typeof q === "string" ? q.trim().slice(0, 80) : "";
   const terms = query.toLowerCase().split(/\s+/);
   const results = query
-    ? [...featured, ...additional].filter(({ slug, title, description }) =>
+    ? allServices.filter(({ slug, title, description }) =>
       terms.every((term) => `${slug} ${title} ${description}`.toLowerCase().includes(term)),
     )
-    : featured;
+    : allServices;
   const benefits = [["bolt", c("services.benefit.1")], ["shield", c("services.benefit.2")], ["layers", c("services.benefit.3")]].filter(([, text]) => text) as [string, string][];
 
   return (
@@ -53,34 +54,9 @@ export async function ServicesPageContent({ locale, q }: { locale: Locale; q?: s
             </ul>}
           </div>
           <div className="services-art" aria-hidden="true">
-            <Image src="/images/sholit-services.webp" alt="" fill preload sizes="(max-width: 800px) 100vw, 48vw" />
-          </div>
-        </div>
-      </section>
-
-      <section className="services-sholgo" aria-labelledby="services-sholgo-title">
-        <div className="services-shell services-sholgo-inner">
-          <div className="services-sholgo-copy">
-            <p className="services-sholgo-eyebrow">
-              <Image src="/products/sholgo.svg" alt="" width={38} height={38} />
-              <span>{am ? "በቅርቡ ይመጣል" : "Coming soon"}</span>
-            </p>
-            <h2 id="services-sholgo-title">{am ? "ከSholGo ጋር ጉዞዎን ያቅዱ" : "Your next bus journey, made simpler"}</h2>
-            <p>{am
-              ? "የአውቶቡስ መነሻዎችን ያግኙ እና ጉዞዎን በአንድ ቦታ ያስተዳድሩ።"
-              : "Discover bus departures and manage your journeys, all in one place."}</p>
-            <div className="services-sholgo-actions">
-              <Link className="services-button" href={href("/products/sholgo")}>
-                {am ? "SholGoን ይመልከቱ" : "Explore SholGo"} <span aria-hidden="true">{"\u2192"}</span>
-              </Link>
-              <Link className="services-sholgo-updates" href={href("/products/sholgo/coming-soon")}>
-                {am ? "ዜና ይቀበሉ" : "Get updates"}
-              </Link>
+            <div className="services-art-image">
+              <Image src="/images/sholit-services.webp" alt="" fill preload sizes="(max-width: 800px) 100vw, 48vw" />
             </div>
-          </div>
-          <div className="services-sholgo-art">
-            <div className="services-sholgo-orbit" aria-hidden="true" />
-            <Image src="/products/sholgo-share.png" alt={am ? "SholGo አውቶቡስ" : "A SholGo bus"} fill sizes="(max-width: 800px) 100vw, 48vw" />
           </div>
         </div>
       </section>
@@ -107,10 +83,34 @@ export async function ServicesPageContent({ locale, q }: { locale: Locale; q?: s
             </li>
           ))}
         </ul>
-        {!query && additional.length > 0 && <nav className="services-additional" aria-label={am ? "ተጨማሪ አገልግሎቶች" : "Additional services"}>
-          {additional.map(({ slug, title }) => <Link key={slug} href={href(`/services/${slug}`)}>{title} <span aria-hidden="true">{"\u2192"}</span></Link>)}
-        </nav>}
       </section>
+
+      {!query && <section className="services-sholgo" aria-labelledby="services-sholgo-title">
+        <div className="services-shell services-sholgo-inner">
+          <div className="services-sholgo-copy">
+            <p className="services-sholgo-eyebrow">
+              <Image src="/products/sholgo.svg" alt="" width={38} height={38} />
+              <span>{am ? "በቅርቡ ይመጣል" : "Coming soon"}</span>
+            </p>
+            <h2 id="services-sholgo-title">{am ? "ከSholGo ጋር ጉዞዎን ያቅዱ" : "Your next bus journey, made simpler"}</h2>
+            <p>{am
+              ? "የአውቶቡስ መነሻዎችን ያግኙ እና ጉዞዎን በአንድ ቦታ ያስተዳድሩ።"
+              : "Discover bus departures and manage your journeys, all in one place."}</p>
+            <div className="services-sholgo-actions">
+              <Link className="services-button" href={href("/products/sholgo")}>
+                {am ? "SholGoን ይመልከቱ" : "Explore SholGo"} <span aria-hidden="true">{"\u2192"}</span>
+              </Link>
+              <Link className="services-sholgo-updates" href={href("/products/sholgo/coming-soon")}>
+                {am ? "ዜና ይቀበሉ" : "Get updates"}
+              </Link>
+            </div>
+          </div>
+          <div className="services-sholgo-art">
+            <div className="services-sholgo-orbit" aria-hidden="true" />
+            <Image src="/products/sholgo-share.png" alt={am ? "SholGo አውቶቡስ" : "A SholGo bus"} fill sizes="(max-width: 800px) 100vw, 48vw" />
+          </div>
+        </div>
+      </section>}
 
       {steps.length > 0 && <section className="services-process" id="process" aria-labelledby="services-process-title">
         <div className="services-shell">

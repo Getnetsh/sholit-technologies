@@ -123,8 +123,8 @@ export default function AdminLogin({
                   {error === "unavailable"
                     ? "The sign-in service is temporarily unavailable."
                     : error === "locked"
-                      ? "Too many failed attempts. Wait 15 minutes and try again, or ask a super admin to reset your password."
-                      : "Sign-in failed. Check your email and password."}
+                      ? "Too many sign-in attempts. Wait a few minutes before trying again, or contact a super admin if the problem persists."
+                      : 'Sign-in failed. Check your work email and current password. For security, we can’t identify which credential was incorrect. Use the "Forgot your password?" option below if needed.'}
                 </p>
               )}
 

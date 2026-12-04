@@ -62,7 +62,7 @@ export async function SectionPageContent({ section, locale, query }: { section: 
     <main id="main" className={`shell section subpage public-page page-${section}`} lang={locale}>
       <div className="themed-page-intro">
         <PageIntro title={title} description={description} backHref={href(fromAbout ? "/about" : "/")} backLabel={fromAbout ? t.about : t.home} />
-        {(section === "solutions" || section === "careers") && <Image src={section === "solutions" ? "/images/sholit-projects.webp" : "/images/sholit-architecture.webp"} alt="" fill sizes="(max-width: 720px) 0px, 40vw" />}
+        {(section === "solutions" || section === "careers") && <Image src={section === "solutions" ? "/images/sholit-projects.webp" : "/images/sholit-architecture.webp"} alt="" fill sizes="(max-width: 720px) 100vw, 40vw" loading="eager" />}
       </div>
       {isContentKind(section) && (
         <div className="page-details">
@@ -71,7 +71,20 @@ export async function SectionPageContent({ section, locale, query }: { section: 
             <button className="button button-secondary" type="submit">{t.search}</button>
           </form>
           {!entries && <p>{t.unavailable}</p>}
-          {entries?.items.length === 0 && <p>{search ? t.noMatch : page > 1 ? t.noPage : c("careers.empty")}</p>}
+          {entries?.items.length === 0 && (search ? (
+            <p>{t.noMatch}</p>
+          ) : page > 1 ? (
+            <p>{t.noPage}</p>
+          ) : (
+            <section className="public-panel careers-empty-state" aria-labelledby="careers-empty-title">
+              <span className="careers-empty-icon"><HomeIcon name="team" /></span>
+              <div>
+                <h2 id="careers-empty-title">{c("careers.empty")}</h2>
+                {c("careers.empty.note") && <p>{c("careers.empty.note")}</p>}
+                {c("careers.empty.cta") && <Link className="button" href={href("/contact")}>{c("careers.empty.cta")}</Link>}
+              </div>
+            </section>
+          ))}
           {entries?.items.map((entry) => {
             const text = entryText(entry, locale);
             return <article className="service public-panel" key={entry.slug} lang={am && !text.translated ? "en" : locale}>

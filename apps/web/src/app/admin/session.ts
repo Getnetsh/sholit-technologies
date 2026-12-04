@@ -75,6 +75,7 @@ export async function signIn(form: FormData) {
 
   let token: unknown;
   let expiresIn: unknown;
+  let status: number | undefined;
   try {
     const response = await fetch(new URL("/auth/v1/token?grant_type=password", url), {
       method: "POST",
@@ -83,6 +84,7 @@ export async function signIn(form: FormData) {
       signal: AbortSignal.timeout(8000),
       redirect: "error",
     });
+    status = response.status;
     if (response.ok) {
       const session = await response.json();
       token = session.access_token;
@@ -91,6 +93,9 @@ export async function signIn(form: FormData) {
   } catch {
     redirect("/admin?error=unavailable");
   }
+  if (status === 429) redirect("/admin?error=locked");
+  if (status !== undefined && status >= 500) redirect("/admin?error=unavailable");
+  if (status !== undefined && (status < 200 || status >= 300)) redirect("/admin?error=signin");
   if (typeof token !== "string" || typeof expiresIn !== "number" || !Number.isFinite(expiresIn) || expiresIn < 1) {
     redirect("/admin?error=signin");
   }

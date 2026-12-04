@@ -263,6 +263,17 @@ def initialize_local_database() -> None:
                     "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
                 )
 
+            revision = "0020_project_amharic_cards"
+            already_applied = connection.exec_driver_sql(
+                "SELECT 1 FROM sholit_data_migrations WHERE revision = ?", (revision,)
+            ).first()
+            if not already_applied:
+                for statement, params in content_defaults.localized_concept_statements("sqlite"):
+                    connection.exec_driver_sql(statement, params)
+                connection.exec_driver_sql(
+                    "INSERT INTO sholit_data_migrations (revision) VALUES (?)", (revision,)
+                )
+
 def verify_storage() -> None:
     try:
         with Session(engine) as session:

@@ -39,7 +39,7 @@ const aboutValues: [string, string, string][] = [
 ];
 
 export const aboutValueIcons = aboutValues.map(([icon]) => icon);
-export const founderCount = 2;
+export const founderCount = 4;
 export const serviceDetailSlugs = serviceDetails.map(([slug]) => slug);
 
 const pageIntro = (section: string, name: string, title: string, description: string, titleAm: string, descriptionAm: string) => [
@@ -86,6 +86,7 @@ export const pageSections: CopySection[] = [
       b("about.leadership.eyebrow", "Leadership eyebrow", "Our Leadership", "አመራራችን"),
       b("about.leadership.title", "Leadership title", "Meet Our Founders", "መሥራቾቻችንን ይወቁ"),
       b("about.leadership.intro", "Leadership introduction", "The people behind Sholit.", "ከሾሊት ጀርባ ያሉት ሰዎች።", true),
+      b("about.leadership.scrollHint", "Founder profile scroll hint", "Swipe to explore.", "ለማየት ወደ ጎን ያንሸራትቱ።"),
       b("about.cta.title", "Call to action title", "Let’s Build the Next Generation of Digital Solutions", "ቀጣዩን ትውልድ ዲጂታል መፍትሔዎች አብረን እንገንባ"),
       b("about.cta.text", "Call to action text", "Partner with Sholit Technologies PLC to turn your ideas into secure, scalable, and high-impact technology solutions.", "ሀሳቦችዎን ደህንነታቸው ወደተጠበቀ፣ ሊያድጉ ወደሚችሉ እና ከፍተኛ ተፅዕኖ ወዳላቸው የቴክኖሎጂ መፍትሔዎች ለመቀየር ከሾሊት ቴክኖሎጂስ ጋር ይሥሩ።", true),
       b("about.cta.button", "Call to action button", "Start Your Project", "ፕሮጀክትዎን ይጀምሩ"),
@@ -99,6 +100,10 @@ export const pageSections: CopySection[] = [
       b("founder.1.role", "Founder 1: role", "Founder & Senior Software Engineer", "መሥራች እና ከፍተኛ የሶፍትዌር መሐንዲስ"),
       b("founder.2.name", "Founder 2: name", "Getnet Shiferaw", "ጌትነት ሽፈራው"),
       b("founder.2.role", "Founder 2: role", "Co-Founder & Software Engineer", "አብሮ መሥራች እና የሶፍትዌር መሐንዲስ"),
+      b("founder.3.name", "Founder 3: name", "Belay S.", "Belay S."),
+      b("founder.3.role", "Founder 3: role", "Senior Business Consultant", "ከፍተኛ የንግድ አማካሪ"),
+      b("founder.4.name", "Founder 4: name", "Tadess S.", "Tadess S."),
+      b("founder.4.role", "Founder 4: role", "Business Consultant", "የንግድ አማካሪ"),
     ],
   },
   {
@@ -174,6 +179,8 @@ export const pageSections: CopySection[] = [
       b("careers.search.label", "Careers search label", "Search jobs", "ሥራ ይፈልጉ"),
       b("careers.search.placeholder", "Careers search placeholder", "Search for a job (e.g. Software Engineer)", "ሥራ ይፈልጉ (ለምሳሌ፦ የሶፍትዌር መሐንዲስ)"),
       b("careers.empty", "No open positions message", "There are no advertised positions at this time.", "በአሁኑ ጊዜ የተለጠፉ ክፍት የሥራ መደቦች የሉም።"),
+      b("careers.empty.note", "No open positions follow-up", "Interested in future opportunities? Get in touch and tell us what you could bring to the team.", "ወደፊት የሚመጡ የሥራ ዕድሎችን በተመለከተ ከቡድናችን ጋር ይገናኙ፣ ምን ማበርከት እንደሚችሉም ይንገሩን።", true),
+      b("careers.empty.cta", "No open positions contact button", "Contact our team", "ቡድናችንን ያግኙ"),
       ...pageIntro("request-a-project", "Request a Project", "Request a Project", "Tell us about your idea, goals, and delivery expectations.", "ፕሮጀክት ይጠይቁ", "ስለ ሀሳብዎ፣ ግቦችዎ እና የሚጠብቁት ውጤት ይንገሩን።"),
       b("project.aside.title", "Side panel title", "What to include", "ምን ማካተት እንዳለብዎ"),
       b("project.aside.list", "Side panel list (one per line)", "The result you want to achieve and who will use the solution.\nAny systems, data, or processes the solution needs to work with.\nA target date or budget range, if you know it.", "ሊያሳኩት የሚፈልጉት ውጤት እና መፍትሔውን የሚጠቀሙት ሰዎች።\nመፍትሔው አብሮ መሥራት ያለበት ማንኛውም ሥርዓት፣ መረጃ ወይም ሂደት።\nየሚያውቁት ከሆነ የታለመ ቀን ወይም የበጀት መጠን።", true),
@@ -187,9 +194,9 @@ export const pageSections: CopySection[] = [
     id: "projects-insights-products", title: "Projects, Insights and Products pages", description: "Page heroes and introductions.",
     blocks: [
       b("projects.pill", "Projects: label", "Our Projects & Portfolio", "ፕሮጀክቶቻችን"),
-      b("projects.title", "Projects: title", "Real-World Solutions That", "ተፅዕኖ የሚፈጥሩ"),
-      b("projects.highlight", "Projects: highlighted title end", "Create Impact", "ተግባራዊ መፍትሔዎች"),
-      b("projects.lead", "Projects: introduction", "Explore how software, data, and cloud platforms can solve business challenges and support digital transformation.", "ሶፍትዌር፣ መረጃ እና የደመና መድረኮች የንግድ ተግዳሮቶችን እንዴት እንደሚፈቱ እና ዲጂታል ለውጥን እንደሚደግፉ ያስሱ።", true),
+      b("projects.title", "Projects: title", "Product Concepts for", "ለእውነተኛ ፍላጎቶች የተዘጋጁ"),
+      b("projects.highlight", "Projects: highlighted title end", "Real-World Needs", "የምርት ሀሳቦች"),
+      b("projects.lead", "Projects: introduction", "Explore illustrative product concepts showing how software, data, and cloud platforms could address practical challenges.", "ሶፍትዌር፣ መረጃ እና የደመና መድረኮች ተግባራዊ ተግዳሮቶችን እንዴት መፍታት እንደሚችሉ የሚያሳዩ የምሳሌ የምርት ሀሳቦችን ያስሱ።", true),
       b("projects.capability.1", "Projects: capability 1", "Custom Solutions", "ብጁ መፍትሔዎች"),
       b("projects.capability.2", "Projects: capability 2", "Modern Technologies", "ዘመናዊ ቴክኖሎጂዎች"),
       b("projects.capability.3", "Projects: capability 3", "Real Business Needs", "እውነተኛ የንግድ ፍላጎቶች"),

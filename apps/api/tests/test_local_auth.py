@@ -76,7 +76,7 @@ def test_wrong_password_unknown_email_and_inactive_get_the_same_answer(engine):
     for email, password in [("staff@sholit.com", "wrong password!!"), ("nobody@sholit.com", PASSWORD), ("gone@sholit.com", PASSWORD), ("not-an-email", PASSWORD)]:
         response = login(email, password)
         assert response.status_code == 401
-        assert response.json()["detail"] == "Sign-in failed. Check your email and password."
+        assert response.json()["detail"] == "Sign-in failed. Check your work email and current password. For security, we can't identify which credential was incorrect. Use your account's password recovery option if needed."
 
 
 def test_repeated_failures_lock_the_account(engine, monkeypatch):

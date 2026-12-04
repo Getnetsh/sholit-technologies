@@ -92,6 +92,7 @@ export const copySections: CopySection[] = [
       b("home.services.eyebrow", "Eyebrow", "Our Services", "አገልግሎቶቻችን"),
       b("home.services.title", "Title", "Comprehensive Technology Services", "ሁሉን አቀፍ የቴክኖሎጂ አገልግሎቶች"),
       b("home.services.intro", "Introduction", "Build a new product, improve how your team works, or modernize the systems you rely on.", "አዲስ ምርት ይገንቡ፣ የቡድንዎን የሥራ መንገድ ያሻሽሉ ወይም የሚጠቀሙባቸውን ሥርዓቶች ያዘምኑ።", true),
+      b("home.services.link", "Services catalogue link", "Explore all services", "ሁሉንም አገልግሎቶች ያስሱ"),
       ...homeServiceCards.flatMap(([slug, title, description, titleAm, descriptionAm]) => [
         b(`home.service.${slug}.title`, `${title}: title`, title, titleAm),
         b(`home.service.${slug}.text`, `${title}: description`, description, descriptionAm, true),

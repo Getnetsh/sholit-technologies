@@ -36,19 +36,24 @@ NEW_COLUMNS = {
 CONCEPTS = [
     ("timetable-generator", "Timetable Generator", "Education", "calendar", "ocean", ["web", "enterprise"], "custom-software",
      "An academic scheduling concept for universities and colleges.",
-     "An academic scheduling concept for universities and colleges.", ["Next.js", "FastAPI", "PostgreSQL"]),
+     "An academic scheduling concept for universities and colleges.", ["Next.js", "FastAPI", "PostgreSQL"],
+     "የጊዜ ሰሌዳ አዘጋጅ", "ለዩኒቨርሲቲዎችና ኮሌጆች የትምህርት መርሐ ግብር ለማዘጋጀት የቀረበ ምሳሌ ሀሳብ።", "ትምህርት", "ተዛማጅ አገልግሎትን ያስሱ"),
     ("addisgo-platform", "AddisGo Platform", "Transportation", "bus", "sky", ["mobile", "platform"], "custom-software",
      "An urban mobility concept for route planning, live tracking, and digital ticketing.",
-     "An urban mobility concept for route planning, live tracking, and digital ticketing.", ["React", "FastAPI", "Supabase"]),
+     "An urban mobility concept for route planning, live tracking, and digital ticketing.", ["React", "FastAPI", "Supabase"],
+     "አዲስጎ መድረክ", "የመንገድ እቅድ፣ ቀጥታ ክትትል እና ዲጂታል ትኬትን የሚያካትት የከተማ ተንቀሳቃሽነት ምሳሌ ሀሳብ።", "ትራንስፖርት", "ተዛማጅ አገልግሎትን ያስሱ"),
     ("document-intelligence", "Document Intelligence", "Artificial Intelligence", "chip", "violet", ["ai-data", "enterprise"], "artificial-intelligence",
      "An AI concept for extracting information from documents and automating review.",
-     "An AI concept for extracting information from documents and automating review.", ["Python", "PyTorch", "NLP"]),
+     "An AI concept for extracting information from documents and automating review.", ["Python", "PyTorch", "NLP"],
+     "የሰነድ መረጃ ትንተና", "ከሰነዶች መረጃ ለማውጣት እና ግምገማን ራስ-ሰር ለማድረግ የቀረበ የAI ምሳሌ ሀሳብ።", "ሰው ሰራሽ አስተውሎት", "ተዛማጅ አገልግሎትን ያስሱ"),
     ("health-management-system", "Health Management System", "Healthcare", "heart", "teal", ["web", "enterprise"], "custom-software",
      "A platform concept for appointments, patient records, and care coordination.",
-     "A platform concept for appointments, patient records, and care coordination.", ["React", "FastAPI", "PostgreSQL"]),
+     "A platform concept for appointments, patient records, and care coordination.", ["React", "FastAPI", "PostgreSQL"],
+     "የጤና አስተዳደር ሥርዓት", "ለቀጠሮዎች፣ የታካሚ መዝገቦች እና የእንክብካቤ ቅንጅት የሚያገለግል የመድረክ ምሳሌ ሀሳብ።", "ጤና አጠባበቅ", "ተዛማጅ አገልግሎትን ያስሱ"),
     ("business-analytics-hub", "Business Analytics Hub", "Data & Analytics", "growth", "indigo", ["ai-data", "cloud", "platform"], "data-analytics",
      "A dashboard concept for turning business data into actionable insights.",
-     "A dashboard concept for turning business data into actionable insights.", ["Python", "Supabase", "Next.js"]),
+     "A dashboard concept for turning business data into actionable insights.", ["Python", "Supabase", "Next.js"],
+     "የንግድ ትንተና ማዕከል", "የንግድ መረጃን ወደ ተግባራዊ ግንዛቤ ለመቀየር የቀረበ የዳሽቦርድ ምሳሌ ሀሳብ።", "መረጃ እና ትንተና", "ተዛማጅ አገልግሎትን ያስሱ"),
     ("smart-commerce-platform", "Localized Commerce Experience", "E-Commerce Concept", "cart", "orchid", ["web", "platform"], "product-design",
      "A concept for a multilingual storefront that makes regional product, currency, delivery, and checkout choices clear.",
      "CONCEPT PORTFOLIO - an illustrative proposal, not a commissioned client delivery.\n\n"
@@ -64,7 +69,10 @@ CONCEPTS = [
      "Market discovery, user journeys, an accessible storefront, catalog and checkout integration, and usability testing with representative customers.\n\n"
      "MEASURES TO VALIDATE - NOT RESULTS\n"
      "A real engagement could measure checkout completion, abandonment by device and market, localization errors, and customer support questions about payment or delivery.",
-     ["Next.js", "FastAPI", "PostgreSQL", "Regional payments API"]),
+     ["Next.js", "FastAPI", "PostgreSQL", "Regional payments API"],
+     "የክልል ሁኔታዎችን የሚያሟላ የንግድ ተሞክሮ",
+     "ምርቶችን፣ ዋጋን፣ ማድረስን እና ክፍያን በክልል ለማቀላጠፍ የቀረበ ባለብዙ ቋንቋ የመስመር ላይ ሱቅ ምሳሌ ሀሳብ።",
+     "የኢ-ኮሜርስ ምሳሌ", "ተዛማጅ አገልግሎትን ያስሱ"),
 ]
 
 
@@ -78,7 +86,8 @@ def seed_statements(dialect: str, now):
         "WHERE kind = 'projects' AND section IS NULL",
         (),
     )
-    for order, (slug, title, sector, icon, color, categories, service, summary, body, technologies) in enumerate(CONCEPTS, start=100):
+    for order, concept in enumerate(CONCEPTS, start=100):
+        slug, title, sector, icon, color, categories, service, summary, body, technologies = concept[:10]
         yield (
             "INSERT INTO content_entries (kind, slug, title, summary, body, published, updated_at, card_label, section, "
             "categories, technologies, icon, card_color, image_url, link_url, link_label, sort_order) "
@@ -86,6 +95,23 @@ def seed_statements(dialect: str, now):
             f"WHERE NOT EXISTS (SELECT 1 FROM content_entries WHERE kind = 'projects' AND slug = {p})",
             (slug, title, summary, body, now, sector, json.dumps(categories), json.dumps(technologies), icon, color,
              CONCEPT_IMAGES.get(slug), f"/services/{service}", order, slug),
+        )
+    yield from localized_concept_statements(dialect)
+
+
+def localized_concept_statements(dialect: str):
+    p = "?" if dialect == "sqlite" else "%s"
+    for concept in CONCEPTS:
+        slug = concept[0]
+        title_am, summary_am, card_label_am, link_label_am = concept[10:]
+        yield (
+            "UPDATE content_entries SET "
+            f"title_am = COALESCE(NULLIF(title_am, ''), {p}), "
+            f"summary_am = COALESCE(NULLIF(summary_am, ''), {p}), "
+            f"card_label_am = COALESCE(NULLIF(card_label_am, ''), {p}), "
+            f"link_label_am = COALESCE(NULLIF(link_label_am, ''), {p}) "
+            f"WHERE kind = 'projects' AND slug = {p}",
+            (title_am, summary_am, card_label_am, link_label_am, slug),
         )
 
 
