@@ -500,7 +500,13 @@ def change_account(account_id: UUID, change: PasswordAccountChange, viewer: Anno
                 account.must_change_password = str(account_id) != viewer["id"]
                 account.failed_attempts = 0
                 account.locked_until = None
-            if change.password is not None or change.active is False:
+            # Require reauthentication after sensitive account changes.
+            if (
+                change.password is not None
+                or change.active is False
+                or change.role is not None
+                or previous_email is not None
+            ):
                 session.execute(delete(StaffLoginSession).where(StaffLoginSession.account_id == account.id))
             session.commit()
             result = CreatedPasswordAccount(**view(account, viewer["id"], session_counts(session).get(account.id, 0)).model_dump(),
