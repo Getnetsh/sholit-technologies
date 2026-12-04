@@ -12,8 +12,10 @@ export function ResetPasswordForm({ error, initialReady }: { error?: string; ini
     let active = true;
     const accessToken = new URLSearchParams(window.location.hash.slice(1)).get("access_token");
     if (!accessToken) {
-      setStatus("This reset link is invalid or expired. Request a new one from the sign-in page.");
-      return;
+      const timer = window.setTimeout(() => {
+        setStatus("This reset link is invalid or expired. Request a new one from the sign-in page.");
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
     fetch("/admin/reset-password/session", {
       method: "POST",

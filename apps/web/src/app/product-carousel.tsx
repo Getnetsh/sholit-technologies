@@ -54,13 +54,19 @@ export function ProductCarousel({ products, locale }: { products: ProductCarouse
 
   // Start auto-advancing only for visitors who have not asked for reduced motion.
   useEffect(() => {
-    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const frame = window.requestAnimationFrame(() => {
+      setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    });
     const element = track.current;
     const onVisibility = () => setHeld((value) => ({ ...value, hidden: document.hidden }));
     document.addEventListener("visibilitychange", onVisibility);
     const observer = element ? new IntersectionObserver(([entry]) => setHeld((value) => ({ ...value, offscreen: !entry.isIntersecting })), { threshold: .35 }) : undefined;
     if (element) observer?.observe(element);
-    return () => { document.removeEventListener("visibilitychange", onVisibility); observer?.disconnect(); };
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", onVisibility);
+      observer?.disconnect();
+    };
   }, []);
 
   useEffect(() => {

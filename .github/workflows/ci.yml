@@ -56,6 +56,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate frontend code quality
+        run: npm run lint
+
       - name: Validate TypeScript
         run: npm run typecheck
 
@@ -78,6 +81,7 @@ jobs:
         if: success()
         run: |
           echo "## Frontend Validation" >> "$GITHUB_STEP_SUMMARY"
+          echo "- ESLint: Passed" >> "$GITHUB_STEP_SUMMARY"
           echo "- TypeScript: Passed" >> "$GITHUB_STEP_SUMMARY"
           echo "- CRM tests: Passed" >> "$GITHUB_STEP_SUMMARY"
           echo "- Project management tests: Passed" >> "$GITHUB_STEP_SUMMARY"
