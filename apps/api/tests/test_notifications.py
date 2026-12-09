@@ -67,13 +67,14 @@ def test_application_mail_sends_receipt_and_private_staff_alert(monkeypatch):
     reference = uuid4()
 
     notifications.notify_application_staff(reference)
-    notifications.confirm_application(reference, "candidate@example.com")
+    notifications.confirm_application(reference, "candidate@example.com", "Engineer")
 
     assert [recipient for recipient, _ in sent] == ["hiring@example.com", "candidate@example.com"]
     staff, applicant = [email for _, email in sent]
     assert "/admin/applications" in staff.text
     assert "candidate@example.com" not in staff.html
     assert "/admin/applications" not in applicant.text
+    assert "Engineer" in applicant.subject and "Engineer" in applicant.text
     assert str(reference) in staff.text and str(reference) in applicant.text
 
 

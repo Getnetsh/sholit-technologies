@@ -100,7 +100,7 @@ def apply(slug: Slug, application: Application, background_tasks: BackgroundTask
     except SQLAlchemyError:
         raise HTTPException(503, "Application storage is unavailable.") from None
     background_tasks.add_task(notifications.notify_application_staff, reference)
-    background_tasks.add_task(notifications.confirm_application, reference, application.email)
+    background_tasks.add_task(notifications.confirm_application, reference, application.email, details["job_title"])
     return inquiries.Receipt(reference=reference)
 
 
@@ -126,7 +126,7 @@ class ApplicationDecision(BaseModel):
 @router.post("/admin/applications/{reference}/decision", dependencies=[Depends(require_careers_access)])
 def decide_application(reference: UUID, decision: ApplicationDecision) -> dict[str, bool]:
     if not email_service.configured():
-        raise HTTPException(503, "Configure the email sender before recording a decision.")
+        raise HTTPException(503, {"code": "email_not_configured", "message": "Configure the API email sender before recording a decision."})
 
     try:
         with Session(inquiries.engine) as session, session.begin():

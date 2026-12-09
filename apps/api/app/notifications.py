@@ -39,10 +39,10 @@ def notify_application_staff(reference: UUID) -> None:
     email_service.send_quietly(recipient, email, idempotency_key=f"sholit-application-staff-{reference}")
 
 
-def confirm_application(reference: UUID, address: str) -> None:
+def confirm_application(reference: UUID, address: str, job_title: str) -> None:
     if not email_service.configured():
         return
-    email = email_templates.render("application_receipt", {"reference": reference})
+    email = email_templates.render("application_receipt", {"reference": reference, "job_title": job_title})
     email_service.send_quietly(address, email, idempotency_key=f"sholit-application-receipt-{reference}")
 
 

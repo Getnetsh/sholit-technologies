@@ -289,7 +289,7 @@ def render(key: str, context: dict) -> Email:
         )
     if key == "application_decision":
         reference = str(context.get("reference") or "00000000-0000-0000-0000-000000000000")
-        job_title = context.get("job_title") or "the advertised role"
+        job_title = " ".join((context.get("job_title") or "the advertised role").split())
         accepted = context.get("outcome") == "accepted"
         title = "Your application was accepted" if accepted else "Update on your application"
         message = (
@@ -299,7 +299,7 @@ def render(key: str, context: dict) -> Email:
             f"Thank you for applying for {job_title}. After reviewing your application, we have decided not to move forward."
         )
         return Email(
-            subject=title,
+            subject=f"{title} · {job_title}",
             html=_layout(preheader=title, eyebrow="Careers", title=title,
                          body=_paragraphs(message) + _notice(f"Reference: <strong>{escape(reference)}</strong>"),
                          footer_note="You received this because you applied for a job at Sholit Technologies."),
@@ -309,16 +309,17 @@ def render(key: str, context: dict) -> Email:
         reference = str(context.get("reference") or "00000000-0000-0000-0000-000000000000")
         staff_alert = key == "staff_application_alert"
         title = "New job application" if staff_alert else "Application received"
+        job_title = " ".join((context.get("job_title") or "the advertised role").split())
         message = (
             "A new application is available for review in the staff inbox."
-            if staff_alert else "Thank you for applying to Sholit Technologies. We received your application."
+            if staff_alert else f"Thank you for applying to Sholit Technologies. We received your application for {job_title}."
         )
         url = f"{SITE}/admin/applications"
         body = _paragraphs(message) + _notice(f"Reference: <strong>{escape(reference)}</strong>")
         if staff_alert:
             body += _button("Review applications", url)
         return Email(
-            subject=title,
+            subject=title if staff_alert else f"{title} · {job_title}",
             html=_layout(preheader=message, eyebrow="Careers", title=title, body=body,
                          footer_note="Internal notification for Sholit staff." if staff_alert
                          else "You received this because you submitted a job application to Sholit Technologies."),

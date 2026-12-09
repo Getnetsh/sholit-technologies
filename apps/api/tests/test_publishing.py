@@ -40,7 +40,7 @@ def test_job_publication_controls_applications_and_preserves_received_resumes(mo
     receipt = careers.apply("engineer", data, tasks)
     assert [(task.func, task.args) for task in tasks.tasks] == [
         (notifications.notify_application_staff, (receipt.reference,)),
-        (notifications.confirm_application, (receipt.reference, data.email)),
+        (notifications.confirm_application, (receipt.reference, data.email, "Engineer")),
     ]
     assert careers.list_applications(Response()).items[0].id == receipt.reference
     content.delete_entry("careers", "engineer")
@@ -202,6 +202,7 @@ def test_application_decision_is_saved_once_and_reports_mail_delivery(monkeypatc
     with pytest.raises(HTTPException) as unavailable:
         careers.decide_application(reference, decision)
     assert unavailable.value.status_code == 503
+    assert unavailable.value.detail["code"] == "email_not_configured"
     assert sent == []
     monkeypatch.setattr(careers.email_service, "configured", lambda: True)
 

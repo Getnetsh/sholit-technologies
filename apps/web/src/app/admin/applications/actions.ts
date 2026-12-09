@@ -25,10 +25,20 @@ export async function saveApplicationDecision(form: FormData) {
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ outcome }),
   }, 40000);
+  const reviewUrl = `${url}&reference=${encodeURIComponent(reference)}`;
   if (!response?.ok) {
-    redirect(`${url}&decision=${response?.status === 409 ? "existing" : "unconfirmed"}`);
+    const payload = await response?.json().catch(() => undefined);
+    const status = response?.status;
+    const notice = payload?.detail?.code === "email_not_configured" ? "email-unconfigured"
+      : status === 401 || status === 403 ? "forbidden"
+      : status === 405 || (status === 404 && payload?.detail === "Not Found") ? "restart-api"
+      : status === 404 ? "missing"
+      : status === 409 ? "existing"
+      : status === 503 ? "save-failed"
+      : "unconfirmed";
+    redirect(`${reviewUrl}&decision=${notice}`);
   }
 
   const result = await response.json() as { email_sent: boolean };
-  redirect(`${url}&decision=${result.email_sent ? "sent" : "mail-failed"}`);
+  redirect(`${reviewUrl}&decision=${result.email_sent ? "sent" : "mail-failed"}`);
 }
