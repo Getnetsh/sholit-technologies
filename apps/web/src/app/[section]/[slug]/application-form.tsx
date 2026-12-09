@@ -20,9 +20,9 @@ export function ApplicationForm({ slug, locale = "en" }: { slug: string; locale?
         <label>{t.nameShort}<input name="name" autoComplete="name" maxLength={160} required /></label>
         <label>{t.emailShort}<input name="email" autoComplete="email" type="email" maxLength={254} required /></label>
       </div>
-      <label>{t.coverLetter}<textarea name="cover_letter" minLength={10} maxLength={5000} rows={6} required /></label>
+      <label>{t.coverLetter}<textarea name="cover_letter" minLength={10} maxLength={5000} rows={4} required /></label>
       <label className="job-resume-field">
-        {t.resume} <span>{t.resumeHint}</span>
+        <span className="job-resume-label">{t.resume} <small>{t.resumeHint}</small></span>
         <input name="cv" type="file" accept=".pdf,application/pdf" required />
       </label>
       <label className="job-form-consent">

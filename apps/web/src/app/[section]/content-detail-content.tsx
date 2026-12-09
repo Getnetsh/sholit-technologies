@@ -28,14 +28,16 @@ export function ContentDetailContent({ entry, section, locale }: { entry: Conten
           <Link className="job-back-link" href={backHref}>
             <span aria-hidden="true">←</span> {am ? "ወደ የሥራ ዕድሎች ተመለስ" : "Back to open roles"}
           </Link>
-          <div lang={contentLang}>
-            <h1>{title}</h1>
-            <p>{summary}</p>
+          <div className="job-hero-overview">
+            <div className="job-hero-copy" lang={contentLang}>
+              <h1>{title}</h1>
+              <p>{summary}</p>
+            </div>
+            <a className="careers-hero-cta" href={`#${jobApplicationId}`}>
+              {formStrings(locale).applyTitle} <span aria-hidden="true">↓</span>
+            </a>
           </div>
           <JobFacts entry={entry} locale={locale} />
-          <a className="careers-hero-cta" href={`#${jobApplicationId}`}>
-            {formStrings(locale).applyTitle} <span aria-hidden="true">↓</span>
-          </a>
         </header>
         <div className="job-application-layout">
           <article className="job-role-panel" aria-labelledby="job-role-heading">

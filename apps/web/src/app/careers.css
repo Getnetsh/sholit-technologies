@@ -224,11 +224,13 @@
 .job-page-hero {
   display: grid;
   justify-items: start;
-  gap: 1.15rem;
-  padding: clamp(1.35rem, 4vw, 3.25rem);
+  gap: .75rem;
+  padding: clamp(1rem, 2.8vw, 2rem);
   border: 1px solid #264663;
-  border-radius: 1.5rem;
-  background: linear-gradient(125deg, #102b46, #1d415e);
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(ellipse at 90% 0%, #2d5977 0%, transparent 62%),
+    linear-gradient(125deg, #102b46, #1d415e);
   color: #fff;
 }
 
@@ -244,39 +246,57 @@
 
 .job-back-link:hover { color: #ffe2bd; }
 
+.job-hero-overview {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: end;
+  gap: .75rem 1.25rem;
+}
+
+.job-hero-copy { min-width: 0; }
+
 .job-page-hero h1 {
   margin: 0;
   color: #fff;
-  font-size: clamp(2rem, 5vw, 4rem);
+  font-size: clamp(1.85rem, 4.5vw, 3.15rem);
   line-height: 1.08;
   overflow-wrap: anywhere;
 }
 
 .job-page-hero p {
   max-width: 62ch;
-  margin: .55rem 0 0;
+  margin: .4rem 0 0;
   color: #dce9f5;
   overflow-wrap: anywhere;
 }
 
 .job-page-hero .job-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .4rem;
+  padding: .3rem .6rem;
   border-color: #55728a;
   background: #254964;
   color: #fff;
 }
 
+.job-page-hero .job-facts dt { color: #d7e6f4; }
+.job-page-hero .job-facts dd { margin: 0; }
+
 .job-application-layout {
   display: grid;
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   align-items: start;
-  gap: 1rem;
-  margin-block: 1rem 2rem;
+  gap: .85rem;
+  margin-block: .85rem 1.5rem;
 }
 
 .job-role-panel,
 .job-application-card {
   min-width: 0;
-  padding: clamp(1.15rem, 3vw, 2rem);
+  padding: clamp(.95rem, 2.4vw, 1.6rem);
   border: 1px solid #e8dfd3;
   border-radius: 1.15rem;
   background: #faf6ef;
@@ -285,17 +305,22 @@
 
 .job-role-panel h2,
 .job-application-heading h2 {
-  margin: 0 0 .65rem;
+  margin: 0 0 .4rem;
   color: #182b3d;
-  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-size: clamp(1.35rem, 2.3vw, 1.8rem);
 }
 
 .job-role-panel .published-body { line-height: 1.65; }
-.job-application-card { background: #fff; scroll-margin-top: 6rem; }
+.job-application-card {
+  border-top: 3px solid #e8a759;
+  background: #fff;
+  box-shadow: 0 .6rem 1.75rem #102b4612;
+  scroll-margin-top: 5.25rem;
+}
 
 .job-application-heading {
-  margin-bottom: 1.3rem;
-  padding-bottom: 1rem;
+  margin-bottom: .85rem;
+  padding-bottom: .65rem;
   border-bottom: 1px solid #e8dfd3;
 }
 
@@ -308,14 +333,14 @@
 .job-application-form,
 .job-form-contact {
   display: grid;
-  gap: 1rem;
+  gap: .75rem;
 }
 
 .job-form-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .job-application-form label {
   display: grid;
-  gap: .4rem;
+  gap: .3rem;
   color: #182b3d;
   font-weight: 650;
 }
@@ -324,7 +349,7 @@
   width: 100%;
   min-width: 0;
   min-height: 2.8rem;
-  padding: .6rem .75rem;
+  padding: .45rem .65rem;
   border: 1px solid #bdc9d1;
   border-radius: .55rem;
   background: #fff;
@@ -335,14 +360,19 @@
 
 .job-application-form textarea { resize: vertical; }
 
+.job-application-form :is(input, textarea, button):focus-visible {
+  outline: 2px solid #1c5fa6;
+  outline-offset: 2px;
+}
+
 .job-application-form .job-resume-field {
-  padding: .9rem;
+  padding: .65rem;
   border: 1px dashed #829aac;
   border-radius: .65rem;
   background: #f3f7fa;
 }
 
-.job-resume-field span { color: #455e72; font-weight: 400; }
+.job-resume-label small { color: #455e72; font-weight: 400; }
 
 .job-application-form input::file-selector-button {
   margin-inline-end: .55rem;
@@ -393,6 +423,8 @@
 }
 
 @media (max-width: 520px) {
+  .job-hero-overview,
   .job-form-contact { grid-template-columns: minmax(0, 1fr); }
+  .job-hero-overview .careers-hero-cta { justify-self: start; }
   .job-submit-button { width: 100%; }
 }
