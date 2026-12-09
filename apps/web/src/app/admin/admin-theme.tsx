@@ -10,21 +10,25 @@ export default function AdminTheme() {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const saved = localStorage.getItem(storageKey);
 
-      if (saved === "dark" || saved === "light") {
-        setTheme(saved);
-      } else {
-        setTheme(
-          window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light"
-        );
+        if (saved === "dark" || saved === "light") {
+          setTheme(saved);
+        } else {
+          setTheme(
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+          );
+        }
+      } catch {
+        setTheme("light");
       }
-    } catch {
-      setTheme("light");
-    }
+    });
+
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {

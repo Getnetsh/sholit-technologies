@@ -56,6 +56,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate frontend code quality
+        run: npm run lint
+
       - name: Validate TypeScript
         run: npm run typecheck
 
@@ -78,6 +81,7 @@ jobs:
         if: success()
         run: |
           echo "## Frontend Validation" >> "$GITHUB_STEP_SUMMARY"
+          echo "- ESLint: Passed" >> "$GITHUB_STEP_SUMMARY"
           echo "- TypeScript: Passed" >> "$GITHUB_STEP_SUMMARY"
           echo "- CRM tests: Passed" >> "$GITHUB_STEP_SUMMARY"
           echo "- Project management tests: Passed" >> "$GITHUB_STEP_SUMMARY"
@@ -116,12 +120,13 @@ jobs:
           cache: pip
           cache-dependency-path: |
             apps/api/requirements.txt
+            apps/api/requirements.lock.txt
             apps/api/requirements-dev.txt
 
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+          python -m pip install -r requirements.lock.txt
           python -m pip install -r requirements-dev.txt
 
       - name: Check dependency consistency
@@ -141,6 +146,9 @@ jobs:
 
           print("Database isolation verified.")
           PY
+
+      - name: Validate Python code quality
+        run: python -m ruff check app migrations tests --select=E9,F63,F7,F82
 
       - name: Validate Python compilation
         run: python -m compileall -q app
@@ -168,7 +176,22 @@ jobs:
   migrations:
     name: Database | Alembic Migration Validation
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sholit_ci
+          POSTGRES_PASSWORD: sholit_ci
+          POSTGRES_DB: sholit_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sholit_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     defaults:
       run:
@@ -190,11 +213,12 @@ jobs:
           cache: pip
           cache-dependency-path: |
             apps/api/requirements.txt
+            apps/api/requirements.lock.txt
             apps/api/requirements-dev.txt
 
       - name: Install dependencies
         run: |
-          python -m pip install -r requirements.txt
+          python -m pip install -r requirements.lock.txt
           python -m pip install -r requirements-dev.txt
 
       - name: Verify single migration head
@@ -268,6 +292,78 @@ jobs:
                   print(f"PASS: {database}")
           PY
 
+
+      - name: Prepare isolated PostgreSQL databases
+        run: |
+          python - <<'PY'
+          import psycopg
+
+          with psycopg.connect(
+              "postgresql://sholit_ci:sholit_ci@127.0.0.1:5432/sholit_ci",
+              autocommit=True,
+          ) as connection:
+              connection.execute(
+                  "CREATE DATABASE sholit_fresh"
+              )
+              connection.execute(
+                  "CREATE DATABASE sholit_upgrade"
+              )
+
+          print("PostgreSQL test databases created.")
+          PY
+
+      - name: Test PostgreSQL fresh installation
+        env:
+          DATABASE_URL: postgresql+psycopg://sholit_ci:sholit_ci@127.0.0.1:5432/sholit_fresh
+          SHOLIT_DATABASE_URL: postgresql+psycopg://sholit_ci:sholit_ci@127.0.0.1:5432/sholit_fresh
+        run: |
+          python -m alembic upgrade head
+          python -m alembic current
+          python -m alembic upgrade head
+
+      - name: Test PostgreSQL existing database upgrade
+        env:
+          DATABASE_URL: postgresql+psycopg://sholit_ci:sholit_ci@127.0.0.1:5432/sholit_upgrade
+          SHOLIT_DATABASE_URL: postgresql+psycopg://sholit_ci:sholit_ci@127.0.0.1:5432/sholit_upgrade
+        run: |
+          python -m alembic upgrade 0010_merge_products_audit
+          python -m alembic upgrade head
+          python -m alembic current
+          python -m alembic upgrade head
+
+      - name: Verify PostgreSQL migration revisions
+        run: |
+          python - <<'PY'
+          import psycopg
+          from alembic.config import Config
+          from alembic.script import ScriptDirectory
+
+          head = ScriptDirectory.from_config(
+              Config("alembic.ini")
+          ).get_current_head()
+
+          for database in [
+              "sholit_fresh",
+              "sholit_upgrade",
+          ]:
+              url = (
+                  "postgresql://sholit_ci:sholit_ci"
+                  "@127.0.0.1:5432/"
+                  + database
+              )
+
+              with psycopg.connect(url) as connection:
+                  revisions = connection.execute(
+                      "SELECT version_num FROM alembic_version"
+                  ).fetchall()
+
+                  assert revisions == [(head,)], (
+                      f"{database}: unexpected revisions {revisions}"
+                  )
+
+                  print(f"PASS: {database} at {head}")
+          PY
+
   # ==========================================
   # DEPENDENCY SECURITY
   # ==========================================
@@ -302,7 +398,7 @@ jobs:
 
       - name: Audit backend dependencies
         working-directory: apps/api
-        run: python -m pip_audit -r requirements.txt
+        run: python -m pip_audit -r requirements.lock.txt
 
   # ==========================================
   # FINAL QUALITY GATE

@@ -27,13 +27,14 @@ export function HomeTheme() {
     const sync = () => setPreference(readThemePreference());
     const media = window.matchMedia("(prefers-color-scheme: light)");
     const current = readThemePreference();
-    setPreference(current);
+    const frame = window.requestAnimationFrame(sync);
     applyThemePreference(current);
     window.addEventListener(preferenceEvent, sync);
     window.addEventListener("storage", sync);
     const onSystemChange = () => { if (readThemePreference() === "system") applyThemePreference("system"); };
     media.addEventListener("change", onSystemChange);
     return () => {
+      window.cancelAnimationFrame(frame);
       window.removeEventListener(preferenceEvent, sync);
       window.removeEventListener("storage", sync);
       media.removeEventListener("change", onSystemChange);

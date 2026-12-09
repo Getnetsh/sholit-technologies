@@ -9,7 +9,8 @@
     "test:crm": "node --test tests/crm-filters.test.cjs tests/crm-validation.test.cjs",
     "test:pm": "node --test tests/pm-validation.test.cjs",
     "test:ai": "node --test tests/ai-validation.test.cjs",
-    "test:audit": "node --test tests/audit-validation.test.cjs"
+    "test:audit": "node --test tests/audit-validation.test.cjs",
+    "lint": "eslint src"
   },
   "dependencies": {
     "bootstrap": "^5.3.9",
@@ -21,6 +22,8 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
     "typescript": "^5.9.0"
   }
 }
