@@ -12,7 +12,20 @@
 
 ## Hostinger VPS
 
-The repository includes `scripts/deploy-hostinger.sh`, adapted from the existing SholGo product deployment pattern. It syncs this app to `/opt/sholit`, builds and starts its Docker Compose services, waits for the API and website health checks, then adds an HTTPS route to the shared Caddy instance after validating the candidate configuration. It backs up the current Caddyfile before changing it and leaves existing containers and data directories alone. By default it targets `root@2.25.240.19` and `https://sholit.com`; override `DEPLOY_HOST` or `SHOLIT_SITE_URL` when needed. SSH key access is required; do not put a server password in the repository.
+The repository includes `scripts/deploy-hostinger.sh`, adapted from the existing SholGo product deployment pattern. It syncs this app to `/opt/sholit`, builds and starts its Docker Compose services, waits for the API and website health checks, then adds an HTTPS route to the shared Caddy instance after validating the candidate configuration. It backs up the current Caddyfile before changing it and leaves existing containers and data directories alone. By default it targets `root@2.25.240.19` and `https://sholit.com`; pass another `user@host` as the first argument, or override `DEPLOY_HOST` or `SHOLIT_SITE_URL`, when needed. SSH key access is required; do not put a server password in the repository.
+
+### Deploying as a team member
+
+Contributors deploy with the same script, like SholGo, as the key-only `deploy` user on the VPS. It is in the `docker` group and has no password:
+
+```
+scripts/deploy-hostinger.sh deploy@2.25.240.19
+```
+
+- To grant access, send the server owner your SSH **public** key (`~/.ssh/id_ed25519.pub`). The owner appends it to `/home/deploy/.ssh/authorized_keys`. Remove the line to revoke access. Never share a private key or a server password.
+- Each deploy backs up the database to `/opt/sholit/backups` first, keeping the last 30 copies.
+- A root deploy hands `/opt/sholit` back to `deploy` afterwards, so the owner and contributors can deploy in turn. `/opt/sholit/.env` stays owned by root and is only readable by the `deploy` group. Only root can change it, and only root can add the Caddy route the first time.
+- Docker group membership is root-equivalent on the shared VPS, which also runs the other Sholit products. Give `deploy` access only to people trusted with the whole server.
 
 The deployment uses the persistent Compose volume for the local SQLite database and binds the site/API to localhost ports `3033`/`3034`, leaving the shared Caddy container as the only public web entry point. It sets `RESUME_SCAN_REQUIRED=true`; until a private scanner is configured, resume submissions fail closed. Staff administration also needs this Sholit deployment's Supabase Auth URL and publishable key configured in `/opt/sholit/.env`; credentials from another product are not interchangeable. Add those values directly on the server, never to Git.
 
