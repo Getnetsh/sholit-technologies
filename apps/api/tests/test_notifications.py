@@ -75,3 +75,22 @@ def test_application_mail_sends_receipt_and_private_staff_alert(monkeypatch):
     assert "candidate@example.com" not in staff.html
     assert "/admin/applications" not in applicant.text
     assert str(reference) in staff.text and str(reference) in applicant.text
+
+
+def test_decision_email_uses_candidate_outcome_and_reference(monkeypatch):
+    sent = []
+    monkeypatch.setattr(
+        email_service, "send_quietly",
+        lambda recipient, email, **_: sent.append((recipient, email)) or True,
+    )
+    reference = uuid4()
+    for outcome in ("accepted", "declined"):
+        assert notifications.send_application_decision(reference, "candidate@example.com", "Engineer", outcome)
+
+    accepted, declined = [email for _, email in sent]
+    assert "next steps" in accepted.text
+    assert "not to move forward" in declined.text
+    assert all(
+        recipient == "candidate@example.com" and "Engineer" in email.text and str(reference) in email.text
+        for recipient, email in sent
+    )

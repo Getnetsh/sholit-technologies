@@ -10,11 +10,11 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, StringConstraints
-from sqlalchemy import ForeignKey, LargeBinary, select
+from sqlalchemy import ForeignKey, LargeBinary, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from app import inquiries, notifications
+from app import email_service, inquiries, notifications
 from app.admin import InquiryPage, InquiryRecord, bearer, verified_role
 from app.content import Entry, Page, Slug
 
@@ -117,6 +117,40 @@ def list_applications(response: Response, page: Page = 1) -> InquiryPage:
                                has_next_page=len(records) > 25)
     except SQLAlchemyError:
         raise HTTPException(503, "Application storage is unavailable.") from None
+
+
+class ApplicationDecision(BaseModel):
+    outcome: Literal["accepted", "declined"]
+
+
+@router.post("/admin/applications/{reference}/decision", dependencies=[Depends(require_careers_access)])
+def decide_application(reference: UUID, decision: ApplicationDecision) -> dict[str, bool]:
+    if not email_service.configured():
+        raise HTTPException(503, "Configure the email sender before recording a decision.")
+
+    try:
+        with Session(inquiries.engine) as session, session.begin():
+            application = session.get(inquiries.Submission, reference)
+            if application is None or application.kind != "application":
+                raise HTTPException(404, "Application not found.")
+            details = application.details
+            if details.get("decision"):
+                raise HTTPException(409, "A decision has already been saved.")
+            result = session.execute(
+                update(inquiries.Submission)
+                .where(
+                    inquiries.Submission.id == reference,
+                    inquiries.Submission.details["decision"].as_string().is_(None),
+                )
+                .values(details={**details, "decision": decision.outcome})
+            )
+            if result.rowcount != 1:
+                raise HTTPException(409, "A decision has already been saved.")
+    except SQLAlchemyError:
+        raise HTTPException(503, "The decision could not be saved.") from None
+
+    sent = notifications.send_application_decision(reference, details["email"], details["job_title"], decision.outcome)
+    return {"email_sent": sent}
 
 
 @router.get("/admin/applications/{reference}/cv", dependencies=[Depends(require_careers_access)])

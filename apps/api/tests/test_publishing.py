@@ -168,3 +168,46 @@ def test_commerce_concept_is_richer_and_default_update_preserves_admin_edits(mon
     inquiries.initialize_local_database()
     assert content.public_entry("projects", "smart-commerce-platform").summary == "Admin-approved project summary."
     engine.dispose()
+
+
+@pytest.mark.parametrize("outcome, delivered", [("accepted", True), ("declined", False)])
+def test_application_decision_is_saved_once_and_reports_mail_delivery(monkeypatch, outcome, delivered):
+    from datetime import datetime, timezone
+    from uuid import uuid4
+
+    from sqlalchemy.orm import Session
+
+    engine = create_engine("sqlite://")
+    monkeypatch.setattr(inquiries, "engine", engine)
+    inquiries.initialize_local_database()
+    reference = uuid4()
+    with Session(engine) as session, session.begin():
+        session.add(inquiries.Submission(
+            id=reference, kind="application",
+            details={"email": "candidate@example.com", "job_title": "Engineer"},
+            created_at=datetime.now(timezone.utc),
+        ))
+
+    sent = []
+
+    def send(ref, email, title, decision):
+        with Session(engine) as session:
+            assert session.get(inquiries.Submission, ref).details["decision"] == decision
+        sent.append((ref, email, title, decision))
+        return delivered
+
+    monkeypatch.setattr(careers.email_service, "configured", lambda: False)
+    monkeypatch.setattr(notifications, "send_application_decision", send)
+    decision = careers.ApplicationDecision(outcome=outcome)
+    with pytest.raises(HTTPException) as unavailable:
+        careers.decide_application(reference, decision)
+    assert unavailable.value.status_code == 503
+    assert sent == []
+    monkeypatch.setattr(careers.email_service, "configured", lambda: True)
+
+    assert careers.decide_application(reference, decision) == {"email_sent": delivered}
+    with pytest.raises(HTTPException) as duplicate:
+        careers.decide_application(reference, decision)
+    assert duplicate.value.status_code == 409
+    assert sent == [(reference, "candidate@example.com", "Engineer", outcome)]
+    engine.dispose()

@@ -44,3 +44,15 @@ def confirm_application(reference: UUID, address: str) -> None:
         return
     email = email_templates.render("application_receipt", {"reference": reference})
     email_service.send_quietly(address, email, idempotency_key=f"sholit-application-receipt-{reference}")
+
+
+def send_application_decision(
+    reference: UUID, address: str, job_title: str, outcome: Literal["accepted", "declined"],
+) -> bool:
+    email = email_templates.render("application_decision", {
+        "reference": reference, "job_title": job_title, "outcome": outcome,
+    })
+    sent = email_service.send_quietly(address, email, idempotency_key=f"sholit-application-decision-{reference}")
+    if not sent:
+        logger.warning("Could not send application decision for reference %s", reference)
+    return sent
