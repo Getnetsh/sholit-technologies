@@ -165,7 +165,7 @@
   outline-offset: 3px;
 }
 
-[data-admin-theme="dark"] .sholit-ai {
+html[data-sholit-theme="dark"] .sholit-ai {
   color-scheme: dark;
 }
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import BrandMark from "../brand-mark";
 import { requestPasswordReset, signIn } from "./session";
+import AdminTheme from "./admin-theme";
 
 export default function AdminLogin({
   error,
@@ -19,6 +20,7 @@ export default function AdminLogin({
 
   return (
     <main id="main" className="enterprise-login">
+      <AdminTheme className="enterprise-login-theme" />
       <section className="enterprise-login-brand">
         <Link
           href="/"

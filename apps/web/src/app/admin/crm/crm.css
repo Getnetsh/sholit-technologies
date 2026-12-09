@@ -118,7 +118,7 @@
 }
 
 .crm-empty-panel a {
-  color: var(--admin-blue, #2563eb);
+  color: var(--admin-link, var(--admin-blue));
   font-size: 14px;
   font-weight: 600;
 }
@@ -917,44 +917,44 @@
   color-scheme: inherit;
 }
 
-[data-admin-theme="dark"] .sholit-crm {
+html[data-sholit-theme="dark"] .sholit-crm {
   color-scheme: dark;
 }
 
-[data-admin-theme="dark"] .sholit-crm .crm-priority-tag {
+html[data-sholit-theme="dark"] .sholit-crm .crm-priority-tag {
   background: #334155;
   color: #e2e8f0;
 }
 
-[data-admin-theme="dark"] .sholit-crm
+html[data-sholit-theme="dark"] .sholit-crm
 .crm-priority-tag[data-priority="medium"] {
   background: #172554;
   color: #bfdbfe;
 }
 
-[data-admin-theme="dark"] .sholit-crm
+html[data-sholit-theme="dark"] .sholit-crm
 .crm-priority-tag[data-priority="high"] {
   background: #422006;
   color: #fde68a;
 }
 
-[data-admin-theme="dark"] .sholit-crm
+html[data-sholit-theme="dark"] .sholit-crm
 .crm-priority-tag[data-priority="urgent"] {
   background: #450a0a;
   color: #fecaca;
 }
 
-[data-admin-theme="dark"] .sholit-crm
+html[data-sholit-theme="dark"] .sholit-crm
 .crm-lead-followup[data-overdue="true"] {
   color: #fca5a5;
 }
 
-[data-admin-theme="dark"] .sholit-crm .crm-form-error {
+html[data-sholit-theme="dark"] .sholit-crm .crm-form-error {
   background: #450a0a;
   color: #fecaca;
 }
 
-[data-admin-theme="dark"] .sholit-crm .crm-form-success {
+html[data-sholit-theme="dark"] .sholit-crm .crm-form-success {
   background: #052e16;
   color: #bbf7d0;
 }
