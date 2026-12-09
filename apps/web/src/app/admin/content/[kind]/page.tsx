@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { apiRequest, cardColors, cardIcons, contentKinds, isContentKind, parsePage, projectCategories } from "../../../content-api";
 import type { ContentEntry, ContentKind, ContentPage } from "../../../content-api";
 import { deleteContent, saveContent } from "../actions";
+import { employmentTypes, workplaceTypes } from "../../../job-posting";
 import { jobApplicationHref } from "../../../job-application-link";
 import { HomeIcon } from "../../../home-icon";
 import "./content-admin.css";
@@ -76,8 +77,27 @@ function EntryForm({ kind, entry }: { kind: ContentKind; entry?: ContentEntry })
         <label>Body in Amharic<textarea name="body_am" defaultValue={entry?.body_am ?? ""} maxLength={20000} rows={8} /></label>
       </fieldset>
       {kind === "projects" && <ProjectCardFields entry={entry} />}
+      {kind === "careers" && (
+        <fieldset className="sholit-admin-translation">
+          <legend>Job details</legend>
+          <label>Location<input name="job_location" defaultValue={entry?.job_location ?? ""} maxLength={120} placeholder="Addis Ababa, Ethiopia" /></label>
+          <label>Location in Amharic<input lang="am" name="job_location_am" defaultValue={entry?.job_location_am ?? ""} maxLength={120} /></label>
+          <label>Employment type
+            <select name="employment_type" defaultValue={entry?.employment_type ?? ""}>
+              <option value="">Select employment type</option>
+              {Object.entries(employmentTypes).map(([key, labels]) => <option key={key} value={key}>{labels.en}</option>)}
+            </select>
+          </label>
+          <label>Work arrangement
+            <select name="workplace_type" defaultValue={entry?.workplace_type ?? ""}>
+              <option value="">Select work arrangement</option>
+              {Object.entries(workplaceTypes).map(([key, labels]) => <option key={key} value={key}>{labels.en}</option>)}
+            </select>
+          </label>
+        </fieldset>
+      )}
       <label className="sholit-admin-checkbox"><input name="published" type="checkbox" defaultChecked={entry?.published} />Publish on the website</label>
-      <button className="sholit-admin-button is-primary" type="submit">Save entry</button>
+      <button className="sholit-admin-button is-primary" type="submit">{kind === "careers" ? "Save job" : "Save entry"}</button>
     </form>
     {entry && <details className="sholit-admin-danger-zone"><summary>Delete entry permanently</summary>
     <p>This removes the entry from the content store. Existing job applications and resumes are kept.</p>
@@ -183,7 +203,7 @@ export default async function ContentAdmin({ params, searchParams }: {
           </header>
           {kind !== "projects" && (
             <details className="sholit-admin-entry">
-              <summary>Add an entry</summary>
+              <summary>{kind === "careers" ? "Post a job" : "Add an entry"}</summary>
               <EntryForm kind={kind} />
             </details>
           )}

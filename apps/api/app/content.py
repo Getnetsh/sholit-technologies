@@ -33,6 +33,10 @@ class Entry(inquiries.Base):
     body_am: Mapped[str | None] = mapped_column(Text, nullable=True)
     published: Mapped[bool] = mapped_column(Boolean)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    job_location: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    job_location_am: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    employment_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    workplace_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
     # Card fields (used by project cards).
     card_label: Mapped[str | None] = mapped_column(String(80), nullable=True)
     card_label_am: Mapped[str | None] = mapped_column(String(80), nullable=True)
@@ -59,6 +63,10 @@ class EntryInput(BaseModel):
     summary_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] = None
     body_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)] = None
     published: bool = False
+    job_location: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] = None
+    job_location_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] = None
+    employment_type: Literal["full_time", "part_time", "contract", "internship"] | None = None
+    workplace_type: Literal["on_site", "hybrid", "remote"] | None = None
     card_label: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] = None
     card_label_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] = None
     section: str | None = None
@@ -151,12 +159,19 @@ def listing(kind: Kind, page: int, public: bool, search: str = "", page_size: in
     if public:
         query = query.where(Entry.published.is_(True))
     if search:
-        query = query.where(
+        matches = (
             Entry.title.icontains(search, autoescape=True)
             | Entry.summary.icontains(search, autoescape=True)
             | Entry.title_am.icontains(search, autoescape=True)
             | Entry.summary_am.icontains(search, autoescape=True)
         )
+        if kind == "careers":
+            matches = (
+                matches
+                | Entry.job_location.icontains(search, autoescape=True)
+                | Entry.job_location_am.icontains(search, autoescape=True)
+            )
+        query = query.where(matches)
     # Projects follow the admin-chosen order; other sections show the newest first.
     order = (Entry.sort_order, Entry.updated_at.desc(), Entry.slug) if kind == "projects" else (Entry.updated_at.desc(), Entry.slug)
     query = query.order_by(*order).offset((page - 1) * page_size).limit(page_size + 1)
@@ -197,6 +212,9 @@ def staff_entries(kind: Kind, response: Response, page: Page = 1, page_size: Ann
 @router.put("/admin/content/{kind}/{slug}", dependencies=[Depends(content_access)])
 def save_entry(kind: Kind, slug: Slug, data: EntryInput) -> EntryView:
     fields = data.model_dump()
+    if kind != "careers":
+        for field in ("job_location", "job_location_am", "employment_type", "workplace_type"):
+            fields[field] = None
     try:
         with Session(inquiries.engine) as session, session.begin():
             row = session.get(Entry, (kind, slug))

@@ -12,7 +12,11 @@ def test_job_publication_controls_applications_and_preserves_received_resumes(mo
     engine = create_engine("sqlite://")
     monkeypatch.setattr(inquiries, "engine", engine)
     inquiries.initialize_local_database()
-    entry = content.EntryInput(title="Engineer", summary="Build software", body="Role description")
+    entry = content.EntryInput(
+        title="Engineer", summary="Build software", body="Role description",
+        job_location="Addis Ababa", job_location_am="አዲስ አበባ",
+        employment_type="full_time", workplace_type="hybrid",
+    )
     content.save_entry("careers", "engineer", entry)
     assert content.public_entries("careers").items == []
     pdf = b"%PDF-1.4\n%%EOF"
@@ -26,6 +30,10 @@ def test_job_publication_controls_applications_and_preserves_received_resumes(mo
 
     content.save_entry("careers", "engineer", entry.model_copy(update={"published": True}))
     assert content.public_entries("careers", q="build").items[0].slug == "engineer"
+    assert content.public_entries("careers", q="Addis").items[0].job_location == "Addis Ababa"
+    assert content.public_entries("careers", q="አዲስ").items[0].job_location_am == "አዲስ አበባ"
+    assert content.public_entry("careers", "engineer").employment_type == "full_time"
+    assert content.public_entry("careers", "engineer").workplace_type == "hybrid"
     assert content.public_entries("careers", q="%").items == []
     receipt = careers.apply("engineer", data)
     assert careers.list_applications(Response()).items[0].id == receipt.reference

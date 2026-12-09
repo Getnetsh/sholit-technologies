@@ -5,6 +5,8 @@ import { PageIntro } from "../page-intro";
 import { projectImage } from "../projects/project-image";
 import type { Locale } from "../site-copy";
 import { formStrings } from "../form-strings";
+import { JobFacts } from "../job-posting";
+import "../careers.css";
 import { jobApplicationId } from "../job-application-link";
 import { localizedHref } from "../navigation-links";
 import "../projects/project-detail.css";
@@ -30,12 +32,16 @@ export function ContentDetailContent({ entry, section, locale }: { entry: Conten
         <img src={image} alt={`${title} concept illustration`} />
         <figcaption>{am ? "የጽንሰ-ሐሳቡ ምስል - የምርት ማሳያ አይደለም።" : "Illustrative concept visual - not a production interface."}</figcaption>
       </figure>}
-      {section === "careers" && (
-        <div className="form-actions" lang={locale}>
-          <a className="button" href={`#${jobApplicationId}`}>{formStrings(locale).applyTitle}</a>
+      {section === "careers" ? (
+        <div className="job-detail-layout">
+          <article className="public-panel published-body">{body}</article>
+          <aside className="public-panel job-detail-aside" lang={locale} aria-labelledby="job-details-title">
+            <h2 id="job-details-title">{am ? "የሥራ ዝርዝር" : "Job details"}</h2>
+            <JobFacts entry={entry} locale={locale} />
+            <a className="button" href={`#${jobApplicationId}`}>{formStrings(locale).applyTitle}</a>
+          </aside>
         </div>
-      )}
-      <article className="page-details public-panel published-body">{body}</article>
+      ) : <article className="page-details public-panel published-body">{body}</article>}
       {section === "projects" && !am && (
         <div className="form-actions">
           <Link className="button" href="/request-a-project">Discuss a similar project</Link>

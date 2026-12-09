@@ -12,6 +12,10 @@ export type ContentEntry = {
   summary_am?: string | null;
   body_am?: string | null;
   published: boolean;
+  job_location?: string | null;
+  job_location_am?: string | null;
+  employment_type?: "full_time" | "part_time" | "contract" | "internship" | null;
+  workplace_type?: "on_site" | "hybrid" | "remote" | null;
   // Card fields (used by project cards).
   card_label?: string | null;
   card_label_am?: string | null;

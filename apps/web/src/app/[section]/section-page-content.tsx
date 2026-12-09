@@ -4,6 +4,8 @@ import { apiRequest, isContentKind, parsePage } from "../content-api";
 import type { ContentEntry, ContentPage } from "../content-api";
 import { founders } from "../about/about-page-content";
 import { HomeIcon } from "../home-icon";
+import { JobFacts } from "../job-posting";
+import "../careers.css";
 import { jobApplicationHref } from "../job-application-link";
 import { localizedHref } from "../navigation-links";
 import { PageIntro } from "../page-intro";
@@ -68,7 +70,7 @@ export async function SectionPageContent({ section, locale, query }: { section: 
       {isContentKind(section) && (
         <div className="page-details">
           <form className="inquiry-form directory-search" method="get">
-            <label>{c("careers.search.label")}<input name="q" type="search" maxLength={100} defaultValue={search} placeholder={c("careers.search.placeholder") ?? undefined} /></label>
+            <label>{c("careers.search.label")}<input name="q" type="search" maxLength={100} defaultValue={search} placeholder={am ? "የሥራ መደብ ወይም ቦታ" : "Job title or location"} /></label>
             <button className="button button-secondary" type="submit">{t.search}</button>
           </form>
           {!entries && <p>{t.unavailable}</p>}
@@ -86,19 +88,26 @@ export async function SectionPageContent({ section, locale, query }: { section: 
               </div>
             </section>
           ))}
-          {entries?.items.map((entry) => {
-            const text = entryText(entry, locale);
-            return <article className="service public-panel" key={entry.slug} lang={am && !text.translated ? "en" : locale}>
-              {am && !text.translated && <p lang="am"><small>{t.englishOnly}</small></p>}
-              <h2><Link href={href(`/${section}/${entry.slug}`)}>{text.title}</Link></h2>
-              <p>{text.summary}</p>
-              {section === "careers" && (
-                <Link className="button" href={jobApplicationHref(entry.slug, am)} lang={locale}>
-                  {am ? "አሁን ያመልክቱ" : "Apply now"}<span className="visually-hidden"> — {text.title}</span>
-                </Link>
-              )}
-            </article>;
-          })}
+          <div className="job-board">
+            {entries?.items.map((entry) => {
+              const text = entryText(entry, locale);
+              const detailHref = href(`/${section}/${entry.slug}`);
+              return (
+                <article className="public-panel job-card" key={entry.slug}>
+                  <div className="job-card-copy" lang={am && !text.translated ? "en" : locale}>
+                    <h2><Link href={detailHref}>{text.title}</Link></h2>
+                    <p>{text.summary}</p>
+                  </div>
+                  <JobFacts entry={entry} locale={locale} />
+                  <div className="job-card-actions">
+                    <Link className="button" href={jobApplicationHref(entry.slug, am)}>
+                      {am ? "አሁን ያመልክቱ" : "Apply now"}<span className="visually-hidden"> — {text.title}</span>
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
           <nav className="form-actions" aria-label={t.pages}>
             {page > 1 && <Link href={pagination(page - 1)}>{t.previous}</Link>}
             {entries?.has_next_page && page < 10000 && <Link href={pagination(page + 1)}>{t.next}</Link>}

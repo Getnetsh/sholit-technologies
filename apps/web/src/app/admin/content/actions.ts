@@ -51,6 +51,12 @@ export async function saveContent(form: FormData) {
       summary_am: optionalText(form, "summary_am"),
       body_am: optionalText(form, "body_am"),
       published,
+      ...(kind === "careers" && {
+        job_location: optionalText(form, "job_location"),
+        job_location_am: optionalText(form, "job_location_am"),
+        employment_type: optionalText(form, "employment_type"),
+        workplace_type: optionalText(form, "workplace_type"),
+      }),
       ...card,
     }),
   });
