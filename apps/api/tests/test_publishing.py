@@ -1,10 +1,10 @@
 import base64
 
 import pytest
-from fastapi import HTTPException, Response
+from fastapi import BackgroundTasks, HTTPException, Response
 from sqlalchemy import create_engine
 
-from app import careers, content, inquiries
+from app import careers, content, inquiries, notifications
 from app.assistant import Question, chat
 
 
@@ -12,7 +12,11 @@ def test_job_publication_controls_applications_and_preserves_received_resumes(mo
     engine = create_engine("sqlite://")
     monkeypatch.setattr(inquiries, "engine", engine)
     inquiries.initialize_local_database()
-    entry = content.EntryInput(title="Engineer", summary="Build software", body="Role description")
+    entry = content.EntryInput(
+        title="Engineer", summary="Build software", body="Role description",
+        job_location="Addis Ababa", job_location_am="አዲስ አበባ",
+        employment_type="full_time", workplace_type="hybrid",
+    )
     content.save_entry("careers", "engineer", entry)
     assert content.public_entries("careers").items == []
     pdf = b"%PDF-1.4\n%%EOF"
@@ -20,14 +24,24 @@ def test_job_publication_controls_applications_and_preserves_received_resumes(mo
         name="Example User", email="example@example.com", cover_letter="A sample cover letter.",
         cv=base64.b64encode(pdf).decode(), consent=True,
     )
+    tasks = BackgroundTasks()
     with pytest.raises(HTTPException) as draft_job:
-        careers.apply("engineer", data)
+        careers.apply("engineer", data, tasks)
+    assert not tasks.tasks
     assert draft_job.value.status_code == 404
 
     content.save_entry("careers", "engineer", entry.model_copy(update={"published": True}))
     assert content.public_entries("careers", q="build").items[0].slug == "engineer"
+    assert content.public_entries("careers", q="Addis").items[0].job_location == "Addis Ababa"
+    assert content.public_entries("careers", q="አዲስ").items[0].job_location_am == "አዲስ አበባ"
+    assert content.public_entry("careers", "engineer").employment_type == "full_time"
+    assert content.public_entry("careers", "engineer").workplace_type == "hybrid"
     assert content.public_entries("careers", q="%").items == []
-    receipt = careers.apply("engineer", data)
+    receipt = careers.apply("engineer", data, tasks)
+    assert [(task.func, task.args) for task in tasks.tasks] == [
+        (notifications.notify_application_staff, (receipt.reference,)),
+        (notifications.confirm_application, (receipt.reference, data.email, "Engineer")),
+    ]
     assert careers.list_applications(Response()).items[0].id == receipt.reference
     content.delete_entry("careers", "engineer")
     assert content.public_entries("careers").items == []
@@ -153,4 +167,48 @@ def test_commerce_concept_is_richer_and_default_update_preserves_admin_edits(mon
         )
     inquiries.initialize_local_database()
     assert content.public_entry("projects", "smart-commerce-platform").summary == "Admin-approved project summary."
+    engine.dispose()
+
+
+@pytest.mark.parametrize("outcome, delivered", [("accepted", True), ("declined", False)])
+def test_application_decision_is_saved_once_and_reports_mail_delivery(monkeypatch, outcome, delivered):
+    from datetime import datetime, timezone
+    from uuid import uuid4
+
+    from sqlalchemy.orm import Session
+
+    engine = create_engine("sqlite://")
+    monkeypatch.setattr(inquiries, "engine", engine)
+    inquiries.initialize_local_database()
+    reference = uuid4()
+    with Session(engine) as session, session.begin():
+        session.add(inquiries.Submission(
+            id=reference, kind="application",
+            details={"email": "candidate@example.com", "job_title": "Engineer"},
+            created_at=datetime.now(timezone.utc),
+        ))
+
+    sent = []
+
+    def send(ref, email, title, decision):
+        with Session(engine) as session:
+            assert session.get(inquiries.Submission, ref).details["decision"] == decision
+        sent.append((ref, email, title, decision))
+        return delivered
+
+    monkeypatch.setattr(careers.email_service, "configured", lambda: False)
+    monkeypatch.setattr(notifications, "send_application_decision", send)
+    decision = careers.ApplicationDecision(outcome=outcome)
+    with pytest.raises(HTTPException) as unavailable:
+        careers.decide_application(reference, decision)
+    assert unavailable.value.status_code == 503
+    assert unavailable.value.detail["code"] == "email_not_configured"
+    assert sent == []
+    monkeypatch.setattr(careers.email_service, "configured", lambda: True)
+
+    assert careers.decide_application(reference, decision) == {"email_sent": delivered}
+    with pytest.raises(HTTPException) as duplicate:
+        careers.decide_application(reference, decision)
+    assert duplicate.value.status_code == 409
+    assert sent == [(reference, "candidate@example.com", "Engineer", outcome)]
     engine.dispose()

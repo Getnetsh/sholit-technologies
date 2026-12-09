@@ -5,6 +5,8 @@ import { notFound, redirect } from "next/navigation";
 import { apiRequest, cardColors, cardIcons, contentKinds, isContentKind, parsePage, projectCategories } from "../../../content-api";
 import type { ContentEntry, ContentKind, ContentPage } from "../../../content-api";
 import { deleteContent, saveContent } from "../actions";
+import { employmentTypes, workplaceTypes } from "../../../job-posting";
+import { jobApplicationHref } from "../../../job-application-link";
 import { HomeIcon } from "../../../home-icon";
 import "./content-admin.css";
 
@@ -68,15 +70,39 @@ function EntryForm({ kind, entry }: { kind: ContentKind; entry?: ContentEntry })
       <label>URL slug<input name="slug" defaultValue={entry?.slug} readOnly={!!entry} maxLength={100} required pattern="[a-z0-9]+(-[a-z0-9]+)*" /></label>
       <label>Title<input name="title" defaultValue={entry?.title} maxLength={160} required /></label>
       <label>Summary<textarea name="summary" defaultValue={entry?.summary} maxLength={500} required /></label>
-      <label>Body<textarea name="body" defaultValue={entry?.body} maxLength={20000} rows={8} required /></label>
+      <label>{kind === "careers" ? "Job description" : "Body"}
+        <textarea name="body" defaultValue={entry?.body} maxLength={20000} rows={8} required
+          aria-describedby={kind === "careers" ? `job-writing-${entry?.slug ?? "new"}` : undefined}
+          placeholder={kind === "careers" ? "## Responsibilities\n- Describe what the person will do\n\n## What you'll bring\n- List the essential qualifications" : undefined} />
+      </label>
+      {kind === "careers" && <small id={`job-writing-${entry?.slug ?? "new"}`}>Start headings with ## and bullet points with a dash. Leave a blank line between paragraphs.</small>}
       <fieldset className="sholit-admin-translation"><legend>Amharic translation (optional)</legend>
         <label>Title in Amharic<input name="title_am" defaultValue={entry?.title_am ?? ""} maxLength={160} /></label>
         <label>Summary in Amharic<textarea name="summary_am" defaultValue={entry?.summary_am ?? ""} maxLength={500} /></label>
         <label>Body in Amharic<textarea name="body_am" defaultValue={entry?.body_am ?? ""} maxLength={20000} rows={8} /></label>
       </fieldset>
       {kind === "projects" && <ProjectCardFields entry={entry} />}
+      {kind === "careers" && (
+        <fieldset className="sholit-admin-translation">
+          <legend>Job details</legend>
+          <label>Location<input name="job_location" defaultValue={entry?.job_location ?? ""} maxLength={120} placeholder="Addis Ababa, Ethiopia" /></label>
+          <label>Location in Amharic<input lang="am" name="job_location_am" defaultValue={entry?.job_location_am ?? ""} maxLength={120} /></label>
+          <label>Employment type
+            <select name="employment_type" defaultValue={entry?.employment_type ?? ""}>
+              <option value="">Select employment type</option>
+              {Object.entries(employmentTypes).map(([key, labels]) => <option key={key} value={key}>{labels.en}</option>)}
+            </select>
+          </label>
+          <label>Work arrangement
+            <select name="workplace_type" defaultValue={entry?.workplace_type ?? ""}>
+              <option value="">Select work arrangement</option>
+              {Object.entries(workplaceTypes).map(([key, labels]) => <option key={key} value={key}>{labels.en}</option>)}
+            </select>
+          </label>
+        </fieldset>
+      )}
       <label className="sholit-admin-checkbox"><input name="published" type="checkbox" defaultChecked={entry?.published} />Publish on the website</label>
-      <button className="sholit-admin-button is-primary" type="submit">Save entry</button>
+      <button className="sholit-admin-button is-primary" type="submit">{kind === "careers" ? "Save job" : "Save entry"}</button>
     </form>
     {entry && <details className="sholit-admin-danger-zone"><summary>Delete entry permanently</summary>
     <p>This removes the entry from the content store. Existing job applications and resumes are kept.</p>
@@ -92,13 +118,15 @@ function EntryForm({ kind, entry }: { kind: ContentKind; entry?: ContentEntry })
 
 export default async function ContentAdmin({ params, searchParams }: {
   params: Promise<{ kind: string }>;
-  searchParams: Promise<{ page?: string; saved?: string; deleted?: string; error?: string; reason?: string }>;
+  searchParams: Promise<{ page?: string; saved?: string; job?: string; deleted?: string; error?: string; reason?: string }>;
 }) {
   const { kind } = await params;
   if (!isContentKind(kind)) notFound();
   const token = (await cookies()).get("sholit_admin_session")?.value;
   if (!token) redirect("/admin");
   const query = await searchParams;
+  const savedJob = kind === "careers" && typeof query.job === "string" &&
+    query.job.length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(query.job) ? query.job : undefined;
   const page = parsePage(query.page);
   const response = await apiRequest(`/api/v1/admin/content/${kind}?page=${page}&page_size=${kind === "projects" ? 100 : 20}`, { headers: { Authorization: `Bearer ${token}` } });
   const entries = response?.ok ? await response.json() as ContentPage : undefined;
@@ -156,7 +184,9 @@ export default async function ContentAdmin({ params, searchParams }: {
           ))}
         </section>
       )}
-      {query.saved && <p className="sholit-admin-notice" data-state="success" role="status">Entry saved.</p>}
+      {query.saved && <p className="sholit-admin-notice" data-state="success" role="status">
+        Entry saved. {savedJob && <Link href={jobApplicationHref(savedJob)}>Open public application link</Link>}
+      </p>}
       {query.deleted && <p className="sholit-admin-notice" data-state="success" role="status">Entry deleted.</p>}
       {query.error && <p className="sholit-admin-notice" data-state="error" role="alert">The entry was not saved. {query.reason ?? "Check your permissions and required fields."}</p>}
       {!entries && <p className="sholit-admin-notice" data-state="error" role="alert">{response?.status === 403 ? "Your role does not allow editing this section." : "Content administration is unavailable."}</p>}
@@ -178,7 +208,7 @@ export default async function ContentAdmin({ params, searchParams }: {
           </header>
           {kind !== "projects" && (
             <details className="sholit-admin-entry">
-              <summary>Add an entry</summary>
+              <summary>{kind === "careers" ? "Post a job" : "Add an entry"}</summary>
               <EntryForm kind={kind} />
             </details>
           )}
@@ -207,6 +237,9 @@ export default async function ContentAdmin({ params, searchParams }: {
                   `${entry.title} · ${entry.published ? "Published" : "Draft"}`
                 )}
               </summary>
+              {kind === "careers" && entry.published && (
+                <Link className="sholit-admin-inline-link" href={jobApplicationHref(entry.slug)}>Open public application link</Link>
+              )}
               <EntryForm kind={kind} entry={entry} />
             </details>
           ))}

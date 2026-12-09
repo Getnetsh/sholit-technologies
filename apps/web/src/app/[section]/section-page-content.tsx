@@ -4,6 +4,9 @@ import { apiRequest, isContentKind, parsePage } from "../content-api";
 import type { ContentEntry, ContentPage } from "../content-api";
 import { founders } from "../about/about-page-content";
 import { HomeIcon } from "../home-icon";
+import { JobFacts } from "../job-posting";
+import "../careers.css";
+import { jobApplicationHref } from "../job-application-link";
 import { localizedHref } from "../navigation-links";
 import { PageIntro } from "../page-intro";
 import { services } from "../services";
@@ -60,16 +63,34 @@ export async function SectionPageContent({ section, locale, query }: { section: 
 
   return (
     <main id="main" className={`shell section subpage public-page page-${section}`} lang={locale}>
-      <div className="themed-page-intro">
-        <PageIntro title={title} description={description} backHref={href(fromAbout ? "/about" : "/")} backLabel={fromAbout ? t.about : t.home} />
-        {(section === "solutions" || section === "careers") && <Image src={section === "solutions" ? "/images/sholit-projects.webp" : "/images/sholit-architecture.webp"} alt="" fill sizes="(max-width: 720px) 100vw, 40vw" loading="eager" />}
-      </div>
-      {isContentKind(section) && (
-        <div className="page-details">
-          <form className="inquiry-form directory-search" method="get">
-            <label>{c("careers.search.label")}<input name="q" type="search" maxLength={100} defaultValue={search} placeholder={c("careers.search.placeholder") ?? undefined} /></label>
-            <button className="button button-secondary" type="submit">{t.search}</button>
-          </form>
+      {section === "careers" ? (
+        <div className="careers-hero">
+          <div className="careers-hero-copy">
+            <PageIntro title={title} description={description} backHref={href("/")} backLabel={t.home} />
+            <a className="careers-hero-cta" href="#open-roles">
+              {am ? "ክፍት የሥራ መደቦችን ይመልከቱ" : "Explore open roles"} <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div className="careers-hero-image">
+            <Image src="/images/sholit-architecture.webp" alt="" fill sizes="(max-width: 720px) 100vw, 45vw" loading="eager" />
+          </div>
+        </div>
+      ) : (
+        <div className="themed-page-intro">
+          <PageIntro title={title} description={description} backHref={href(fromAbout ? "/about" : "/")} backLabel={fromAbout ? t.about : t.home} />
+          {section === "solutions" && <Image src="/images/sholit-projects.webp" alt="" fill sizes="(max-width: 720px) 100vw, 40vw" loading="eager" />}
+        </div>
+      )}
+      {section === "careers" && (
+        <section id="open-roles" className="careers-directory" aria-labelledby="open-roles-heading">
+          <div className="careers-directory-header">
+            <h2 id="open-roles-heading">{am ? "ክፍት የሥራ መደቦች" : "Open roles"}</h2>
+            <form className="careers-search" method="get" action={`${href("/careers")}#open-roles`} role="search">
+              <label className="visually-hidden" htmlFor="careers-query">{c("careers.search.label") || t.search}</label>
+              <input id="careers-query" name="q" type="search" maxLength={100} defaultValue={search} placeholder={am ? "የሥራ መደብ ወይም ቦታ" : "Job title or location"} />
+              <button type="submit">{t.search}</button>
+            </form>
+          </div>
           {!entries && <p>{t.unavailable}</p>}
           {entries?.items.length === 0 && (search ? (
             <p>{t.noMatch}</p>
@@ -79,25 +100,40 @@ export async function SectionPageContent({ section, locale, query }: { section: 
             <section className="public-panel careers-empty-state" aria-labelledby="careers-empty-title">
               <span className="careers-empty-icon"><HomeIcon name="team" /></span>
               <div>
-                <h2 id="careers-empty-title">{c("careers.empty")}</h2>
+                <h3 id="careers-empty-title">{c("careers.empty")}</h3>
                 {c("careers.empty.note") && <p>{c("careers.empty.note")}</p>}
                 {c("careers.empty.cta") && <Link className="button" href={href("/contact")}>{c("careers.empty.cta")}</Link>}
               </div>
             </section>
           ))}
-          {entries?.items.map((entry) => {
-            const text = entryText(entry, locale);
-            return <article className="service public-panel" key={entry.slug} lang={am && !text.translated ? "en" : locale}>
-              {am && !text.translated && <p lang="am"><small>{t.englishOnly}</small></p>}
-              <h2><Link href={href(`/${section}/${entry.slug}`)}>{text.title}</Link></h2>
-              <p>{text.summary}</p>
-            </article>;
-          })}
-          <nav className="form-actions" aria-label={t.pages}>
-            {page > 1 && <Link href={pagination(page - 1)}>{t.previous}</Link>}
-            {entries?.has_next_page && page < 10000 && <Link href={pagination(page + 1)}>{t.next}</Link>}
-          </nav>
-        </div>
+          <div className="job-board">
+            {entries?.items.map((entry) => {
+              const text = entryText(entry, locale);
+              const detailHref = href(`/${section}/${entry.slug}`);
+              return (
+                <article className="public-panel job-card" key={entry.slug}>
+                  <div className="job-card-copy" lang={am && !text.translated ? "en" : locale}>
+                    <h3><Link href={detailHref}>{text.title}</Link></h3>
+                    <p>{text.summary}</p>
+                  </div>
+                  <JobFacts entry={entry} locale={locale} />
+                  <div className="job-card-actions">
+                    <Link className="job-apply-link" href={jobApplicationHref(entry.slug, am)}>
+                      {am ? "አሁን ያመልክቱ" : "Apply now"} <span aria-hidden="true">↗</span><span className="visually-hidden"> — {text.title}</span>
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          {(search || page > 1 || entries?.has_next_page) && (
+            <nav className="careers-directory-nav" aria-label={t.pages}>
+              {search && <Link href={`${href("/careers")}#open-roles`}>{am ? "ፍለጋን አጽዳ" : "Clear search"}</Link>}
+              {page > 1 && <Link href={`${pagination(page - 1)}#open-roles`}>{t.previous}</Link>}
+              {entries?.has_next_page && page < 10000 && <Link href={`${pagination(page + 1)}#open-roles`}>{t.next}</Link>}
+            </nav>
+          )}
+        </section>
       )}
       {section === "leadership" && team.length > 0 && (
         <div className="page-details founder-grid">

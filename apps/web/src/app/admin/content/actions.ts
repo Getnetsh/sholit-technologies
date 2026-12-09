@@ -39,6 +39,7 @@ export async function saveContent(form: FormData) {
       sort_order: Number.isInteger(order) && order >= 0 && order <= 100000 ? order : 0,
     };
   }
+  const published = form.get("published") === "on";
   const response = await apiRequest(`/api/v1/admin/content/${kind}/${slug}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -49,11 +50,21 @@ export async function saveContent(form: FormData) {
       title_am: optionalText(form, "title_am"),
       summary_am: optionalText(form, "summary_am"),
       body_am: optionalText(form, "body_am"),
-      published: form.get("published") === "on",
+      published,
+      ...(kind === "careers" && {
+        job_location: optionalText(form, "job_location"),
+        job_location_am: optionalText(form, "job_location_am"),
+        employment_type: optionalText(form, "employment_type"),
+        workplace_type: optionalText(form, "workplace_type"),
+      }),
       ...card,
     }),
   });
-  if (response?.ok) redirect(`${base}?saved=1`);
+  if (response?.ok) {
+    const query = new URLSearchParams({ saved: "1" });
+    if (kind === "careers" && published) query.set("job", slug);
+    redirect(`${base}?${query}`);
+  }
   const reason = response ? await errorReason(response) : "The content service did not respond. Try again.";
   redirect(`${base}?error=1&reason=${encodeURIComponent(reason)}`);
 }
