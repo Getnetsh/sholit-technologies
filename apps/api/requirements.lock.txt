@@ -21,7 +21,7 @@ certifi==2026.11.20
     #   httpx
 click==8.5.1
     # via uvicorn
-fastapi==0.165.1
+fastapi==0.165.2
     # via -r requirements.txt
 h11==0.16.0
     # via
@@ -39,7 +39,7 @@ mako==1.4.3
     # via alembic
 markupsafe==3.0.4
     # via mako
-opentelemetry-api==1.45.3
+opentelemetry-api==1.46.1
     # via fastapi
 psycopg==3.3.9
     # via -r requirements.txt
@@ -49,7 +49,7 @@ pydantic==2.14.4
     # via fastapi
 pydantic-core==2.50.5
     # via pydantic
-sqlalchemy==2.1.9
+sqlalchemy==2.1.10
     # via
     #   -r requirements.txt
     #   alembic
