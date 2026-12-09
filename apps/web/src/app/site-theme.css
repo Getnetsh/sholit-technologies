@@ -776,5 +776,3 @@ html:not(.site-light) .services-page .services-card-grid li:not(:first-child) .s
 .site-light body .site-footer a:hover { color: #0950bd; }
 .site-light body .site-footer :is(.footer-brand > a:first-child, .footer-directory nav h2) { color: #0a1c3e; }
 .site-light body .site-footer .header-project { color: #162137; }
-
-.job-application { scroll-margin-top: 6rem; }

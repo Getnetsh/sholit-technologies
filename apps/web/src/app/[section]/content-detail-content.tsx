@@ -17,9 +17,45 @@ export function ContentDetailContent({ entry, section, locale }: { entry: Conten
   const title = translated ? entry.title_am! : entry.title;
   const summary = translated ? entry.summary_am! : entry.summary;
   const body = translated ? entry.body_am! : entry.body;
-  const image = projectImage(entry);
   const backHref = localizedHref(`/${section}`, am);
-  const backLabel = am ? (section === "projects" ? "ፕሮጀክቶች" : section === "careers" ? "የሥራ ዕድሎች" : "ዝርዝር") : section[0].toUpperCase() + section.slice(1);
+  const backLabel = am ? (section === "projects" ? "ፕሮጀክቶች" : "ዝርዝር") : section[0].toUpperCase() + section.slice(1);
+
+  if (section === "careers") {
+    const contentLang = translated ? "am" : "en";
+    return (
+      <main id="main" className="shell section subpage public-page job-page" lang={locale}>
+        <header className="job-page-hero">
+          <Link className="job-back-link" href={backHref}>
+            <span aria-hidden="true">←</span> {am ? "ወደ የሥራ ዕድሎች ተመለስ" : "Back to open roles"}
+          </Link>
+          <div lang={contentLang}>
+            <h1>{title}</h1>
+            <p>{summary}</p>
+          </div>
+          <JobFacts entry={entry} locale={locale} />
+          <a className="careers-hero-cta" href={`#${jobApplicationId}`}>
+            {formStrings(locale).applyTitle} <span aria-hidden="true">↓</span>
+          </a>
+        </header>
+        <div className="job-application-layout">
+          <article className="job-role-panel" aria-labelledby="job-role-heading">
+            <h2 id="job-role-heading">{am ? "ስለ ሥራ መደቡ" : "About the role"}</h2>
+            {am && !translated && <p>ይህ ይዘት በእንግሊዝኛ ነው።</p>}
+            <div className="published-body" lang={contentLang}>{body}</div>
+          </article>
+          <section id={jobApplicationId} className="job-application-card" aria-labelledby="job-application-title" tabIndex={-1}>
+            <header className="job-application-heading">
+              <h2 id="job-application-title">{formStrings(locale).applyTitle}</h2>
+              <p lang={contentLang}>{title}</p>
+            </header>
+            <ApplicationForm slug={entry.slug} locale={locale} />
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  const image = projectImage(entry);
 
   return (
     <main id="main" className="shell section subpage public-page" lang={am && translated ? "am" : locale}>
@@ -32,25 +68,11 @@ export function ContentDetailContent({ entry, section, locale }: { entry: Conten
         <img src={image} alt={`${title} concept illustration`} />
         <figcaption>{am ? "የጽንሰ-ሐሳቡ ምስል - የምርት ማሳያ አይደለም።" : "Illustrative concept visual - not a production interface."}</figcaption>
       </figure>}
-      {section === "careers" ? (
-        <div className="job-detail-layout">
-          <article className="public-panel published-body">{body}</article>
-          <aside className="public-panel job-detail-aside" lang={locale} aria-labelledby="job-details-title">
-            <h2 id="job-details-title">{am ? "የሥራ ዝርዝር" : "Job details"}</h2>
-            <JobFacts entry={entry} locale={locale} />
-            <a className="button" href={`#${jobApplicationId}`}>{formStrings(locale).applyTitle}</a>
-          </aside>
-        </div>
-      ) : <article className="page-details public-panel published-body">{body}</article>}
+      <article className="page-details public-panel published-body">{body}</article>
       {section === "projects" && !am && (
         <div className="form-actions">
           <Link className="button" href="/request-a-project">Discuss a similar project</Link>
           <Link href="/projects#project-list">Back to all projects</Link>
-        </div>
-      )}
-      {section === "careers" && (
-        <div id={jobApplicationId} className="public-panel public-form-panel page-details job-application" tabIndex={-1}>
-          <ApplicationForm slug={entry.slug} locale={locale} />
         </div>
       )}
     </main>
