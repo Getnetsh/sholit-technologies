@@ -62,6 +62,8 @@ From the repository root, run `docker compose up -d --build --wait` to start bot
 
 For local development, the web app and API startup script read Supabase credentials from the repository-root `.env.local`. It can contain `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, or their `NEXT_PUBLIC_`-prefixed equivalents. The API startup script passes these to the API without printing them. For Docker or deployment, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the environment. Create staff accounts through Supabase Auth and set their server-controlled `app_metadata.sholit_role`. Administrators can access all modules. Use `support_manager` for inquiries, `content_editor` for projects and insights, and `hr_manager` for job publishing and applications. Visit [http://localhost:3000/admin](http://localhost:3000/admin) in frontend development mode. Deployed admin sign-in requires HTTPS.
 
+Job applications are saved in **Admin → Applications** and show a reference number on submission. To enable email confirmations and hiring alerts, configure the API's existing email sender with SMTP or Resend and set `SHOLIT_NOTIFICATION_TO` to the hiring inbox. The alert links to the staff inbox. If email delivery fails, the application and résumé remain available there.
+
 Administrators with the `admin` or `super_admin` role can manage the product registry at [http://localhost:3000/admin/products](http://localhost:3000/admin/products). The migration seeds the eight product names and proposed addresses from the SRS. They remain unverified, and product launch links stay disabled until an authorized administrator confirms product details, domain and availability. `/afalig` also stays closed until its entry is verified and active or in beta.
 
 ### Assistant
