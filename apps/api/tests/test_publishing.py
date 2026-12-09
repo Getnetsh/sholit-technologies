@@ -1,10 +1,10 @@
 import base64
 
 import pytest
-from fastapi import HTTPException, Response
+from fastapi import BackgroundTasks, HTTPException, Response
 from sqlalchemy import create_engine
 
-from app import careers, content, inquiries
+from app import careers, content, inquiries, notifications
 from app.assistant import Question, chat
 
 
@@ -24,8 +24,10 @@ def test_job_publication_controls_applications_and_preserves_received_resumes(mo
         name="Example User", email="example@example.com", cover_letter="A sample cover letter.",
         cv=base64.b64encode(pdf).decode(), consent=True,
     )
+    tasks = BackgroundTasks()
     with pytest.raises(HTTPException) as draft_job:
-        careers.apply("engineer", data)
+        careers.apply("engineer", data, tasks)
+    assert not tasks.tasks
     assert draft_job.value.status_code == 404
 
     content.save_entry("careers", "engineer", entry.model_copy(update={"published": True}))
@@ -35,7 +37,11 @@ def test_job_publication_controls_applications_and_preserves_received_resumes(mo
     assert content.public_entry("careers", "engineer").employment_type == "full_time"
     assert content.public_entry("careers", "engineer").workplace_type == "hybrid"
     assert content.public_entries("careers", q="%").items == []
-    receipt = careers.apply("engineer", data)
+    receipt = careers.apply("engineer", data, tasks)
+    assert [(task.func, task.args) for task in tasks.tasks] == [
+        (notifications.notify_application_staff, (receipt.reference,)),
+        (notifications.confirm_application, (receipt.reference, data.email)),
+    ]
     assert careers.list_applications(Response()).items[0].id == receipt.reference
     content.delete_entry("careers", "engineer")
     assert content.public_entries("careers").items == []

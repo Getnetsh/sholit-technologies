@@ -57,3 +57,21 @@ def test_notifications_are_disabled_without_configuration(monkeypatch):
 
     monkeypatch.setattr(email_service.httpx, "post", unexpected_request)
     notifications.notify_staff("project", uuid4())
+
+
+def test_application_mail_sends_receipt_and_private_staff_alert(monkeypatch):
+    monkeypatch.setattr(email_service, "configured", lambda: True)
+    monkeypatch.setenv("SHOLIT_NOTIFICATION_TO", "hiring@example.com")
+    sent = []
+    monkeypatch.setattr(email_service, "send_quietly", lambda recipient, email, **_: sent.append((recipient, email)))
+    reference = uuid4()
+
+    notifications.notify_application_staff(reference)
+    notifications.confirm_application(reference, "candidate@example.com")
+
+    assert [recipient for recipient, _ in sent] == ["hiring@example.com", "candidate@example.com"]
+    staff, applicant = [email for _, email in sent]
+    assert "/admin/applications" in staff.text
+    assert "candidate@example.com" not in staff.html
+    assert "/admin/applications" not in applicant.text
+    assert str(reference) in staff.text and str(reference) in applicant.text

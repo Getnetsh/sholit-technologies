@@ -5,6 +5,7 @@ import { PageIntro } from "../page-intro";
 import { projectImage } from "../projects/project-image";
 import type { Locale } from "../site-copy";
 import { formStrings } from "../form-strings";
+import { JobDescription } from "../job-description";
 import { JobFacts } from "../job-posting";
 import "../careers.css";
 import { jobApplicationId } from "../job-application-link";
@@ -43,7 +44,7 @@ export function ContentDetailContent({ entry, section, locale }: { entry: Conten
           <article className="job-role-panel" aria-labelledby="job-role-heading">
             <h2 id="job-role-heading">{am ? "ስለ ሥራ መደቡ" : "About the role"}</h2>
             {am && !translated && <p>ይህ ይዘት በእንግሊዝኛ ነው።</p>}
-            <div className="published-body" lang={contentLang}>{body}</div>
+            <JobDescription body={body} lang={contentLang} />
           </article>
           <section id={jobApplicationId} className="job-application-card" aria-labelledby="job-application-title" tabIndex={-1}>
             <header className="job-application-heading">

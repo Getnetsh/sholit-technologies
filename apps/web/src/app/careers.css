@@ -428,3 +428,22 @@
   .job-hero-overview .careers-hero-cta { justify-self: start; }
   .job-submit-button { width: 100%; }
 }
+
+.job-description {
+  display: grid;
+  gap: .7rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.job-description :is(p, ul, h3) { margin: 0; }
+.job-description p { white-space: pre-line; }
+.job-description h3 {
+  color: #173853;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+.job-description h3:not(:first-child) { margin-top: .35rem; }
+.job-description ul { padding-inline-start: 1.3rem; }
+.job-description li + li { margin-top: .3rem; }
+.job-description li::marker { color: #a05213; }

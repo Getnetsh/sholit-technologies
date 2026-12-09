@@ -7,14 +7,14 @@ from datetime import datetime, timezone
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import ForeignKey, LargeBinary, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from app import inquiries
+from app import inquiries, notifications
 from app.admin import InquiryPage, InquiryRecord, bearer, verified_role
 from app.content import Entry, Page, Slug
 
@@ -77,7 +77,7 @@ def require_careers_access(credentials: Annotated[HTTPAuthorizationCredentials |
 
 
 @router.post("/careers/{slug}/apply", status_code=201)
-def apply(slug: Slug, application: Application) -> inquiries.Receipt:
+def apply(slug: Slug, application: Application, background_tasks: BackgroundTasks) -> inquiries.Receipt:
     try:
         data = base64.b64decode(application.cv, validate=True)
     except (ValueError, binascii.Error):
@@ -99,6 +99,8 @@ def apply(slug: Slug, application: Application) -> inquiries.Receipt:
             session.add(Resume(submission_id=reference, file_data=data))
     except SQLAlchemyError:
         raise HTTPException(503, "Application storage is unavailable.") from None
+    background_tasks.add_task(notifications.notify_application_staff, reference)
+    background_tasks.add_task(notifications.confirm_application, reference, application.email)
     return inquiries.Receipt(reference=reference)
 
 
