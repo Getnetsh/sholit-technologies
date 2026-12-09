@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { apiRequest, cardColors, cardIcons, contentKinds, isContentKind, parsePage, projectCategories } from "../../../content-api";
 import type { ContentEntry, ContentKind, ContentPage } from "../../../content-api";
 import { deleteContent, saveContent } from "../actions";
+import { jobApplicationHref } from "../../../job-application-link";
 import { HomeIcon } from "../../../home-icon";
 import "./content-admin.css";
 
@@ -92,13 +93,15 @@ function EntryForm({ kind, entry }: { kind: ContentKind; entry?: ContentEntry })
 
 export default async function ContentAdmin({ params, searchParams }: {
   params: Promise<{ kind: string }>;
-  searchParams: Promise<{ page?: string; saved?: string; deleted?: string; error?: string; reason?: string }>;
+  searchParams: Promise<{ page?: string; saved?: string; job?: string; deleted?: string; error?: string; reason?: string }>;
 }) {
   const { kind } = await params;
   if (!isContentKind(kind)) notFound();
   const token = (await cookies()).get("sholit_admin_session")?.value;
   if (!token) redirect("/admin");
   const query = await searchParams;
+  const savedJob = kind === "careers" && typeof query.job === "string" &&
+    query.job.length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(query.job) ? query.job : undefined;
   const page = parsePage(query.page);
   const response = await apiRequest(`/api/v1/admin/content/${kind}?page=${page}&page_size=${kind === "projects" ? 100 : 20}`, { headers: { Authorization: `Bearer ${token}` } });
   const entries = response?.ok ? await response.json() as ContentPage : undefined;
@@ -156,7 +159,9 @@ export default async function ContentAdmin({ params, searchParams }: {
           ))}
         </section>
       )}
-      {query.saved && <p className="sholit-admin-notice" data-state="success" role="status">Entry saved.</p>}
+      {query.saved && <p className="sholit-admin-notice" data-state="success" role="status">
+        Entry saved. {savedJob && <Link href={jobApplicationHref(savedJob)}>Open public application link</Link>}
+      </p>}
       {query.deleted && <p className="sholit-admin-notice" data-state="success" role="status">Entry deleted.</p>}
       {query.error && <p className="sholit-admin-notice" data-state="error" role="alert">The entry was not saved. {query.reason ?? "Check your permissions and required fields."}</p>}
       {!entries && <p className="sholit-admin-notice" data-state="error" role="alert">{response?.status === 403 ? "Your role does not allow editing this section." : "Content administration is unavailable."}</p>}
@@ -207,6 +212,9 @@ export default async function ContentAdmin({ params, searchParams }: {
                   `${entry.title} · ${entry.published ? "Published" : "Draft"}`
                 )}
               </summary>
+              {kind === "careers" && entry.published && (
+                <Link className="sholit-admin-inline-link" href={jobApplicationHref(entry.slug)}>Open public application link</Link>
+              )}
               <EntryForm kind={kind} entry={entry} />
             </details>
           ))}

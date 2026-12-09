@@ -4,6 +4,7 @@ import { apiRequest, isContentKind, parsePage } from "../content-api";
 import type { ContentEntry, ContentPage } from "../content-api";
 import { founders } from "../about/about-page-content";
 import { HomeIcon } from "../home-icon";
+import { jobApplicationHref } from "../job-application-link";
 import { localizedHref } from "../navigation-links";
 import { PageIntro } from "../page-intro";
 import { services } from "../services";
@@ -91,6 +92,11 @@ export async function SectionPageContent({ section, locale, query }: { section: 
               {am && !text.translated && <p lang="am"><small>{t.englishOnly}</small></p>}
               <h2><Link href={href(`/${section}/${entry.slug}`)}>{text.title}</Link></h2>
               <p>{text.summary}</p>
+              {section === "careers" && (
+                <Link className="button" href={jobApplicationHref(entry.slug, am)} lang={locale}>
+                  {am ? "አሁን ያመልክቱ" : "Apply now"}<span className="visually-hidden"> — {text.title}</span>
+                </Link>
+              )}
             </article>;
           })}
           <nav className="form-actions" aria-label={t.pages}>
