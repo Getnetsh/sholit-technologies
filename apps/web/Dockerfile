@@ -15,6 +15,8 @@ ENV NODE_ENV=production
 ARG SHOLIT_SITE_URL
 ENV SHOLIT_SITE_URL=$SHOLIT_SITE_URL
 COPY --from=build /app ./
+# The build runs as root; let the runtime user write Next.js page and image caches.
+RUN mkdir -p .next/cache && chown -R node:node .next/cache
 USER node
 EXPOSE 3000
 CMD ["npm", "run", "start"]
