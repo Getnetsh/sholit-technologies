@@ -23,8 +23,8 @@
 .email-template-card p { margin: .25rem 0; }
 .email-template-frame { width: 100%; height: 26rem; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: .6rem; background: #f3f6fb; }
 .email-kind { display: inline-block; padding: .15rem .55rem; border-radius: 99px; font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
-.email-kind-transactional { background: #1d6fd31f; color: #3d8bff; }
-.email-kind-broadcast { background: #ff8a0024; color: #e07800; }
+.email-kind-transactional { background: #1d6fd31f; color: #0a4fa8; }
+.email-kind-broadcast { background: #ff8a0024; color: #8a4500; }
 @media (max-width: 900px) { .email-composer { grid-template-columns: 1fr; } .email-preview-pane { position: static; } .email-two-columns { grid-template-columns: 1fr; } }
 .email-admin h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
 .email-admin h2 { font-size: 1.35rem; margin-bottom: .75rem; }

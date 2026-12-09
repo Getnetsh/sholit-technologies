@@ -48,7 +48,7 @@
 .staff-invite-grid input { max-width: none !important; }
 .staff-status-inactive { background: color-mix(in srgb, #dc2626 16%, transparent); }
 .staff-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.staff-reset summary { cursor: pointer; color: var(--admin-blue, #2563eb); font-size: 13px; font-weight: 650; }
+.staff-reset summary { cursor: pointer; color: var(--admin-link, var(--admin-blue)); font-size: 13px; font-weight: 650; }
 .staff-reset form { display: flex; gap: 8px; margin-top: 8px; }
 .staff-subtle-link { color: var(--admin-muted, #64748b); font-size: 13px; }
 .staff-support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }

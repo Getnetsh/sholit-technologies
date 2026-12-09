@@ -1,69 +1,55 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  applyThemePreference,
+  preferenceEvent,
+  readThemePreference,
+  saveThemePreference,
+  type ThemePreference,
+} from "../site-preferences";
 
-type Theme = "light" | "dark";
+// Admin pages share the public site's theme preference, so a choice made on either side applies to both.
+const nextPreference: Record<ThemePreference, ThemePreference> = { system: "light", light: "dark", dark: "system" };
+const labels: Record<ThemePreference, string> = {
+  system: "Theme: system preference. Switch to light theme.",
+  light: "Theme: light. Switch to dark theme.",
+  dark: "Theme: dark. Switch to system preference.",
+};
 
-const storageKey = "sholit-admin-theme";
-
-export default function AdminTheme() {
-  const [theme, setTheme] = useState<Theme>("light");
+export default function AdminTheme({ className = "" }: { className?: string }) {
+  const [preference, setPreference] = useState<ThemePreference>("light");
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      try {
-        const saved = localStorage.getItem(storageKey);
-
-        if (saved === "dark" || saved === "light") {
-          setTheme(saved);
-        } else {
-          setTheme(
-            window.matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light"
-          );
-        }
-      } catch {
-        setTheme("light");
-      }
-    });
-
-    return () => window.cancelAnimationFrame(frame);
+    const sync = () => setPreference(readThemePreference());
+    const frame = window.requestAnimationFrame(sync);
+    applyThemePreference(readThemePreference());
+    const media = window.matchMedia("(prefers-color-scheme: light)");
+    const onSystemChange = () => { if (readThemePreference() === "system") applyThemePreference("system"); };
+    window.addEventListener(preferenceEvent, sync);
+    window.addEventListener("storage", sync);
+    media.addEventListener("change", onSystemChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener(preferenceEvent, sync);
+      window.removeEventListener("storage", sync);
+      media.removeEventListener("change", onSystemChange);
+    };
   }, []);
 
-  useEffect(() => {
-    const root = document.querySelector(".enterprise-admin-root");
-
-    root?.setAttribute("data-admin-theme", theme);
-  }, [theme]);
-
-  function toggleTheme() {
-    const next = theme === "light" ? "dark" : "light";
-
-    setTheme(next);
-
-    try {
-      localStorage.setItem(storageKey, next);
-    } catch {
-      // Theme remains available without persistent storage.
-    }
+  function cycle() {
+    const next = nextPreference[preference];
+    setPreference(next);
+    saveThemePreference(next);
   }
 
   return (
     <button
       type="button"
-      className="sholit-admin-theme-toggle"
-      aria-label={
-        theme === "dark"
-          ? "Switch to light mode"
-          : "Switch to dark mode"
-      }
-      title={
-        theme === "dark"
-          ? "Light mode"
-          : "Dark mode"
-      }
-      onClick={toggleTheme}
+      className={`sholit-admin-theme-toggle ${className}`.trim()}
+      aria-label={labels[preference]}
+      title={labels[preference]}
+      onClick={cycle}
     >
       <svg
         width="19"
@@ -76,7 +62,12 @@ export default function AdminTheme() {
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        {theme === "dark" ? (
+        {preference === "system" ? (
+          <>
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M8 20h8M12 16v4" />
+          </>
+        ) : preference === "light" ? (
           <>
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2M12 20v2M2 12h2M20 12h2" />

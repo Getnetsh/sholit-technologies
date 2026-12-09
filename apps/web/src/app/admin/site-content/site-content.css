@@ -65,7 +65,7 @@
   padding: 2px 6px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--admin-blue) 13%, transparent);
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
   font-size: 9px;
 }
 

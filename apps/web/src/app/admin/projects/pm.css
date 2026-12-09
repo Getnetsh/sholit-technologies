@@ -254,12 +254,12 @@
   font-size: 24px;
 }
 
-[data-admin-theme="dark"] .sholit-pm {
+html[data-sholit-theme="dark"] .sholit-pm {
   color-scheme: dark;
 }
 
-[data-admin-theme="dark"] .pm-status,
-[data-admin-theme="dark"] .pm-priority {
+html[data-sholit-theme="dark"] .pm-status,
+html[data-sholit-theme="dark"] .pm-priority {
   color: color-mix(in srgb, var(--pm-color, #64748b) 55%, white);
 }
 

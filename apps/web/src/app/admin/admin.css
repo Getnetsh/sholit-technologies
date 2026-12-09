@@ -1,7 +1,7 @@
 /* Sholit Technologies - Administration workspace */
 
 .sholit-admin-shell {
-  --admin-navy: var(--night, #03132e);
+  --admin-navy: #03132e;
   --admin-blue: var(--blue, #0066cc);
   --admin-orange: var(--action, #ff8900);
   --admin-bg: var(--surface, #f2f7ff);
@@ -138,7 +138,7 @@
 }
 
 .sholit-admin-breadcrumb a {
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
   text-decoration: none;
 }
 
@@ -363,7 +363,7 @@
   display: grid;
   place-items: center;
   background: #e0eaff;
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
   width: 38px;
   height: 38px;
   border-radius: 10px;
@@ -392,7 +392,7 @@
 
 .sholit-dashboard-action > span:last-child {
   margin-left: auto;
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
 }
 
 .sholit-inquiries-title {
@@ -483,7 +483,8 @@
 /* Enterprise dashboard redesign */
 
 .enterprise-admin-root {
-  --admin-brand-navy: var(--night, #03132e);
+  /* Fixed brand navy: the site light theme repoints --night to a light colour. */
+  --admin-brand-navy: #03132e;
   --admin-brand-blue: var(--blue, #0066cc);
   --admin-brand-action: var(--action, #ff8900);
   min-height: 100dvh;
@@ -599,7 +600,7 @@
 .enterprise-admin-root .sholit-admin-avatar {
   width: 34px;
   height: 34px;
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
   background: #e4f2ff;
 }
 
@@ -893,11 +894,45 @@
 }
 
 .enterprise-login {
+  --login-bg: #ffffff;
+  --login-text: #0a1c3e;
+  --login-muted: #4a5d78;
+  --login-label: #243a58;
+  --login-line: #cbd5e1;
+  --login-field: #ffffff;
+  --login-symbol-bg: #eaf3ff;
+  --login-link: #0058b3;
+  --login-error-bg: #fef2f2;
+  --login-error-line: #fecaca;
+  --login-error-text: #991b1b;
+  --login-status-bg: #ecfdf3;
+  --login-status-line: #abefc6;
+  --login-status-text: #05603a;
+
+  position: relative;
   min-height: 100dvh;
   display: grid;
   grid-template-columns: 46% minmax(0, 1fr);
-  color: var(--surface-text, #0a1c3e);
-  background: #ffffff;
+  color: var(--login-text);
+  background: var(--login-bg);
+}
+
+html[data-sholit-theme="dark"] .enterprise-login {
+  --login-bg: #061a3a;
+  --login-text: #eef4fc;
+  --login-muted: #b6c8df;
+  --login-label: #d8e4f3;
+  --login-line: #34507a;
+  --login-field: #0b2650;
+  --login-symbol-bg: #0f3264;
+  --login-link: #7cc4ff;
+  --login-error-bg: #3b1219;
+  --login-error-line: #7f2a36;
+  --login-error-text: #fecdd3;
+  --login-status-bg: #0b3324;
+  --login-status-line: #1f6b48;
+  --login-status-text: #bbf7d0;
+  color-scheme: dark;
 }
 
 .enterprise-login-brand {
@@ -983,7 +1018,7 @@
   display: grid;
   place-items: center;
   padding: 32px;
-  background: #ffffff;
+  background: var(--login-bg);
 }
 
 .enterprise-login-card {
@@ -996,20 +1031,20 @@
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: #eff6ff;
-  color: var(--admin-brand-blue, #0066cc);
+  background: var(--login-symbol-bg);
+  color: var(--login-link);
   margin-bottom: 24px;
 }
 
 .enterprise-login-card h2 {
   margin: 0 0 10px;
   font-size: 30px;
-  color: var(--surface-text, #0a1c3e);
+  color: var(--login-text);
   letter-spacing: -0.8px;
 }
 
 .enterprise-login-description {
-  color: #64748b;
+  color: var(--login-muted);
   font-size: 14px;
   margin-bottom: 28px;
 }
@@ -1020,7 +1055,7 @@
 }
 
 .enterprise-login-form label {
-  color: #334155;
+  color: var(--login-label);
   font-size: 13px;
   font-weight: 600;
 }
@@ -1029,10 +1064,10 @@
   width: 100%;
   min-width: 0;
   padding: 13px 14px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--login-line);
   border-radius: 9px;
-  background: #ffffff;
-  color: var(--surface-text, #0a1c3e);
+  background: var(--login-field);
+  color: var(--login-text);
   font: inherit;
   font-size: 14px;
   box-sizing: border-box;
@@ -1041,7 +1076,7 @@
 .enterprise-login-form input:focus {
   outline: 2px solid #9bdfff;
   outline-offset: 1px;
-  border-color: var(--admin-brand-blue, #0066cc);
+  border-color: var(--login-link);
 }
 
 .enterprise-password-field {
@@ -1059,9 +1094,10 @@
   transform: translateY(-50%);
   background: transparent;
   border: 0;
-  color: #475569;
+  color: var(--login-link);
   cursor: pointer;
   font-size: 12px;
+  font-weight: 600;
 }
 
 .enterprise-login-submit {
@@ -1082,10 +1118,10 @@
 
 .enterprise-login-error {
   padding: 12px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--login-error-line);
   border-radius: 8px;
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--login-error-bg);
+  color: var(--login-error-text);
   font-size: 13px;
 }
 
@@ -1093,21 +1129,39 @@
   display: grid;
   gap: 14px;
   text-align: center;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--login-line);
   margin-top: 28px;
   padding-top: 22px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--login-muted);
 }
 
 .enterprise-login-footer a {
-  color: var(--admin-brand-blue, #0066cc);
+  color: var(--login-link);
   text-decoration: none;
 }
 
 .enterprise-login :is(a, button):focus-visible {
   outline: 2px solid #60a5fa;
   outline-offset: 3px;
+}
+
+.enterprise-login-card [role="status"] {
+  padding: 12px;
+  border: 1px solid var(--login-status-line);
+  border-radius: 8px;
+  background: var(--login-status-bg);
+  color: var(--login-status-text);
+  font-size: 13px;
+}
+
+.enterprise-login-theme {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  border: 1px solid var(--login-line);
+  background: var(--login-field);
+  color: var(--login-text);
 }
 
 @media (max-width: 800px) {
@@ -1136,7 +1190,7 @@
   }
 }
 
-/* Independent administration theme */
+/* Administration theme (follows the site-wide theme preference) */
 
 .sholit-admin-theme-toggle {
   display: inline-flex;
@@ -1155,13 +1209,36 @@
   border-color: var(--admin-blue);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"] {
-  background: var(--night, #03132e);
+html[data-sholit-theme="dark"] .enterprise-admin-root {
+  background: #03132e;
   color: #e2e8f0;
   color-scheme: dark;
+  /* Text colours that stay readable on the dark admin surfaces (WCAG AA). */
+  --admin-link: #7cc4ff;
+  --muted: #b6c8df;
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root .sholit-admin-button.is-primary {
+  color: var(--admin-navy, #03132e);
+}
+
+.enterprise-admin-root .admin-workspace code {
+  color: #a3134f;
+}
+
+html[data-sholit-theme="dark"] .enterprise-admin-root .admin-workspace code {
+  color: #ffb4d9;
+}
+
+html[data-sholit-theme="dark"] .enterprise-admin-root .email-kind-transactional {
+  color: #8cbcff;
+}
+
+html[data-sholit-theme="dark"] .enterprise-admin-root .email-kind-broadcast {
+  color: #ffb066;
+}
+
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-admin-shell {
   --admin-bg: var(--night-raised, #071f45);
   --admin-card: #0b2650;
@@ -1172,96 +1249,96 @@
   color: var(--admin-text);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-admin-workspace {
   background: var(--admin-bg);
   color: var(--admin-text);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-admin-header {
   background: var(--admin-card);
   color: var(--admin-text);
   border-color: var(--admin-border);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .admin-workspace .subpage {
   background: transparent;
   color: var(--admin-text);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-dashboard-welcome {
   color: var(--admin-text);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-dashboard-welcome h2 {
   color: var(--admin-text);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-dashboard-eyebrow,
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-dashboard-welcome p:not(.sholit-dashboard-eyebrow) {
   color: var(--admin-muted);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-dashboard-primary-action {
   background: var(--admin-orange);
   color: var(--admin-navy);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-dashboard-action:hover,
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-admin-signout:hover {
   background: #22334d;
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .admin-workspace .service {
   background: var(--admin-card);
   color: var(--admin-text);
   border-color: var(--admin-border);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .admin-workspace :is(h1, h2, h3, label, summary, dt, dd) {
   color: var(--admin-text);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .admin-workspace :is(input, textarea, select) {
   background: #111d32;
   color: var(--admin-text);
   border-color: var(--admin-border);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .admin-workspace :is(input, textarea)::placeholder {
   color: var(--admin-muted);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .admin-workspace table {
   background: var(--admin-card);
   color: var(--admin-text);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .admin-workspace :is(th, td) {
   border-color: var(--admin-border);
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-metric-icon,
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-dashboard-action-icon {
   background: #223a59;
   color: #93c5fd;
@@ -1301,7 +1378,7 @@
   background: #22c55e;
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-analytics-connected {
   color: #86efac;
 }
@@ -1360,7 +1437,7 @@
 }
 
 .sholit-chart-periods button[aria-pressed="true"] {
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
   background: var(--admin-card);
   box-shadow: 0 1px 3px #00000012;
 }
@@ -1575,7 +1652,7 @@
   font-size: 13px;
 }
 
-.enterprise-admin-root[data-admin-theme="dark"]
+html[data-sholit-theme="dark"] .enterprise-admin-root
 .sholit-chart-range-error {
   color: #fca5a5;
 }
@@ -1638,7 +1715,7 @@
 
 .sholit-refresh-button:hover {
   border-color: var(--admin-blue);
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
 }
 
 .sholit-refresh-button:disabled {
@@ -1836,7 +1913,7 @@
 
 .sholit-admin-eyebrow {
   margin: 0;
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .09em;
@@ -1953,7 +2030,7 @@
 
 .sholit-admin-inline-link {
   width: fit-content;
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
   font-weight: 600;
   text-underline-offset: .2em;
 }
@@ -2272,20 +2349,20 @@
   font-size: 15px;
 }
 
-.enterprise-admin-root[data-admin-theme="dark"] .sholit-admin-notice[data-state="success"] {
+html[data-sholit-theme="dark"] .enterprise-admin-root .sholit-admin-notice[data-state="success"] {
   border-color: #166534;
   background: #102a20;
   color: #bbf7d0;
 }
 
-.enterprise-admin-root[data-admin-theme="dark"] .sholit-admin-notice[data-state="error"],
-.enterprise-admin-root[data-admin-theme="dark"] .sholit-admin-danger-zone {
+html[data-sholit-theme="dark"] .enterprise-admin-root .sholit-admin-notice[data-state="error"],
+html[data-sholit-theme="dark"] .enterprise-admin-root .sholit-admin-danger-zone {
   border-color: #7f1d1d;
   background: #301b24;
   color: #fecaca;
 }
 
-.enterprise-admin-root[data-admin-theme="dark"] .sholit-admin-danger-zone summary {
+html[data-sholit-theme="dark"] .enterprise-admin-root .sholit-admin-danger-zone summary {
   color: #fecaca;
 }
 
@@ -3063,7 +3140,7 @@ a.sholit-admin-profile:hover strong { text-decoration: underline; }
 
 .sholit-inquiry-kind {
   display: block;
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
   font-size: 9px;
   font-weight: 700;
 }
@@ -3082,7 +3159,7 @@ a.sholit-admin-profile:hover strong { text-decoration: underline; }
 
 .sholit-inquiry-details summary {
   width: fit-content;
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
   cursor: pointer;
   font-size: 9px;
 }

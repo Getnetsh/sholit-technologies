@@ -234,7 +234,7 @@
   outline-offset: 3px;
 }
 
-[data-admin-theme="dark"] .sholit-audit {
+html[data-sholit-theme="dark"] .sholit-audit {
   color-scheme: dark;
 }
 

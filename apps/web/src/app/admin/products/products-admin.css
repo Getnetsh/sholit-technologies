@@ -66,7 +66,7 @@
   border: 1px solid var(--admin-border);
   border-radius: 9px;
   background: var(--admin-bg);
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
   font-size: 17px;
   font-weight: 750;
 }
@@ -119,7 +119,7 @@
 .product-admin-badges [data-state="hidden"],
 .product-admin-badges [data-state="archived"] {
   background: color-mix(in srgb, var(--admin-orange) 15%, transparent);
-  color: #9a5700;
+  color: #8a4d00;
 }
 
 .product-admin-tagline {
@@ -207,14 +207,14 @@
   cursor: pointer;
 }
 
-.enterprise-admin-root[data-admin-theme="dark"] .product-admin-badges [data-state="verified"],
-.enterprise-admin-root[data-admin-theme="dark"] .product-admin-badges [data-state="published"] {
+html[data-sholit-theme="dark"] .enterprise-admin-root .product-admin-badges [data-state="verified"],
+html[data-sholit-theme="dark"] .enterprise-admin-root .product-admin-badges [data-state="published"] {
   color: #a7f3c4;
 }
 
-.enterprise-admin-root[data-admin-theme="dark"] .product-admin-badges [data-state="unverified"],
-.enterprise-admin-root[data-admin-theme="dark"] .product-admin-badges [data-state="hidden"],
-.enterprise-admin-root[data-admin-theme="dark"] .product-admin-badges [data-state="archived"] {
+html[data-sholit-theme="dark"] .enterprise-admin-root .product-admin-badges [data-state="unverified"],
+html[data-sholit-theme="dark"] .enterprise-admin-root .product-admin-badges [data-state="hidden"],
+html[data-sholit-theme="dark"] .enterprise-admin-root .product-admin-badges [data-state="archived"] {
   color: #fbd38d;
 }
 

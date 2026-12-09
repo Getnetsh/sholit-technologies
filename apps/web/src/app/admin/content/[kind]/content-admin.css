@@ -109,7 +109,7 @@
 .project-content-badges > [data-state="published"] {
   border-color: color-mix(in srgb, var(--admin-blue) 30%, var(--admin-border));
   background: color-mix(in srgb, var(--admin-blue) 9%, var(--admin-card));
-  color: var(--admin-blue);
+  color: var(--admin-link, var(--admin-blue));
 }
 
 .project-content-badges > [data-section="concept"] {
