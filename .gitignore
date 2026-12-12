@@ -19,6 +19,5 @@ __pycache__/
 
 
 # Local generated and OS files
-AGENTS.md
 .DS_Store
 note.md
