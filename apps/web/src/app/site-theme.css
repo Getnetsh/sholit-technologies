@@ -776,3 +776,265 @@ html:not(.site-light) .services-page .services-card-grid li:not(:first-child) .s
 .site-light body .site-footer a:hover { color: #0950bd; }
 .site-light body .site-footer :is(.footer-brand > a:first-child, .footer-directory nav h2) { color: #0a1c3e; }
 .site-light body .site-footer .header-project { color: #162137; }
+
+html[data-sholit-theme="dark"] .about-page {
+  background: #03132e;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .about-page :is(.about-principles article, .about-facts li, .about-values li, .about-founder-card) {
+  border-color: #294467;
+  background: #0b2346;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .about-page .about-principles article::after {
+  opacity: .2;
+}
+html[data-sholit-theme="dark"] .about-page .about-engagement-grid article {
+  border-color: #294467;
+  background: linear-gradient(145deg, #10294d, #0a1e3e);
+}
+html[data-sholit-theme="dark"] .about-page .about-engagement-grid :is(h3, p) { color: #e9f3ff; }
+html[data-sholit-theme="dark"] .about-page .about-engagement-grid article > span,
+html[data-sholit-theme="dark"] .about-page .about-founder-role {
+  border-color: #355780;
+  background: #17365f;
+  color: #d4e7ff;
+}
+html[data-sholit-theme="dark"] .about-page .about-leadership { background: #071c3d; }
+
+html[data-sholit-theme="dark"] .page-solutions .solution-grid > li {
+  border-color: #294467;
+  background: #0b2346;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .page-solutions .solution-grid :is(h3, p) { color: #e9f3ff; }
+html[data-sholit-theme="dark"] .page-solutions .solution-grid svg { color: #78caff; }
+html[data-sholit-theme="dark"] .page-solutions .solution-grid a,
+html[data-sholit-theme="dark"] .page-solutions .public-panel > a:not(.button) { color: #9bd6ff; }
+
+html[data-sholit-theme="dark"] .projects-page {
+  background: #03132e;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .projects-page .projects-hero {
+  background: radial-gradient(ellipse at 75% 56%, #29265f, transparent 56%), #071c3d;
+}
+html[data-sholit-theme="dark"] .projects-page .projects-card {
+  border-color: #294467;
+  background: #0b2346;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .projects-page .projects-card h3 { color: #f0f7ff; }
+html[data-sholit-theme="dark"] .projects-page .projects-card-copy > p:not(.project-kind),
+html[data-sholit-theme="dark"] .projects-page .projects-card-copy .clamped-text > p { color: #c0d2e9; }
+html[data-sholit-theme="dark"] .projects-page .projects-search,
+html[data-sholit-theme="dark"] .projects-page .projects-search input,
+html[data-sholit-theme="dark"] .projects-page .projects-filters a:not([aria-current]),
+html[data-sholit-theme="dark"] .projects-page .projects-pagination a {
+  border-color: #3a567a;
+  background: #10294d;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .projects-page .projects-search button { color: #e9f3ff; }
+html[data-sholit-theme="dark"] .projects-page .project-kind-concept { background: #49381e; color: #ffdaa1; }
+html[data-sholit-theme="dark"] .projects-page .project-kind-case-study { background: #123d35; color: #9be2c3; }
+html[data-sholit-theme="dark"] .projects-page .project-kind-other,
+html[data-sholit-theme="dark"] .projects-page .projects-card-copy .project-sector,
+html[data-sholit-theme="dark"] .projects-page .project-technologies li {
+  background: #17365f;
+  color: #d4e7ff;
+}
+html[data-sholit-theme="dark"] .projects-page .projects-pagination a { border-color: #3a567a; }
+
+html[data-sholit-theme="dark"] .insights-page {
+  background: #03132e;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .insights-page .insights-hero {
+  background: radial-gradient(ellipse at 87% 55%, #29265f, transparent 56%), #071c3d;
+}
+html[data-sholit-theme="dark"] .insights-page .insights-card,
+html[data-sholit-theme="dark"] .insights-page .insights-topics {
+  border-color: #294467;
+  background: #0b2346;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .insights-page .insights-card-copy :is(h3, p) { color: #e9f3ff; }
+html[data-sholit-theme="dark"] .insights-page .insights-card-copy > a,
+html[data-sholit-theme="dark"] .insights-page .insights-pagination a { color: #9bd6ff; }
+html[data-sholit-theme="dark"] .insights-page .insights-topic {
+  background: #17365f;
+  color: #b9dcff;
+}
+html[data-sholit-theme="dark"] .insights-page .insights-search {
+  border-color: #3a567a;
+  background: #10294d;
+}
+html[data-sholit-theme="dark"] .insights-page .insights-search :is(input, button) { color: #e9f3ff; }
+html[data-sholit-theme="dark"] .insights-page .insights-topics a { border-color: #294467; color: #d7e6fa; }
+html[data-sholit-theme="dark"] .insights-page .insights-topics a[aria-current],
+html[data-sholit-theme="dark"] .insights-page .insights-topics a:hover { background: #17365f; color: #c5e6ff; }
+html[data-sholit-theme="dark"] .insights-page .insights-callout {
+  border-color: #355780;
+  background: radial-gradient(ellipse at 95% 5%, #30275e, transparent 68%), #10294d;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .insights-page .insights-callout p { color: #c0d2e9; }
+html[data-sholit-theme="dark"] .insights-page .insights-pagination a { border-color: #3a567a; background: #10294d; }
+
+html[data-sholit-theme="dark"] .contact-page {
+  background: #03132e;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .contact-page .contact-hero {
+  background: linear-gradient(140deg, #071c3d 15%, #102b50 65%, #0a2042);
+}
+html[data-sholit-theme="dark"] .contact-page :is(.contact-info, .contact-privacy, .contact-message) {
+  border-color: #294467;
+  background: #0b2346;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .contact-page .contact-info::after { opacity: .2; }
+html[data-sholit-theme="dark"] .contact-page .contact-hq-card {
+  border-color: #355780;
+  background: linear-gradient(145deg, #10294d, #0d2142);
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .contact-page .contact-hq-card :is(p, strong, div > span) { color: #d4e7ff; }
+html[data-sholit-theme="dark"] .contact-page .contact-hq-eyebrow,
+html[data-sholit-theme="dark"] .contact-page .contact-privacy p,
+html[data-sholit-theme="dark"] .contact-page .contact-message-meta { color: #c0d2e9; }
+html[data-sholit-theme="dark"] .contact-page .contact-channels a > svg,
+html[data-sholit-theme="dark"] .contact-page .contact-details > div > span {
+  background: #17365f;
+  color: #9bd6ff;
+}
+html[data-sholit-theme="dark"] .contact-page .contact-form :is(input:not([type=checkbox]), select, textarea) {
+  border-color: #496486;
+  background: #071c3d;
+  color: #f0f7ff;
+}
+html[data-sholit-theme="dark"] .contact-page .contact-form :is(input, select, textarea)::placeholder { color: #a9bdd7; }
+html[data-sholit-theme="dark"] .contact-page .contact-consent a { color: #9bd6ff; }
+html[data-sholit-theme="dark"] .contact-page .contact-receipt { background: #123b35; color: #c5f3da; }
+
+html[data-sholit-theme="dark"] .page-careers .careers-directory {
+  border-color: #294467;
+  background: #071c3d;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .page-careers .careers-search {
+  border-color: #496486;
+  background: #0b2346;
+}
+html[data-sholit-theme="dark"] .page-careers .careers-search input {
+  background: #0b2346;
+  color: #f0f7ff;
+}
+html[data-sholit-theme="dark"] .page-careers .careers-search input::placeholder { color: #a9bdd7; }
+html[data-sholit-theme="dark"] .page-careers .job-card {
+  border-color: #294467;
+  background: #0b2346;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .page-careers .job-card h3 a,
+html[data-sholit-theme="dark"] .page-careers .careers-directory-nav a { color: #9bd6ff; }
+html[data-sholit-theme="dark"] .page-careers .job-card-copy p { color: #c0d2e9; }
+html[data-sholit-theme="dark"] .page-careers .job-facts > div {
+  border-color: #3a567a;
+  background: #17365f;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .page-careers .careers-empty-state {
+  border-color: #294467;
+  background: radial-gradient(ellipse at 0 50%, #17365f, transparent 70%), #0b2346;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .page-careers .careers-empty-state h3,
+html[data-sholit-theme="dark"] .page-careers .careers-empty-state p { color: #d4e7ff; }
+html[data-sholit-theme="dark"] .job-page .job-role-panel,
+html[data-sholit-theme="dark"] .job-page .job-application-card {
+  border-color: #294467;
+  background: #0b2346;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .job-page :is(.job-role-panel h2, .job-application-heading h2, .job-description h3) { color: #f0f7ff; }
+html[data-sholit-theme="dark"] .job-page .job-application-heading { border-color: #355780; }
+html[data-sholit-theme="dark"] .job-page .job-application-heading p,
+html[data-sholit-theme="dark"] .job-page .job-resume-label small { color: #c0d2e9; }
+html[data-sholit-theme="dark"] .job-page .job-application-form label { color: #e9f3ff; }
+html[data-sholit-theme="dark"] .job-page .job-application-form :is(input:not([type="checkbox"]), textarea) {
+  border-color: #496486;
+  background: #071c3d;
+  color: #f0f7ff;
+}
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-resume-field { border-color: #496486; background: #10294d; }
+html[data-sholit-theme="dark"] .job-page .job-application-form input::file-selector-button { background: #24466f; color: #f0f7ff; }
+html[data-sholit-theme="dark"] .job-page .job-form-status { background: #123b35; color: #c5f3da; }
+
+html:not(.site-light) .services-page .services-hero {
+  background: radial-gradient(ellipse at 95% 28%, #29265f80, transparent 43%), radial-gradient(ellipse at 77% 72%, #17477980, transparent 48%), linear-gradient(#071c3d, #03132e);
+}
+html:not(.site-light) .services-page .services-benefits li + li { border-color: #38567c; }
+html:not(.site-light) .services-page .services-benefits svg {
+  border-color: #355780;
+  background: #17365f;
+  color: #9bd6ff;
+}
+html:not(.site-light) .services-page .services-art {
+  border-color: #355780;
+  background: radial-gradient(ellipse at 50% 45%, #17365f, #0b2346 58%, #071c3d);
+  box-shadow: 0 1.25rem 3rem #0006;
+}
+html:not(.site-light) .services-page .services-sholgo-inner {
+  border-color: #294467;
+  background: radial-gradient(ellipse at 92% 18%, #173b66 0, transparent 44%), linear-gradient(120deg, #0b2346, #071c3d 62%);
+  box-shadow: 0 1.1rem 2.8rem #0004;
+}
+html:not(.site-light) .services-page .services-sholgo-eyebrow {
+  border-color: #355780;
+  background: #17365f;
+  color: #d4e7ff;
+}
+html:not(.site-light) .services-page .services-sholgo-copy > p:not(.services-sholgo-eyebrow) { color: #c0d2e9; }
+html:not(.site-light) .services-page .services-sholgo-updates { color: #9bd6ff; }
+html:not(.site-light) .services-page .services-sholgo-orbit {
+  border-color: #355780;
+  background: repeating-radial-gradient(circle, transparent 0 2.45rem, #78a8e226 2.5rem 2.56rem);
+}
+html:not(.site-light) .site-header .services-header-search form {
+  border-color: #355780;
+  background: #0b2346;
+  color: #e9f3ff;
+}
+html:not(.site-light) .site-header .services-header-search input {
+  border-color: #496486;
+  background: #071c3d;
+  color: #f0f7ff;
+}
+html:not(.site-light) .site-header .services-header-search input::placeholder { color: #a9bdd7; }
+html:not(.site-light) .services-page .services-mobile-search input {
+  border-color: #496486;
+  background: #0b2346;
+  color: #f0f7ff;
+}
+html:not(.site-light) .services-page .services-mobile-search input::placeholder { color: #a9bdd7; }
+html:not(.site-light) .services-page .services-mobile-search button {
+  border-color: var(--action);
+  background: var(--action);
+  color: #17213a;
+}
+html:not(.site-light) .services-page .services-mobile-search button:hover { background: #ffab38; }
+@media (max-width: 50rem) {
+  html:not(.site-light) .services-page .services-benefits li {
+    border-color: #38567c;
+    background: #10294d;
+  }
+}
+html[data-sholit-theme="dark"] .service-detail-layout > .public-panel {
+  border-color: #294467;
+  background: #0b2346;
+  color: #e9f3ff;
+}
+html[data-sholit-theme="dark"] .service-detail-layout > .public-panel :is(p, li) { color: #c0d2e9; }
+html[data-sholit-theme="dark"] .service-detail-layout > .public-panel a:not(.button) { color: #9bd6ff; }

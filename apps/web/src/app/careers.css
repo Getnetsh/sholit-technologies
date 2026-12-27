@@ -57,9 +57,9 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: .15rem .35rem;
-  border-color: #e7bd76;
-  background: #fff2db;
-  color: #713f06;
+  border-color: #000;
+  background: #fff;
+  color: #000;
 }
 
 .job-facts dt {
@@ -67,14 +67,14 @@
   line-height: 1.25;
 }
 
-.job-fact-deadline dt { color: #8a4d0b; font-weight: 750; }
+.job-fact-deadline dt { color: inherit; font-weight: 750; }
 
 .job-facts dd {
   margin: .15rem 0 0;
   font-weight: 650;
 }
 
-.job-fact-deadline dd { margin: 0; color: #6b3b04; font-weight: 800; }
+.job-fact-deadline dd { margin: 0; color: inherit; font-weight: 800; }
 
 @media (max-width: 720px) {
   .job-card { grid-template-columns: minmax(0, 1fr); }
@@ -212,9 +212,15 @@
 }
 
 .careers-directory .job-facts > .job-fact-deadline {
-  border-color: #e7bd76;
-  background: #fff2db;
-  color: #713f06;
+  border-color: #000;
+  background: #fff;
+  color: #000;
+}
+
+html[data-sholit-theme="dark"] .careers-directory .job-facts > .job-fact-deadline {
+  border-color: #fff;
+  background: #000;
+  color: #fff;
 }
 
 .job-card .job-apply-link {
@@ -303,15 +309,20 @@
 }
 
 .job-page-hero .job-facts > .job-fact-deadline {
-  border-color: #9c6b3f;
-  background: #5b422b;
-  color: #fff5e8;
+  border-color: #fff;
+  background: #000;
+  color: #fff;
 }
 
 .job-page-hero .job-facts dt { color: #d7e6f4; }
 .job-page-hero .job-facts dd { margin: 0; }
-.job-page-hero .job-fact-deadline dt { color: #ffe0ad; }
-.job-page-hero .job-fact-deadline dd { color: #fff; }
+.job-page-hero .job-fact-deadline dt,
+.job-page-hero .job-fact-deadline dd { color: inherit; }
+html[data-sholit-theme="dark"] .job-page-hero .job-facts > .job-fact-deadline {
+  border-color: #000;
+  background: #fff;
+  color: #000;
+}
 
 .job-application-layout {
   display: grid;
