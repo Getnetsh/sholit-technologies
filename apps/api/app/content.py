@@ -1,10 +1,10 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
-from sqlalchemy import JSON, Boolean, DateTime, Integer, String, Text, select
+from sqlalchemy import JSON, Boolean, Date, DateTime, Integer, String, Text, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
@@ -18,6 +18,7 @@ Kind = Literal["projects", "insights", "careers"]
 Slug = Annotated[str, Path(min_length=1, max_length=100, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
 Page = Annotated[int, Query(ge=1, le=10000)]
 PAGE_SIZE = 20
+ADDIS_ABABA = timezone(timedelta(hours=3))
 
 
 class Entry(inquiries.Base):
@@ -37,6 +38,7 @@ class Entry(inquiries.Base):
     job_location_am: Mapped[str | None] = mapped_column(String(120), nullable=True)
     employment_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
     workplace_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    expires_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     # Card fields (used by project cards).
     card_label: Mapped[str | None] = mapped_column(String(80), nullable=True)
     card_label_am: Mapped[str | None] = mapped_column(String(80), nullable=True)
@@ -67,6 +69,7 @@ class EntryInput(BaseModel):
     job_location_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] = None
     employment_type: Literal["full_time", "part_time", "contract", "internship"] | None = None
     workplace_type: Literal["on_site", "hybrid", "remote"] | None = None
+    expires_on: date | None = None
     card_label: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] = None
     card_label_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] = None
     section: str | None = None
@@ -154,10 +157,16 @@ def view(row: Entry) -> EntryView:
     return EntryView.model_validate(row, from_attributes=True)
 
 
+def is_expired(entry: Entry, today: date | None = None) -> bool:
+    return entry.expires_on is not None and entry.expires_on < (today or datetime.now(ADDIS_ABABA).date())
+
+
 def listing(kind: Kind, page: int, public: bool, search: str = "", page_size: int = PAGE_SIZE) -> EntryPage:
     query = select(Entry).where(Entry.kind == kind)
     if public:
         query = query.where(Entry.published.is_(True))
+        if kind == "careers":
+            query = query.where(or_(Entry.expires_on.is_(None), Entry.expires_on >= datetime.now(ADDIS_ABABA).date()))
     if search:
         matches = (
             Entry.title.icontains(search, autoescape=True)
@@ -196,7 +205,7 @@ def public_entry(kind: Kind, slug: Slug) -> EntryView:
     try:
         with Session(inquiries.engine) as session:
             row = session.get(Entry, (kind, slug))
-            if row is None or not row.published:
+            if row is None or not row.published or (kind == "careers" and is_expired(row)):
                 raise HTTPException(404, "Content not found.")
             return view(row)
     except SQLAlchemyError:
@@ -213,7 +222,7 @@ def staff_entries(kind: Kind, response: Response, page: Page = 1, page_size: Ann
 def save_entry(kind: Kind, slug: Slug, data: EntryInput) -> EntryView:
     fields = data.model_dump()
     if kind != "careers":
-        for field in ("job_location", "job_location_am", "employment_type", "workplace_type"):
+        for field in ("job_location", "job_location_am", "employment_type", "workplace_type", "expires_on"):
             fields[field] = None
     try:
         with Session(inquiries.engine) as session, session.begin():

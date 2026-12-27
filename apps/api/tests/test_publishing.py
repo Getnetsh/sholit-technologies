@@ -1,4 +1,5 @@
 import base64
+from datetime import datetime, timedelta
 
 import pytest
 from fastapi import BackgroundTasks, HTTPException, Response
@@ -46,6 +47,36 @@ def test_job_publication_controls_applications_and_preserves_received_resumes(mo
     content.delete_entry("careers", "engineer")
     assert content.public_entries("careers").items == []
     assert careers.download_resume(receipt.reference).body == pdf
+    engine.dispose()
+
+
+def test_expired_jobs_are_hidden_and_cannot_receive_applications(monkeypatch):
+    engine = create_engine("sqlite://")
+    monkeypatch.setattr(inquiries, "engine", engine)
+    inquiries.initialize_local_database()
+    today = datetime.now(content.ADDIS_ABABA).date()
+    job = content.EntryInput(
+        title="Engineer", summary="Build software", body="Role description",
+        published=True, expires_on=today - timedelta(days=1),
+    )
+    content.save_entry("careers", "engineer", job)
+    application = careers.Application(
+        name="Example User", email="example@example.com", cover_letter="A sample cover letter.",
+        cv=base64.b64encode(b"%PDF-1.4\n%%EOF").decode(), consent=True,
+    )
+
+    assert content.public_entries("careers").items == []
+    with pytest.raises(HTTPException) as hidden_job:
+        content.public_entry("careers", "engineer")
+    assert hidden_job.value.status_code == 404
+    with pytest.raises(HTTPException) as closed_job:
+        careers.apply("engineer", application, BackgroundTasks())
+    assert closed_job.value.status_code == 404
+
+    content.save_entry("careers", "engineer", job.model_copy(update={"expires_on": today}))
+    assert content.public_entries("careers").items[0].slug == "engineer"
+    assert content.public_entry("careers", "engineer").expires_on == today
+    assert careers.apply("engineer", application, BackgroundTasks()).reference
     engine.dispose()
 
 

@@ -99,6 +99,10 @@ function EntryForm({ kind, entry }: { kind: ContentKind; entry?: ContentEntry })
               {Object.entries(workplaceTypes).map(([key, labels]) => <option key={key} value={key}>{labels.en}</option>)}
             </select>
           </label>
+          <label>Expiry date (inclusive)
+            <input name="expires_on" type="date" defaultValue={entry?.expires_on ?? ""} />
+            <small>The job remains open through this date, then is removed from public listings and applications close.</small>
+          </label>
         </fieldset>
       )}
       <label className="sholit-admin-checkbox"><input name="published" type="checkbox" defaultChecked={entry?.published} />Publish on the website</label>

@@ -56,6 +56,7 @@ export async function saveContent(form: FormData) {
         job_location_am: optionalText(form, "job_location_am"),
         employment_type: optionalText(form, "employment_type"),
         workplace_type: optionalText(form, "workplace_type"),
+        expires_on: optionalText(form, "expires_on"),
       }),
       ...card,
     }),

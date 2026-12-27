@@ -16,7 +16,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app import email_service, inquiries, notifications
 from app.admin import InquiryPage, InquiryRecord, bearer, verified_role
-from app.content import Entry, Page, Slug
+from app.content import Entry, Page, Slug, is_expired
 
 router = APIRouter(prefix="/api/v1", tags=["careers"])
 MAX_PDF = 512 * 1024
@@ -90,7 +90,7 @@ def apply(slug: Slug, application: Application, background_tasks: BackgroundTask
     try:
         with Session(inquiries.engine) as session, session.begin():
             job = session.get(Entry, ("careers", slug), with_for_update=True)
-            if job is None or not job.published:
+            if job is None or not job.published or is_expired(job):
                 raise HTTPException(404, "This position is no longer open.")
             details = application.model_dump(exclude={"cv"})
             details.update(job_title=job.title, job_slug=slug)

@@ -197,6 +197,70 @@ h3 { font-size: 1.25rem; }
 .product-detail-icon-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .product-detail-title .eyebrow { margin-bottom: .2rem; }
 .product-detail-title h1 { font-size: clamp(2.8rem, 6vw, 5.5rem); }
+.product-detail-back { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.product-detail-back a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #d7e8fc; font-weight: 700; }
+.product-detail-back a:hover { color: #ffc176; }
+.product-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, .95fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  overflow: hidden;
+  border: 1px solid #31547a;
+  border-radius: 1.25rem;
+  background: radial-gradient(ellipse at 80% 20%, #145da566, transparent 42%), linear-gradient(125deg, #06172f, #0b2d58 58%, #031730);
+  color: #f6f9ff;
+  box-shadow: 0 1.5rem 4rem #06172f24;
+}
+.product-detail-copy { min-width: 0; }
+.product-detail-title { align-items: center; margin: 0 0 1.5rem; }
+.product-detail-title > div { min-width: 0; }
+.product-detail-title h1 { margin: 0; color: #f6f9ff; font-size: clamp(2.75rem, 5.5vw, 5rem); line-height: 1; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.product-detail-status { width: fit-content; margin: 0 0 .75rem; }
+.product-detail-category { margin-block: 0 .6rem; color: #ffc176 !important; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.product-detail-tagline { margin-block: 0 .65rem; color: #fff !important; font-size: clamp(1.05rem, 1.7vw, 1.3rem); font-weight: 750; line-height: 1.35; }
+.product-detail-description { max-width: 42rem; margin-block: 0; color: #d7e8fc !important; font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.65; }
+.product-detail-audience { margin-block: 1rem 0; padding-left: .8rem; border-left: 2px solid #5a8bc2; color: #d7e8fc !important; }
+.product-detail-notice { margin-block: 1.2rem 0; padding: .75rem .9rem; border: 1px solid #ffbc7045; border-radius: .65rem; background: #ffb34d12; color: #ffdaa1 !important; font-size: .9rem; }
+.product-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1.35rem; }
+.product-detail-actions > p { margin: 0; }
+.product-detail-actions .product-share-button { border-color: #7895b4; background: #ffffff12; color: #f6f9ff; }
+.product-detail-actions .product-share-button:hover { border-color: #a6c7e7; background: #ffffff20; }
+.product-detail-art {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  width: min(100%, 18rem);
+  place-items: center;
+  justify-self: center;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #ffffff35;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 50% 45%, #1d5484, #0a2342 72%);
+  box-shadow: 0 1rem 3rem #0004;
+}
+.product-detail-art::before {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(#b4d7f116 1px, transparent 1px), linear-gradient(90deg, #b4d7f116 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  content: "";
+  mask-image: radial-gradient(ellipse, #000 35%, transparent 82%);
+}
+.product-detail-art > img { position: relative; z-index: 1; display: block; width: 100%; height: auto; object-fit: contain; }
+.product-detail-art-mark { position: relative; z-index: 1; display: grid; width: clamp(9rem, 19vw, 15rem); aspect-ratio: 1; place-items: center; overflow: hidden; border: 1px solid #ffffff44; border-radius: 2.25rem; background: linear-gradient(145deg, #fff, #e4f2ff); box-shadow: 0 1rem 2.5rem #0005; color: #0755ad; font-size: clamp(5rem, 11vw, 9rem); font-weight: 850; }
+.product-detail-art-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.product-detail-benefits { margin-top: 2rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--surface-line); border-radius: var(--panel-radius); background: var(--surface); color: var(--surface-text); }
+.product-detail-benefits h2 { margin: 0 0 1rem; color: var(--surface-text); font-size: clamp(1.4rem, 3vw, 2rem); }
+.product-detail-benefits ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; margin: 0; padding: 0; list-style: none; }
+.product-detail-benefits li { max-width: none; padding: .9rem 1rem; border: 1px solid var(--surface-line); border-radius: .7rem; background: #ffffffa8; color: var(--surface-text); }
+.site-light .product-detail-back a { color: #315271; }
+.site-light .product-detail-back a:hover { color: #0876c6; }
+html:not(.site-light) .product-detail-benefits { border-color: #355785; background: #0a2448; color: #edf5ff; }
+html:not(.site-light) .product-detail-benefits h2 { color: #edf5ff; }
+html:not(.site-light) .product-detail-benefits li { border-color: #355785; background: #112b4f; color: #cbdef5; }
 .product-state { padding: .25rem .65rem; border: 1px solid #cbdcf0; border-radius: 999px; background: #f5f9ff; color: #315271; font-size: .75rem; font-weight: 700; text-transform: capitalize; }
 .product-state.product-status-live { border-color: #91dab9; background: #eafff4; color: #16724a; }
 .product-state.product-status-beta { border-color: #b9a9ef; background: #f4efff; color: #6541a7; }
@@ -297,10 +361,17 @@ h3 { font-size: 1.25rem; }
 @media (max-width: 56rem) {
   .service-grid, .step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-detail-hero { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
   .coming-soon-layout { grid-template-columns: minmax(0, 1fr); max-width: 42rem; margin-inline: auto; }
 }
 @media (max-width: 42rem) {
   .header-inner, .footer-inner { align-items: flex-start; flex-direction: column; }
+  .product-detail-back { margin-bottom: 1.25rem; }
+  .product-detail-hero { gap: 1.25rem; padding: 1.25rem; border-radius: 1rem; }
+  .product-detail-title { align-items: flex-start; gap: .8rem; margin-bottom: 1.1rem; }
+  .product-detail-title h1 { font-size: clamp(2.5rem, 12vw, 3.5rem); }
+  .product-detail-icon-frame { width: 3.5rem; height: 3.5rem; border-radius: .9rem; }
+  .product-detail-benefits { margin-top: 1.25rem; }
 }
 @media (max-width: 26rem) {
   .shell { width: calc(100% - 2rem); }
