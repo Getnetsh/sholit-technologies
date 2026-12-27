@@ -35,7 +35,7 @@ export function JobFacts({ entry, locale }: { entry: ContentEntry; locale: Local
   return (
     <dl className="job-facts" lang={locale}>
       {facts.map(({ label, value, lang, dateTime }) => (
-        <div key={label}>
+        <div key={label} className={dateTime ? "job-fact-deadline" : undefined}>
           <dt>{label}</dt>
           <dd lang={lang}>{dateTime ? <time dateTime={dateTime}>{value}</time> : value}</dd>
         </div>
