@@ -22,6 +22,7 @@ NEW_COLUMNS = {
     "job_location_am": "VARCHAR(120)",
     "employment_type": "VARCHAR(20)",
     "workplace_type": "VARCHAR(20)",
+    "expires_on": "DATE",
     "card_label": "VARCHAR(80)",
     "card_label_am": "VARCHAR(80)",
     "section": "VARCHAR(20)",
