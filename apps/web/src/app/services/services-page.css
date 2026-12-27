@@ -32,10 +32,10 @@
 .services-benefits li { display: inline-flex; align-items: center; gap: .55rem; padding-inline: clamp(.5rem, 1.2vw, 1.3rem); font-size: .88rem; font-weight: 650; white-space: nowrap; }
 .services-benefits li:first-child { padding-left: .45rem; }
 .services-benefits li + li { border-left: 1px solid #a7b3d0; }
-.services-benefits svg { width: 1.75rem; height: 1.75rem; color: #0b55ff; }
+.services-benefits svg { box-sizing: border-box; flex: 0 0 auto; width: 2rem; height: 2rem; padding: .35rem; border: 1px solid #b9c9e8; border-radius: .65rem; background: #edf4ff; color: #0b55ff; }
 .services-art { position: relative; min-height: clamp(18rem, 27vw, 26rem); aspect-ratio: 1.65; overflow: hidden; border: 1px solid #b6c8e2; border-radius: 1.6rem; background: radial-gradient(ellipse at 50% 45%, #e8effb 0, #d9e4f4 52%, #cbd9ee 100%); box-shadow: 0 1.25rem 3rem #020a1626; }
 .services-art-image { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
-.services-art-image img { object-fit: contain; object-position: center; }
+.services-art-image img { object-fit: cover; object-position: center; }
 
 .services-sholgo { overflow: hidden; padding: 1.4rem 0 2.5rem; }
 .services-sholgo-inner { position: relative; display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; min-height: 23rem; overflow: hidden; border: 1px solid #dbe5fc; border-radius: 1.5rem; background: radial-gradient(ellipse at 92% 18%, #d9eaff 0, transparent 42%), linear-gradient(120deg, #f3f6ff, #fff 62%); box-shadow: 0 1.1rem 2.8rem #163b7d12; }
@@ -84,8 +84,12 @@
   .services-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 50rem) {
-  .services-hero-inner { grid-template-columns: 1fr; padding: 1.15rem 0 1rem; gap: 0; }
+  .services-hero-inner { grid-template-columns: 1fr; padding: 1.15rem 0 1rem; row-gap: .85rem; }
   .services-hero-copy h1 { margin-top: .8rem; font-size: clamp(2.5rem, 8vw, 3.5rem); }
+  .services-benefits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: 1.1rem; }
+  .services-benefits li { min-width: 0; padding: .55rem; border: 1px solid #cbd9ef; border-radius: .75rem; background: #edf4ff; white-space: normal; }
+  .services-benefits li:first-child { padding-left: .55rem; }
+  .services-benefits li + li { border-left: 1px solid #cbd9ef; }
   .services-art { min-height: clamp(8rem, 40vw, 14rem); }
   .services-sholgo-inner { grid-template-columns: 1fr; }
   .services-sholgo-copy { padding-bottom: .5rem; }
@@ -101,6 +105,9 @@
   .services-card-grid a { min-height: 0; }
   .services-section-heading { margin-bottom: 1.25rem; }
   .services-benefits li { padding-inline: .5rem; font-size: .8rem; }
-  .services-benefits svg { width: 1.3rem; height: 1.3rem; }
+  .services-benefits svg { width: 1.75rem; height: 1.75rem; padding: .3rem; }
   .services-header-search form { right: auto; left: 0; }
+}
+@media (max-width: 24rem) {
+  .services-benefits { grid-template-columns: 1fr; }
 }

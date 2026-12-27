@@ -33,7 +33,7 @@ export async function ServicesPageContent({ locale, q }: { locale: Locale; q?: s
       terms.every((term) => `${slug} ${title} ${description}`.toLowerCase().includes(term)),
     )
     : allServices;
-  const benefits = [["bolt", c("services.benefit.1")], ["shield", c("services.benefit.2")], ["layers", c("services.benefit.3")]].filter(([, text]) => text) as [string, string][];
+  const benefits = [["bolt", c("services.benefit.1")], ["shield", c("services.benefit.2")], ["growth", c("services.benefit.3")]].filter(([, text]) => text) as [string, string][];
 
   return (
     <main id="main" className="services-page" lang={locale}>
