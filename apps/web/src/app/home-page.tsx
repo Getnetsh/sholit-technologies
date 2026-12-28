@@ -95,8 +95,10 @@ export async function HomePage({ locale }: { locale: Locale }) {
       {services.length > 0 && <section className="mockup-services" id="services" aria-labelledby="services-title">
         <div className="mockup-shell">
           <div className="mockup-services-heading">
-            {c("home.services.eyebrow") && <p className="mockup-eyebrow">{c("home.services.eyebrow")}</p>}
-            <h2 id="services-title">{c("home.services.title")}</h2>
+            <div className="mockup-services-title">
+              {c("home.services.eyebrow") && <p className="mockup-eyebrow">{c("home.services.eyebrow")}</p>}
+              <h2 id="services-title">{c("home.services.title")}</h2>
+            </div>
             {c("home.services.intro") && <p>{c("home.services.intro")}</p>}
           </div>
           <ul className="mockup-service-grid">
@@ -164,7 +166,10 @@ export async function HomePage({ locale }: { locale: Locale }) {
 
       {c("home.cta.title") && <section className="customer-section customer-cta" aria-labelledby="customer-cta-title">
         <div className="mockup-shell">
-          <div><h2 id="customer-cta-title">{c("home.cta.title")}</h2>{c("home.cta.text") && <p>{c("home.cta.text")}</p>}</div>
+          <div className="customer-cta-copy">
+            <h2 id="customer-cta-title">{c("home.cta.title")}</h2>
+            {c("home.cta.text") && <p>{c("home.cta.text")}</p>}
+          </div>
           {c("home.cta.button") && <Link className="mockup-button" href={href("/request-a-project")}>{c("home.cta.button")} {arrow}</Link>}
         </div>
       </section>}
