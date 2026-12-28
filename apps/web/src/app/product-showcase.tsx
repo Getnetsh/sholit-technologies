@@ -35,7 +35,13 @@ export async function ProductShowcase({ locale = "en" }: { locale?: "en" | "am" 
   return <section className={`customer-section product-showcase${am ? " product-showcase-am" : ""}`} aria-labelledby="product-showcase-title" lang={am ? "am" : "en"}>
     <div className="mockup-shell">
       <div className="customer-section-heading">
-        <div><p className="showcase-eyebrow">{am ? "የሾሊት ምህዳር" : "Explore the ecosystem"}</p><h2 id="product-showcase-title">{am ? "የሾሊት ምርቶች" : "Products built for everyday work"}</h2><p>{am ? "የሾሊት ምርቶችን ይመልከቱ፤ ዝግጁ ሲሆኑ በቀጥታ ወደ ድረ ገጻቸው ይሂዱ።" : "Browse Sholit products, see what each one offers, and go straight to its product website when it’s ready."}</p></div>
+        <div className="product-showcase-heading-copy">
+          <div className="product-showcase-heading-title">
+            <p className="showcase-eyebrow">{am ? "የሾሊት ምህዳር" : "Explore the ecosystem"}</p>
+            <h2 id="product-showcase-title">{am ? "የሾሊት ምርቶች" : "Products built for everyday work"}</h2>
+          </div>
+          <p>{am ? "የሾሊት ምርቶችን ይመልከቱ፤ ዝግጁ ሲሆኑ በቀጥታ ወደ ድረ ገጻቸው ይሂዱ።" : "Browse Sholit products, see what each one offers, and go straight to its product website when it’s ready."}</p>
+        </div>
         <Link className="customer-text-link" href={`${am ? "/am" : ""}/products`}>{am ? "ሁሉንም ምርቶች ይመልከቱ" : "View all products"} <span aria-hidden="true">→</span></Link>
       </div>
       <ProductCarousel products={products} locale={locale} />

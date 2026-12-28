@@ -14,14 +14,14 @@
 
 .mockup-theme svg { width: 1.15rem; height: 1.15rem; }
 
-.mockup-home { --home-section-space: clamp(2.25rem, 4vw, 3.5rem); color: #071333; line-height: 1.3; }
+.mockup-home { --home-section-space: clamp(1.1rem, 2vw, 1.65rem); color: #071333; line-height: 1.3; }
 .mockup-home > :is(.mockup-trust, .mockup-services, .mockup-about, .customer-section) { padding-block: var(--home-section-space); }
 .mockup-home .customer-section h2 { max-width: 36ch; text-wrap: balance; }
 .mockup-home .product-showcase .customer-section-heading h2 { max-width: none; }
 .mockup-hero { isolation: isolate; overflow: hidden; color: #f6f9ff; background: radial-gradient(ellipse at 78% 35%, #145da5 0, transparent 36%), radial-gradient(ellipse at 8% 100%, #102e57 0, transparent 46%), linear-gradient(125deg, #06172f 0, #0b2d58 53%, #031730 100%); border-bottom: 1px solid #203f62; }
 .mockup-hero::before { position: absolute; inset: 0; content: ""; background-image: linear-gradient(#8ab7e522 1px, transparent 1px), linear-gradient(90deg, #8ab7e522 1px, transparent 1px); background-size: 42px 42px; mask-image: linear-gradient(90deg, transparent 38%, #000 72%, transparent); opacity: .42; pointer-events: none; }
-.mockup-hero-inner { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); align-items: center; min-height: clamp(30rem, 34vw, 36rem); }
-.mockup-copy { position: relative; z-index: 2; min-width: 0; width: 100%; max-width: 40rem; padding: 2rem 1rem 2rem 0; }
+.mockup-hero-inner { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); align-items: center; min-height: clamp(24rem, 28vw, 30rem); }
+.mockup-copy { position: relative; z-index: 2; min-width: 0; width: 100%; max-width: 40rem; padding: 1.5rem 1rem 1.5rem 0; }
 .mockup-label { display: inline-flex; align-items: center; gap: .55rem; padding: .28rem .9rem; border: 1px solid #b9cfea; border-radius: 999px; color: #1554a7; background: #fff; font-weight: 800; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 8px 24px #4b78a416; }
 .mockup-label::before { width: .42rem; height: .42rem; border-radius: 50%; background: #ff8900; box-shadow: 0 0 0 4px #ff89001a; content: ""; }
 .mockup-copy h1 { max-width: 14ch; margin-block: .55rem .7rem; color: #f6f9ff; font-size: clamp(3rem, 5vw, 4.45rem); line-height: .98; letter-spacing: -.055em; }
@@ -68,7 +68,7 @@ html:not(.site-light) .mockup-tech-tile { border-color: #3c648b; background: lin
 .mockup-trust-heading .mockup-eyebrow { color: #1554a7; }
 .mockup-trust-heading .mockup-eyebrow::before, .mockup-trust-heading .mockup-eyebrow::after { width: 1.2rem; }
 .mockup-trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 0; padding: 0; list-style: none; }
-.mockup-trust-grid li { display: grid; grid-template-columns: 2.45rem minmax(0, 1fr); align-items: start; gap: .65rem; min-height: 5.7rem; padding: .75rem; border: 1px solid #dce6f4; border-radius: .75rem; background: linear-gradient(145deg, #fff, #f3f7fd); }
+.mockup-trust-grid li { display: grid; grid-template-columns: 2.45rem minmax(0, 1fr); align-items: start; gap: .55rem; min-height: 4.9rem; padding: .6rem; border: 1px solid #dce6f4; border-radius: .75rem; background: linear-gradient(145deg, #fff, #f3f7fd); }
 .mockup-trust-grid li > span { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: .65rem; background: #e7f0ff; color: #1554bd; }
 .mockup-trust-grid svg { width: 1.35rem; height: 1.35rem; }
 .mockup-trust-grid h3 { margin: .12rem 0 .32rem; color: #071333; font-size: .86rem; line-height: 1.15; }
@@ -77,13 +77,17 @@ html:not(.site-light) .mockup-tech-tile { border-color: #3c648b; background: lin
 
 .mockup-services { padding-block: 1.08rem 1.8rem; background: #ecf3fc; }
 .mockup-services-heading { margin-bottom: .95rem; text-align: center; }
-.mockup-home .mockup-services-heading { margin-bottom: 1.5rem; }
+.mockup-home .mockup-services-heading { --services-intro-accent: #ff8a00; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 1.5rem; margin-bottom: 1rem; text-align: left; }
+.mockup-services-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .85rem; }
+.mockup-home .mockup-services-title > .mockup-eyebrow { display: inline-flex; align-items: center; gap: .45rem; margin: 0; color: #a64f00; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+.mockup-home .mockup-services-title > .mockup-eyebrow::before { width: .42rem; height: .42rem; border-radius: 50%; background: #ff8a00; content: ""; }
+.mockup-home .mockup-services-title > .mockup-eyebrow::after { content: none; }
 .mockup-eyebrow { display: inline-flex; align-items: center; gap: .7rem; color: inherit; font-size: .86rem; font-weight: 750; }
 .mockup-eyebrow::before, .mockup-eyebrow::after { content: ""; width: 2.2rem; height: 2px; background: #ff8a00; }
-.mockup-services-heading h2 { margin-block: .12rem .34rem; font-size: clamp(1.55rem, 2vw, 2.05rem); letter-spacing: -.035em; }
-.mockup-services-heading > p:last-child { font-size: .92rem; }
+.mockup-home .mockup-services-title h2 { margin: 0; font-size: clamp(1.4rem, 2.2vw, 1.95rem); line-height: 1.15; letter-spacing: -.035em; }
+.mockup-home .mockup-services-heading > p:last-child { max-width: 42rem; margin: 0; padding-left: 1rem; border-left: 2px solid var(--services-intro-accent); font-size: .9rem; line-height: 1.45; }
 .mockup-service-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; gap: .6rem .7rem; list-style: none; }
-.mockup-service-grid a { position: relative; display: grid; grid-template-columns: 2.65rem minmax(0, 1fr) .75rem; align-content: start; align-items: start; gap: .85rem; min-height: 6.1rem; height: 100%; padding: .75rem 1.1rem; border: 1px solid #d7e3f2; border-radius: .75rem; background: #f8fbffb5; box-shadow: 0 2px 3px #09235110; color: #071333; text-decoration: none; transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+.mockup-service-grid a { position: relative; display: grid; grid-template-columns: 2.65rem minmax(0, 1fr) .75rem; align-content: start; align-items: start; gap: .7rem; min-height: 5.4rem; height: 100%; padding: .65rem .85rem; border: 1px solid #d7e3f2; border-radius: .75rem; background: #f8fbffb5; box-shadow: 0 2px 3px #09235110; color: #071333; text-decoration: none; transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
 .mockup-service-grid a:hover { transform: translateY(-3px); border-color: #4c9bfb; background: #fff; box-shadow: 0 12px 26px #0923511c; }
 .mockup-service-grid a:focus-visible { outline: 3px solid #1554a7; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
@@ -101,13 +105,13 @@ html:not(.site-light) .mockup-tech-tile { border-color: #3c648b; background: lin
 .mockup-services-footer a:hover span { transform: translateX(3px); }
 
 .mockup-about { padding-block: 1.3rem; color: #071333; background: linear-gradient(105deg, #edf5ff, #f8fbff 72%, #e7f1ff); border-block: 1px solid #d5e3f3; }
-.mockup-about-inner { display: grid; grid-template-columns: 1fr 1.28fr .95fr; align-items: center; gap: clamp(1rem, 3vw, 3.4rem); }
-.mockup-building { position: relative; min-width: 0; min-height: 10.6rem; align-self: stretch; overflow: hidden; border-radius: .85rem; }
+.mockup-about-inner { display: grid; grid-template-columns: 1fr 1.28fr .95fr; align-items: center; gap: clamp(.85rem, 2.4vw, 2.5rem); }
+.mockup-building { position: relative; min-width: 0; min-height: 9rem; align-self: stretch; overflow: hidden; border-radius: .85rem; }
 .mockup-building img { object-fit: cover; object-position: center 44%; }
 .mockup-company-copy .mockup-eyebrow::before, .mockup-company-copy .mockup-eyebrow::after { width: 1.8rem; }
 .mockup-company-copy h2 { margin-block: .32rem .8rem; font-size: clamp(1.25rem, 1.8vw, 1.65rem); letter-spacing: -.025em; }
 .mockup-company-copy p { font-size: .9rem; }
-.mockup-principles { display: grid; gap: .95rem; padding-left: clamp(.9rem, 2.3vw, 2.25rem); border-left: 1px solid #bfd2e9; }
+.mockup-principles { display: grid; gap: .7rem; padding-left: clamp(.8rem, 2vw, 1.8rem); border-left: 1px solid #bfd2e9; }
 .mockup-principles > div { display: grid; grid-template-columns: 1.85rem 1fr; align-items: start; gap: .9rem; }
 .mockup-principles svg { width: 1.85rem; height: 1.85rem; color: #ff8a00; }
 .mockup-principles h3 { margin-block: .03rem .24rem; font-size: .93rem; }
@@ -141,6 +145,9 @@ html:not(.site-light) .mockup-trust-grid p { color: #cbdef5; }
 html:not(.site-light) .mockup-about { color: #fff; background: linear-gradient(105deg, #031732, #061b40 70%, #03142e); border-color: #23395c; }
 html:not(.site-light) .mockup-services { color: #edf5ff; background: #0a2448; }
 html:not(.site-light) .mockup-services-heading > p:last-child { color: #cbdef5; }
+html:not(.site-light) .mockup-home .mockup-services-heading { --services-intro-accent: #ffbd69; }
+html:not(.site-light) .mockup-home .mockup-services-title > .mockup-eyebrow { color: #ffbd69; }
+html:not(.site-light) .mockup-home .mockup-services-title h2 { color: #f0f7ff; }
 html:not(.site-light) .mockup-service-grid a { border-color: #355785; background: #112b4f; color: #f0f7ff; }
 html:not(.site-light) .mockup-service-grid a:hover { border-color: #5f8fc4; background: #17365f; }
 html:not(.site-light) .mockup-service-grid h3 { color: #edf5ff; }
@@ -155,13 +162,15 @@ html:not(.site-light) .mockup-service-icon { background: #204776; color: #7dccff
   .mockup-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mockup-trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mockup-about-inner { grid-template-columns: 1fr 1.2fr; }
+  .mockup-home .mockup-services-heading { grid-template-columns: 1fr; gap: .5rem; }
+  .mockup-home .mockup-services-heading > p:last-child { padding: .5rem 0 0; border-top: 1px solid var(--services-intro-accent); border-left: 0; }
   .mockup-principles { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-left: 0; border-left: none; }
 }
 @media (max-width: 51rem) {
   .mockup-hero-inner { grid-template-columns: 1fr; min-height: 0; }
-  .mockup-copy { padding: 2.5rem 0 1rem; }
+  .mockup-copy { padding: 1.3rem 0 .5rem; }
   .mockup-featured { max-width: 100%; }
-  .mockup-globe { position: relative; justify-self: center; width: min(100%, 34rem); margin: 0 auto 1.5rem; z-index: 0; }
+  .mockup-globe { position: relative; justify-self: center; width: min(100%, 28rem); margin: 0 auto .75rem; z-index: 0; }
   .mockup-globe img { object-fit: contain; object-position: center; mask-image: none; }
   .mockup-featured a { justify-content: flex-start; }
 }
@@ -169,11 +178,16 @@ html:not(.site-light) .mockup-service-icon { background: #204776; color: #7dccff
   .mockup-shell { width: calc(100% - 2rem); }
   .header-actions { flex-wrap: wrap; gap: .45rem; }
   .mockup-about-inner, .mockup-principles { grid-template-columns: minmax(0, 1fr); }
-  .mockup-building { width: 100%; min-height: 0; aspect-ratio: 2.15; }
+  .mockup-building { width: 100%; min-height: 0; aspect-ratio: 2.5; }
 }
 @media (max-width: 28rem) {
-  .mockup-service-grid { grid-template-columns: 1fr; }
-  .mockup-trust-grid { grid-template-columns: 1fr; }
+  .mockup-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mockup-service-grid a { grid-template-columns: 2rem minmax(0, 1fr) .6rem; gap: .45rem; min-height: 5rem; padding: .55rem; }
+  .mockup-service-icon { width: 2rem; min-height: 2rem; }
+  .mockup-service-icon svg { width: 1.3rem; height: 1.3rem; }
+  .mockup-service-grid h3 { font-size: .82rem; }
+  .mockup-service-grid p { font-size: .72rem; }
+  .mockup-trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mockup-trust-heading { align-items: flex-start; flex-direction: column; gap: .15rem; }
   .mockup-featured { grid-template-columns: 1fr; }
   .mockup-featured li + li { border-top: 1px solid #d2deec; border-left: 0; }
@@ -181,6 +195,10 @@ html:not(.site-light) .mockup-service-icon { background: #204776; color: #7dccff
   .mockup-featured a > span { max-width: none; }
   .mockup-featured svg { width: 1.3rem; height: 1.3rem; }
   html:not(.site-light) .mockup-featured li + li { border-top-color: #294061; }
+}
+@media (max-width: 24rem) {
+  .mockup-service-grid,
+  .mockup-trust-grid { grid-template-columns: 1fr; }
 }
 
 html[data-device="desktop"] .mockup-home {
