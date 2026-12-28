@@ -23,11 +23,11 @@
 .customer-cta .mockup-button { min-height: 2.65rem; }
 .project-brief-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); align-items: start; gap: 1.1rem; }
 .project-brief-aside { padding: clamp(1rem, 3vw, 1.65rem); }
-.project-brief-aside :is(h2, h3) { color: #102d55; }
+.project-brief-aside :is(h2, h3) { color: var(--surface-text); }
 .project-brief-aside h2 { font-size: 1.32rem; }
 .project-brief-aside h3 { margin-block: 1.2rem .4rem; font-size: 1.08rem; }
 .project-brief-aside ul { margin-bottom: .8rem; }
-.project-brief-aside a { color: #084aaf; }
+.project-brief-aside a { color: var(--page-link, #084aaf); }
 .project-brief-aside > a { display: inline-block; margin-top: .7rem; }
 .site-light .customer-section { background: #edf4ff; color: #0a1c3e; border-color: #c8daf5; }
 .site-light .customer-delivery { background: #f6faff; }

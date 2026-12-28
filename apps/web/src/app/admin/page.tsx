@@ -7,6 +7,7 @@ import AdminLogin from "./admin-login";
 import DashboardOverview from "./dashboard-overview";
 import { loadAnalytics } from "./analytics-client";
 import { services } from "../services";
+import { InquiryReplyForm } from "./inquiry-reply-form";
 
 export const metadata: Metadata = { title: "Administration | Sholit Technologies", robots: { index: false, follow: false } };
 
@@ -128,6 +129,7 @@ export default async function AdminPage({
                       const interest = getInquiryDetail(item.details, ["service", "project_type", "subject"]);
                       const message = getInquiryDetail(item.details, ["message", "project_description", "subject"]);
                       const email = getInquiryDetail(item.details, ["email"]);
+                      const subject = getInquiryDetail(item.details, ["subject"]) || "Your inquiry to Sholit Technologies";
 
                       return (
                         <tr key={item.id}>
@@ -152,6 +154,11 @@ export default async function AdminPage({
                                   <dd>{item.id}</dd>
                                 </div>
                               </dl>
+                              {email && <InquiryReplyForm
+                                reference={item.id}
+                                recipient={email}
+                                subject={`Re: ${subject}`.slice(0, 150)}
+                              />}
                             </details>
                           </td>
                           <td>

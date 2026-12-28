@@ -15,7 +15,7 @@ export default async function ProductsPage() {
   const c = await siteCopy("en");
   const response = await apiRequest("/api/v1/products");
   const products = response?.ok ? (await response.json() as { items: Product[] }).items : undefined;
-  return <main id="main" className="shell section subpage public-page">
+  return <main id="main" className="shell section subpage public-page products-page">
     <header className="section-intro"><div>{c("products.eyebrow") && <p className="eyebrow">{c("products.eyebrow")}</p>}<h1>{c("products.title")}</h1>
       {c("products.intro") && <p>{c("products.intro")}</p>}
     </div></header>

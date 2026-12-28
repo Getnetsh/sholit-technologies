@@ -157,6 +157,24 @@ def _text(*parts: str) -> str:
     return "\n\n".join(part.strip() for part in parts if part and part.strip()) + f"\n\n— The {BRAND} team\n{SITE}\n"
 
 
+def inquiry_reply(*, subject: str, message: str, name: str, reference: str) -> Email:
+    greeting = f"Hello {name.strip() or 'there'},"
+    body = _paragraphs(f"{greeting}\n\n{message}") + _notice(
+        f"Regarding your inquiry: <strong>{escape(reference)}</strong>"
+    )
+    return Email(
+        subject=subject,
+        html=_layout(
+            preheader=message[:110],
+            eyebrow="Reply from Sholit Technologies",
+            title=subject,
+            body=body,
+            footer_note="You received this because you contacted Sholit Technologies.",
+        ),
+        text=_text(greeting, message, f"Regarding your inquiry: {reference}"),
+    )
+
+
 def render(key: str, context: dict) -> Email:
     """Render a template. Missing context values fall back to safe sample text (used for previews)."""
     name = (context.get("name") or "there").strip()

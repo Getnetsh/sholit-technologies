@@ -66,9 +66,16 @@ def configured() -> bool:
 NOT_CONFIGURED = "Email sending is not set up yet. Add the email settings to the server's .env file (see the Email page)."
 
 
-def send_smtp(to: str, email: Email, *, unsubscribe_url: str | None, tag: str) -> None:
+def send_smtp(
+    to: str,
+    email: Email,
+    *,
+    unsubscribe_url: str | None,
+    tag: str,
+    from_address_override: str | None = None,
+) -> None:
     smtp = smtp_settings()
-    from_address = sender()
+    from_address = from_address_override or sender()
     message = EmailMessage()
     message["From"] = from_address
     message["To"] = to
@@ -102,15 +109,29 @@ def send_smtp(to: str, email: Email, *, unsubscribe_url: str | None, tag: str) -
         raise EmailFailed("The mail server did not accept the message. Try again shortly.") from None
 
 
-def send(to: str, email: Email, *, idempotency_key: str | None = None, unsubscribe_url: str | None = None, tag: str = "transactional") -> None:
+def send(
+    to: str,
+    email: Email,
+    *,
+    idempotency_key: str | None = None,
+    unsubscribe_url: str | None = None,
+    tag: str = "transactional",
+    from_address_override: str | None = None,
+) -> None:
     method = provider()
     if method is None:
         raise EmailNotConfigured(NOT_CONFIGURED)
     if method == "smtp":
-        send_smtp(to, email, unsubscribe_url=unsubscribe_url, tag=tag)
+        send_smtp(
+            to,
+            email,
+            unsubscribe_url=unsubscribe_url,
+            tag=tag,
+            from_address_override=from_address_override,
+        )
         return
     key = os.getenv("RESEND_API_KEY", "").strip()
-    from_address = sender()
+    from_address = from_address_override or sender()
     payload: dict = {"from": from_address, "to": [to], "subject": email.subject, "html": email.html, "text": email.text,
                      "tags": [{"name": "category", "value": tag}]}
     reply_to = os.getenv("SHOLIT_EMAIL_REPLY_TO", "").strip()

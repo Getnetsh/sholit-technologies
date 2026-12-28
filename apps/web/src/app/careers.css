@@ -282,10 +282,10 @@ html[data-sholit-theme="dark"] .careers-directory .job-facts > .job-fact-deadlin
 
 .job-hero-copy { min-width: 0; }
 
-.job-page-hero h1 {
+main.job-page .job-page-hero h1 {
   margin: 0;
   color: #fff;
-  font-size: clamp(1.85rem, 4.5vw, 3.15rem);
+  font-size: clamp(1.35rem, 2.8vw, 2.8rem);
   line-height: 1.08;
   overflow-wrap: anywhere;
 }
