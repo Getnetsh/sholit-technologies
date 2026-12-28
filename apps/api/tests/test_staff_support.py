@@ -152,6 +152,14 @@ def test_smtp_sending_builds_a_proper_multipart_message(monkeypatch):
     assert message["List-Unsubscribe"] and message["Message-ID"].endswith("@gmail.com>")
     assert [part.get_content_type() for part in message.iter_parts()] == ["text/plain", "text/html"]
 
+    email_service.send(
+        "person@example.com",
+        render("announcement", {"headline": "Reply", "body": "Thanks for reaching out."}),
+        from_address_override="Sholit Technologies <info@sholit.com>",
+    )
+    assert calls["message"]["From"] == "Sholit Technologies <info@sholit.com>"
+    assert calls["message"]["Message-ID"].endswith("@sholit.com>")
+
 
 def test_smtp_login_failure_is_reported_clearly(monkeypatch):
     import smtplib

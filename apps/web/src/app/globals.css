@@ -400,9 +400,10 @@ html:not(.site-light) .product-detail-benefits li { border-color: #355785; backg
   gap: .65rem;
   min-width: 0;
   padding: clamp(.8rem, 3vw, 1.25rem);
-  border: 1px solid #cbdcf5;
+  border: 1px solid var(--surface-line);
   border-radius: .75rem;
-  background: #fff;
+  background: var(--surface);
+  color: var(--surface-text);
 }
 .project-review-group header {
   display: flex;

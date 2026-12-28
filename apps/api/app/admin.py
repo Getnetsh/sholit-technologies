@@ -7,13 +7,14 @@ from uuid import UUID
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app import inquiries
+from app import email_service, inquiries
 from app.audit_security import audit_authentication
+from app.email_templates import inquiry_reply
 
 router = APIRouter(prefix="/api/v1/admin", tags=["administration"])
 bearer = HTTPBearer(auto_error=False)
@@ -119,6 +120,18 @@ class InquiryPage(BaseModel):
     has_next_page: bool
 
 
+class InquiryReply(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    subject: Annotated[str, StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=150,
+        pattern=r"^[^\r\n]+$",
+    )]
+    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
+
+
 @router.get("/inquiries", dependencies=[Depends(require_inquiry_access)])
 def list_inquiries(
     response: Response,
@@ -142,3 +155,44 @@ def list_inquiries(
             )
     except SQLAlchemyError:
         raise HTTPException(503, "Inquiry storage is currently unavailable.") from None
+
+
+@router.post("/inquiries/{reference}/reply", dependencies=[Depends(require_inquiry_access)])
+def reply_to_inquiry(reference: UUID, reply: InquiryReply) -> dict[str, str]:
+    if not email_service.configured():
+        raise HTTPException(503, email_service.NOT_CONFIGURED)
+
+    try:
+        with Session(inquiries.engine) as session:
+            record = session.get(inquiries.Submission, reference)
+            if record is None or record.kind not in {"contact", "project"}:
+                raise HTTPException(404, "This inquiry could not be found.")
+            details = record.details if isinstance(record.details, dict) else {}
+            recipient = details.get("email")
+            name = details.get("name") if isinstance(details.get("name"), str) else ""
+    except SQLAlchemyError:
+        raise HTTPException(503, "Inquiry storage is currently unavailable.") from None
+
+    if not isinstance(recipient, str) or re.fullmatch(
+        r"[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+", recipient
+    ) is None:
+        raise HTTPException(422, "This inquiry does not contain a valid reply email address.")
+
+    email = inquiry_reply(
+        subject=reply.subject,
+        message=reply.message,
+        name=name,
+        reference=str(reference),
+    )
+    try:
+        email_service.send(
+            recipient,
+            email,
+            from_address_override="Sholit Technologies <info@sholit.com>",
+            tag="inquiry-reply",
+        )
+    except email_service.EmailNotConfigured as error:
+        raise HTTPException(503, str(error)) from None
+    except email_service.EmailFailed as error:
+        raise HTTPException(502, str(error)) from None
+    return {"sent_to": recipient, "from": "Sholit Technologies <info@sholit.com>"}
