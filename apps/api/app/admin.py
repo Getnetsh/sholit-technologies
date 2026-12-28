@@ -113,8 +113,8 @@ class InquiryRecord(BaseModel):
     kind: str
     details: dict
     created_at: datetime
-    reply_count: int
-    latest_reply_at: datetime | None
+    reply_count: int = 0
+    latest_reply_at: datetime | None = None
 
 
 class InquiryPage(BaseModel):
