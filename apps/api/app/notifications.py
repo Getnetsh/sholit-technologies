@@ -21,6 +21,20 @@ def notify_staff(kind: InquiryKind, reference: UUID) -> None:
         logger.warning("Could not send inquiry notification for reference %s", reference)
 
 
+def notify_staff_inquiry_reply(reference: UUID, resend_email_id: str) -> None:
+    recipient = os.getenv("SHOLIT_NOTIFICATION_TO", "").strip()
+    if not (recipient and email_service.configured()):
+        return
+    email = email_templates.inquiry_reply_received(reference=str(reference))
+    if not email_service.send_quietly(
+        recipient,
+        email,
+        idempotency_key=f"sholit-inquiry-reply-{resend_email_id}",
+        tag="inquiry-reply-alert",
+    ):
+        logger.warning("Could not send inquiry reply notification for reference %s", reference)
+
+
 def confirm_to_visitor(kind: InquiryKind, reference: UUID, name: str, address: str) -> None:
     """Tell the visitor their message arrived, with a short reference they can quote."""
     if not email_service.configured():

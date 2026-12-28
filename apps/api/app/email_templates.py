@@ -175,6 +175,29 @@ def inquiry_reply(*, subject: str, message: str, name: str, reference: str) -> E
     )
 
 
+def inquiry_reply_received(*, reference: str) -> Email:
+    short_reference = reference.split("-")[0].upper()
+    url = f"{SITE}/admin#inquiry-{escape(reference, quote=True)}"
+    body = (
+        _paragraphs(f"A visitor has replied to inquiry #{short_reference}.")
+        + _button("View inquiry and reply", url)
+    )
+    return Email(
+        subject=f"New reply to inquiry #{short_reference}",
+        html=_layout(
+            preheader="A visitor replied to an inquiry.",
+            eyebrow="Inquiry update",
+            title="A visitor replied",
+            body=body,
+            footer_note="You received this because your team handles Sholit inquiries.",
+        ),
+        text=_text(
+            f"A visitor has replied to inquiry #{short_reference}.",
+            f"View the inquiry and reply: {url}",
+        ),
+    )
+
+
 def render(key: str, context: dict) -> Email:
     """Render a template. Missing context values fall back to safe sample text (used for previews)."""
     name = (context.get("name") or "there").strip()

@@ -49,6 +49,8 @@ def test_staff_can_reply_to_a_stored_inquiry_from_sholit_address(monkeypatch):
     monkeypatch.setattr(inquiries, "engine", engine)
     monkeypatch.setenv("SUPABASE_URL", "https://auth.example.com")
     monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "test-key")
+    monkeypatch.setenv("SHOLIT_EMAIL_INBOUND_DOMAIN", "replies.resend.app")
+    monkeypatch.setenv("RESEND_WEBHOOK_SECRET", "whsec_test")
 
     def get_user(url, *, headers, timeout):
         token = headers["Authorization"].removeprefix("Bearer ")
@@ -61,6 +63,7 @@ def test_staff_can_reply_to_a_stored_inquiry_from_sholit_address(monkeypatch):
     sent = []
     monkeypatch.setattr(admin.httpx, "get", get_user)
     monkeypatch.setattr(email_service, "configured", lambda: True)
+    monkeypatch.setattr(email_service, "provider", lambda: "resend")
     monkeypatch.setattr(email_service, "send", lambda to, email, **options: sent.append((to, email, options)))
 
     reference = uuid4()
@@ -96,6 +99,7 @@ def test_staff_can_reply_to_a_stored_inquiry_from_sholit_address(monkeypatch):
     assert sent_response.json() == {
         "sent_to": "visitor@example.com",
         "from": "Sholit Technologies <info@sholit.com>",
+        "reply_tracking": True,
     }
     assert len(sent) == 1
     recipient, email, options = sent[0]
@@ -105,6 +109,7 @@ def test_staff_can_reply_to_a_stored_inquiry_from_sholit_address(monkeypatch):
     assert options == {
         "from_address_override": "Sholit Technologies <info@sholit.com>",
         "tag": "inquiry-reply",
+        "reply_to_override": f"inquiry+{reference.hex}@replies.resend.app",
     }
     assert invalid_subject.status_code == 422
     engine.dispose()

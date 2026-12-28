@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel, ConfigDict, StringConstraints
-from sqlalchemy import JSON, DateTime, String, Uuid, create_engine, inspect, select
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, Uuid, create_engine, inspect, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
@@ -34,6 +34,20 @@ class Submission(Base):
     kind: Mapped[str] = mapped_column(String(24), index=True)
     details: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class InquiryResponse(Base):
+    __tablename__ = "inquiry_replies"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    inquiry_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("submissions.id", ondelete="CASCADE"), index=True
+    )
+    resend_email_id: Mapped[str] = mapped_column(String(64), unique=True)
+    from_address: Mapped[str] = mapped_column(String(254))
+    subject: Mapped[str] = mapped_column(String(500))
+    body: Mapped[str] = mapped_column(Text)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Inquiry(BaseModel):

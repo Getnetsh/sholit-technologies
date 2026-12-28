@@ -3271,6 +3271,87 @@ a.sholit-admin-profile:hover strong { text-decoration: underline; }
 .sholit-inquiry-reply-success { color: #3fc78a; }
 .sholit-inquiry-reply-error { color: #ff8290; }
 
+.sholit-inquiries-table td:nth-child(5) small {
+  display: block;
+  margin-top: 2px;
+  color: var(--admin-muted);
+  font-size: 9px;
+}
+
+.sholit-inquiry-replies {
+  display: grid;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 9px;
+  border: 1px solid var(--admin-border);
+  border-radius: 7px;
+  background: var(--admin-surface, var(--admin-bg));
+}
+
+.sholit-inquiry-replies > button {
+  justify-self: start;
+  padding: 6px 9px;
+  border: 1px solid var(--admin-border);
+  border-radius: 5px;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sholit-inquiry-replies > button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.sholit-inquiry-replies > p {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 10px;
+}
+
+.sholit-inquiry-replies ol {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sholit-inquiry-replies article {
+  padding: 8px;
+  border: 1px solid var(--admin-border);
+  border-radius: 5px;
+  background: var(--admin-bg);
+}
+
+.sholit-inquiry-replies article header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  color: var(--admin-muted);
+  font-size: 9px;
+}
+
+.sholit-inquiry-replies article h4 {
+  margin: 6px 0 4px;
+  color: var(--admin-text);
+  font-size: 10px;
+}
+
+.sholit-inquiry-replies article pre {
+  max-width: 520px;
+  margin: 0;
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .sholit-inquiries-empty {
   padding: 18px;
   color: var(--admin-muted);

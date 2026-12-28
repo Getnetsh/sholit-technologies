@@ -8,11 +8,11 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, StringConstraints
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app import email_service, inquiries
+from app import email_service, inquiries, resend_inbound
 from app.audit_security import audit_authentication
 from app.email_templates import inquiry_reply
 
@@ -113,11 +113,26 @@ class InquiryRecord(BaseModel):
     kind: str
     details: dict
     created_at: datetime
+    reply_count: int = 0
+    latest_reply_at: datetime | None = None
 
 
 class InquiryPage(BaseModel):
     items: list[InquiryRecord]
     has_next_page: bool
+
+
+class InquiryReplyRecord(BaseModel):
+    id: UUID
+    from_address: str
+    subject: str
+    body: str
+    received_at: datetime
+
+
+class InquiryReplyPage(BaseModel):
+    items: list[InquiryReplyRecord]
+    total: int
 
 
 class InquiryReply(BaseModel):
@@ -149,16 +164,71 @@ def list_inquiries(
     try:
         with Session(inquiries.engine) as session:
             records = session.scalars(query).all()
+            reply_stats = {}
+            if records:
+                reply_stats = {
+                    inquiry_id: (count, latest_reply_at)
+                    for inquiry_id, count, latest_reply_at in session.execute(
+                        select(
+                            inquiries.InquiryResponse.inquiry_id,
+                            func.count(inquiries.InquiryResponse.id),
+                            func.max(inquiries.InquiryResponse.received_at),
+                        )
+                        .where(
+                            inquiries.InquiryResponse.inquiry_id.in_(
+                                [record.id for record in records[:page_size]]
+                            )
+                        )
+                        .group_by(inquiries.InquiryResponse.inquiry_id)
+                    )
+                }
             return InquiryPage(
-                items=[InquiryRecord.model_validate(record, from_attributes=True) for record in records[:page_size]],
+                items=[
+                    InquiryRecord(
+                        id=record.id,
+                        kind=record.kind,
+                        details=record.details,
+                        created_at=record.created_at,
+                        reply_count=reply_stats.get(record.id, (0, None))[0],
+                        latest_reply_at=reply_stats.get(record.id, (0, None))[1],
+                    )
+                    for record in records[:page_size]
+                ],
                 has_next_page=len(records) > page_size,
             )
     except SQLAlchemyError:
         raise HTTPException(503, "Inquiry storage is currently unavailable.") from None
 
 
+@router.get("/inquiries/{reference}/replies", dependencies=[Depends(require_inquiry_access)])
+def list_inquiry_replies(reference: UUID, response: Response) -> InquiryReplyPage:
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        with Session(inquiries.engine) as session:
+            inquiry = session.get(inquiries.Submission, reference)
+            if inquiry is None or inquiry.kind not in {"contact", "project"}:
+                raise HTTPException(404, "This inquiry could not be found.")
+            query = (
+                select(inquiries.InquiryResponse)
+                .where(inquiries.InquiryResponse.inquiry_id == reference)
+                .order_by(inquiries.InquiryResponse.received_at.desc(), inquiries.InquiryResponse.id.desc())
+            )
+            total = session.scalar(
+                select(func.count()).select_from(inquiries.InquiryResponse)
+                .where(inquiries.InquiryResponse.inquiry_id == reference)
+            ) or 0
+            items = list(session.scalars(query.limit(100)).all())
+            items.reverse()
+            return InquiryReplyPage(
+                items=[InquiryReplyRecord.model_validate(item, from_attributes=True) for item in items],
+                total=total,
+            )
+    except SQLAlchemyError:
+        raise HTTPException(503, "Inquiry storage is currently unavailable.") from None
+
+
 @router.post("/inquiries/{reference}/reply", dependencies=[Depends(require_inquiry_access)])
-def reply_to_inquiry(reference: UUID, reply: InquiryReply) -> dict[str, str]:
+def reply_to_inquiry(reference: UUID, reply: InquiryReply) -> dict[str, str | bool]:
     if not email_service.configured():
         raise HTTPException(503, email_service.NOT_CONFIGURED)
 
@@ -185,14 +255,24 @@ def reply_to_inquiry(reference: UUID, reply: InquiryReply) -> dict[str, str]:
         reference=str(reference),
     )
     try:
+        reply_to = (
+            resend_inbound.reply_to_address(reference)
+            if resend_inbound.reply_tracking_configured()
+            else None
+        )
         email_service.send(
             recipient,
             email,
             from_address_override="Sholit Technologies <info@sholit.com>",
             tag="inquiry-reply",
+            **({"reply_to_override": reply_to} if reply_to else {}),
         )
     except email_service.EmailNotConfigured as error:
         raise HTTPException(503, str(error)) from None
     except email_service.EmailFailed as error:
         raise HTTPException(502, str(error)) from None
-    return {"sent_to": recipient, "from": "Sholit Technologies <info@sholit.com>"}
+    return {
+        "sent_to": recipient,
+        "from": "Sholit Technologies <info@sholit.com>",
+        "reply_tracking": bool(reply_to),
+    }

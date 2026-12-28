@@ -43,7 +43,10 @@ def test_job_publication_controls_applications_and_preserves_received_resumes(mo
         (notifications.notify_application_staff, (receipt.reference,)),
         (notifications.confirm_application, (receipt.reference, data.email, "Engineer")),
     ]
-    assert careers.list_applications(Response()).items[0].id == receipt.reference
+    listed_application = careers.list_applications(Response()).items[0]
+    assert listed_application.id == receipt.reference
+    assert listed_application.reply_count == 0
+    assert listed_application.latest_reply_at is None
     content.delete_entry("careers", "engineer")
     assert content.public_entries("careers").items == []
     assert careers.download_resume(receipt.reference).body == pdf

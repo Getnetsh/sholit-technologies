@@ -1,7 +1,7 @@
 .customer-section { padding-block: clamp(2rem, 5vw, 4rem); background: #edf4ff; color: #0a1c3e; border-color: #c8daf5; }
 .customer-section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .8rem 1.4rem; margin-bottom: 1.4rem; }
 .customer-section h2 { max-width: 24ch; font-size: clamp(1.65rem, 3vw, 2.6rem); letter-spacing: -.04em; }
-.customer-section-heading p, .customer-cta p { margin-top: .45rem; color: #284466; }
+.customer-section-heading p { margin-top: .45rem; color: #284466; }
 .customer-text-link { color: #084aaf; font-weight: 750; }
 .customer-concepts, .customer-steps { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
 .customer-concepts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -17,13 +17,6 @@
 .customer-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .customer-steps li { padding: .65rem 0; border-top: 1px solid #bdd4f2; }
 .customer-steps li > span { display: grid; place-items: center; width: 1.85rem; aspect-ratio: 1; margin-bottom: .6rem; border-radius: 50%; background: #ff8900; color: #17213a; font-weight: 800; }
-.customer-cta { background: #edf4ff; border-top: 1px solid #c8daf5; }
-main.mockup-home > .customer-cta { padding-block: clamp(1rem, 1.7vw, 1.5rem); }
-.customer-cta > .mockup-shell { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: 1rem 1.5rem; }
-.customer-cta-copy { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); align-items: center; gap: 1.2rem; }
-.mockup-home .customer-cta h2 { width: 100%; max-width: none; margin: 0; font-size: clamp(1.25rem, 1.45vw, 1.3rem); line-height: 1.15; }
-.customer-cta p { max-width: 42rem; margin: 0; padding-left: .9rem; border-left: 2px solid #ff8900; font-size: .88rem; line-height: 1.45; }
-.customer-cta .mockup-button { min-height: 2.65rem; }
 .project-brief-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); align-items: start; gap: 1.1rem; }
 .project-brief-aside { padding: clamp(1rem, 3vw, 1.65rem); }
 .project-brief-aside :is(h2, h3) { color: var(--surface-text); }
@@ -45,7 +38,6 @@ main.mockup-home > .customer-cta { padding-block: clamp(1rem, 1.7vw, 1.5rem); }
 html:not(.site-light) .customer-section { background: #071c3d; color: #edf5ff; border-color: #203f62; }
 html:not(.site-light) .customer-delivery { background: #0a2448; }
 html:not(.site-light) .customer-section-heading p,
-html:not(.site-light) .customer-cta p,
 html:not(.site-light) .customer-concepts p,
 html:not(.site-light) .customer-steps p { color: #cbdef5; }
 html:not(.site-light) .customer-text-link,
@@ -53,9 +45,6 @@ html:not(.site-light) .customer-concepts .customer-category { color: #9bd6ff; }
 html:not(.site-light) .customer-concepts a { border-color: #355785; background: #112b4f; color: #f0f7ff; }
 html:not(.site-light) .customer-concept-icon { background: #204776; color: #7dccff; }
 html:not(.site-light) .customer-steps li { border-color: #476688; }
-html:not(.site-light) .customer-cta { background: #092244; }
-html:not(.site-light) .customer-cta p { border-color: #ffbd69; }
-
 .product-card :is(a, button):focus-visible { outline: 3px solid #58c4ff; outline-offset: 3px; }
 
 .product-showcase { border-top: 1px solid #c8daf5; background: #e9f1fc; color: #0a1c3e; }
@@ -131,9 +120,6 @@ html:not(.site-light) .customer-cta p { border-color: #ffbd69; }
   .customer-concepts { grid-template-columns: 1fr; }
   .customer-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-brief-layout { grid-template-columns: 1fr; }
-  .customer-cta-copy { grid-template-columns: 1fr; gap: .4rem; }
-  .customer-cta p { padding: .45rem 0 0; border-top: 1px solid #ff8900; border-left: 0; }
-  html:not(.site-light) .customer-cta p { border-color: #ffbd69; }
   .product-showcase-heading-copy { grid-template-columns: 1fr; gap: .4rem; }
   .product-showcase-heading-copy > p { padding: .45rem 0 0; border-top: 1px solid #ff8900; border-left: 0; }
   html:not(.site-light) .mockup-home .product-showcase-heading-copy > p { border-color: #ffbd69; }
@@ -143,8 +129,6 @@ html:not(.site-light) .customer-cta p { border-color: #ffbd69; }
   .mockup-home .customer-concepts > li:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 34rem) {
-  .customer-cta > .mockup-shell { grid-template-columns: 1fr; }
-  .customer-cta .mockup-button { justify-self: start; }
   .product-showcase .customer-section-heading { grid-template-columns: 1fr; }
 }
 @media (max-width: 26rem) {
@@ -157,7 +141,7 @@ html:not(.site-light) .customer-cta p { border-color: #ffbd69; }
 /* Theme contrast contract: keep text independent of the page or card background. */
 html.site-light .mockup-home :is(h1, h2, h3, strong) { color: #0a1c3e; }
 html.site-light .mockup-home :is(p, small, li) { color: #425773; }
-html.site-light .mockup-home :is(.mockup-lead, .mockup-featured a, .mockup-trust-grid p, .mockup-service-grid p, .mockup-company-copy p, .mockup-principles p) { color: #425773; }
+html.site-light .mockup-home :is(.mockup-lead, .mockup-featured a, .mockup-service-grid p, .mockup-company-copy p, .mockup-principles p) { color: #425773; }
 html.site-light .mockup-home :is(.mockup-featured, .mockup-featured a) { color: #17385e; }
 html.site-light .customer-section :is(h1, h2, h3, strong) { color: #0a1c3e; }
 html.site-light .customer-section :is(p, small) { color: #425773; }
@@ -188,3 +172,156 @@ html:not(.site-light) .mockup-home .product-carousel-controls { color: #cbdef5; 
 html:not(.site-light) .mockup-home .product-carousel-controls button { border-color: #49688e; background: #17365f; color: #edf5ff; }
 html:not(.site-light) .mockup-home .product-showcase-card-actions .product-share-button { border-color: #49688e; background: #17365f; color: #edf5ff; }
 html:not(.site-light) .mockup-home .product-showcase-card-actions .product-overview-link { color: #9bd6ff; }
+
+.customer-concepts a {
+  border-color: #d7e2f0;
+  border-radius: 1.15rem;
+  background: linear-gradient(145deg, #fff, #f4f8fd);
+  box-shadow: 0 .55rem 1.5rem rgb(15 35 65 / 8%);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.customer-concepts a:hover {
+  transform: translateY(-3px);
+  border-color: #9fc2e6;
+  box-shadow: 0 1rem 2rem rgb(15 35 65 / 13%);
+}
+
+.customer-concept-icon {
+  border: 1px solid rgb(57 128 191 / 16%);
+  border-radius: .9rem;
+  background: linear-gradient(145deg, #e7f5ff, #e4e9ff);
+}
+
+.customer-steps li {
+  min-height: 100%;
+  padding: 1rem;
+  border: 1px solid #dce6f1;
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #fff, #f5f8fc);
+  box-shadow: 0 .45rem 1.25rem rgb(15 35 65 / 7%);
+}
+
+.customer-steps li > span:first-child {
+  box-shadow: 0 .3rem .8rem rgb(237 142 47 / 22%);
+}
+
+.mockup-building {
+  border: 1px solid rgb(107 152 199 / 32%);
+  border-radius: 1.1rem;
+  box-shadow: 0 1rem 2rem rgb(7 25 51 / 16%);
+}
+
+.mockup-principles > div {
+  padding: .8rem;
+  border: 1px solid #dce6f1;
+  border-radius: .9rem;
+  background: linear-gradient(145deg, #fff, #f5f8fc);
+}
+
+html.site-light .customer-concepts a {
+  border-color: #d7e2f0;
+  background: linear-gradient(145deg, #fff, #f4f8fd);
+}
+
+html.site-light .customer-steps li,
+html.site-light .mockup-principles > div {
+  border-color: #dce6f1;
+  background: linear-gradient(145deg, #fff, #f5f8fc);
+}
+
+html:not(.site-light) .customer-concepts a {
+  border-color: #355785;
+  background: linear-gradient(145deg, #15355e, #102746);
+  box-shadow: 0 .6rem 1.5rem rgb(0 0 0 / 18%);
+}
+
+html:not(.site-light) .customer-concepts a:hover {
+  border-color: #6a9bcf;
+  box-shadow: 0 1rem 2rem rgb(0 0 0 / 25%);
+}
+
+html:not(.site-light) .customer-concept-icon {
+  border-color: rgb(125 204 255 / 18%);
+  background: linear-gradient(145deg, #28558a, #1c3e69);
+}
+
+html:not(.site-light) .customer-steps li,
+html:not(.site-light) .mockup-principles > div {
+  border-color: #355785;
+  background: linear-gradient(145deg, #15355e, #102746);
+  box-shadow: 0 .6rem 1.5rem rgb(0 0 0 / 16%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-concepts a:hover {
+    transform: none;
+  }
+}
+
+.mockup-home .customer-section {
+  padding-block: var(--home-section-space);
+}
+
+.mockup-home .customer-section-heading {
+  gap: .55rem .9rem;
+  margin-bottom: .75rem;
+}
+
+.mockup-home .customer-concepts,
+.mockup-home .customer-steps {
+  gap: .55rem;
+}
+
+.mockup-home .customer-concepts a {
+  padding: .7rem;
+}
+
+.mockup-home .customer-steps li {
+  padding: .65rem;
+}
+
+.mockup-home .mockup-about-inner {
+  gap: clamp(.65rem, 1.8vw, 1.8rem);
+}
+
+.mockup-home .mockup-building {
+  min-height: 7.5rem;
+}
+
+.mockup-home .mockup-principles {
+  gap: .45rem;
+}
+
+.mockup-home .mockup-principles > div {
+  padding: .6rem;
+}
+
+.mockup-home .product-showcase-card-content {
+  min-height: 10rem;
+  padding: .8rem .9rem .9rem;
+}
+
+.mockup-home .product-showcase-art {
+  min-height: 6.5rem;
+  padding: .65rem;
+}
+
+.mockup-home .product-carousel-track {
+  gap: .7rem;
+  padding: .3rem .1rem .6rem;
+}
+
+.mockup-home .product-carousel-controls {
+  margin-bottom: .5rem;
+}
+
+@media (max-width: 42rem) {
+  .mockup-home .customer-concepts {
+    grid-template-columns: 1fr;
+  }
+
+  .mockup-home .customer-concepts > li:last-child {
+    grid-column: auto;
+  }
+}
