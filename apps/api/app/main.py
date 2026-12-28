@@ -10,6 +10,7 @@ import app.pm_models
 import app.audit_models
 
 from app.admin import router as admin_router
+from app.resend_inbound import router as resend_inbound_router
 from app.analytics import router as analytics_router
 from app.assistant import router as assistant_router
 from app.careers import router as careers_router
@@ -42,6 +43,7 @@ app.add_middleware(RequestLimits)
 app.add_middleware(AuditRequestContext)
 app.include_router(router)
 app.include_router(admin_router)
+app.include_router(resend_inbound_router)
 app.include_router(staff_router)
 app.include_router(auth_router)
 app.include_router(staff_logins_router)

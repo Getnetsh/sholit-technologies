@@ -7,12 +7,19 @@ import AdminLogin from "./admin-login";
 import DashboardOverview from "./dashboard-overview";
 import { loadAnalytics } from "./analytics-client";
 import { services } from "../services";
-import { InquiryReplyForm } from "./inquiry-reply-form";
+import { InquiryReplies, InquiryReplyForm } from "./inquiry-reply-form";
 
 export const metadata: Metadata = { title: "Administration | Sholit Technologies", robots: { index: false, follow: false } };
 
 type RecordPage = {
-  items: { id: string; kind: string; details: Record<string, string | boolean | null>; created_at: string }[];
+  items: {
+    id: string;
+    kind: string;
+    details: Record<string, string | boolean | null>;
+    created_at: string;
+    reply_count: number;
+    latest_reply_at: string | null;
+  }[];
   has_next_page: boolean;
 };
 
@@ -120,6 +127,7 @@ export default async function AdminPage({
                       <th scope="col">Name</th>
                       <th scope="col">Service / interest</th>
                       <th scope="col">Message</th>
+                      <th scope="col">Replies</th>
                       <th scope="col">Received</th>
                     </tr>
                   </thead>
@@ -132,7 +140,7 @@ export default async function AdminPage({
                       const subject = getInquiryDetail(item.details, ["subject"]) || "Your inquiry to Sholit Technologies";
 
                       return (
-                        <tr key={item.id}>
+                        <tr key={item.id} id={`inquiry-${item.id}`}>
                           <td>
                             <span className="sholit-inquiry-kind">
                               {item.kind === "project" ? "Project" : "Contact"}
@@ -154,6 +162,7 @@ export default async function AdminPage({
                                   <dd>{item.id}</dd>
                                 </div>
                               </dl>
+                              <InquiryReplies reference={item.id} count={item.reply_count} />
                               {email && <InquiryReplyForm
                                 reference={item.id}
                                 recipient={email}
@@ -170,6 +179,16 @@ export default async function AdminPage({
                             <span className="sholit-inquiry-message" title={message}>
                               {message || "—"}
                             </span>
+                          </td>
+                          <td>
+                            <strong>{item.reply_count === 1 ? "1 reply" : `${item.reply_count} replies`}</strong>
+                            {item.latest_reply_at && <small>
+                              Latest: {new Intl.DateTimeFormat("en-GB", {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                                timeZone: "UTC",
+                              }).format(new Date(item.latest_reply_at))}
+                            </small>}
                           </td>
                           <td>
                             {new Intl.DateTimeFormat("en-GB", {

@@ -11,6 +11,8 @@ def outbox(monkeypatch):
     sent = []
     monkeypatch.setenv("RESEND_API_KEY", "test-key")
     monkeypatch.setenv("SHOLIT_EMAIL_FROM", "Sholit Technologies <hello@sholit.com>")
+    monkeypatch.delenv("SHOLIT_EMAIL_INBOUND_DOMAIN", raising=False)
+    monkeypatch.delenv("RESEND_WEBHOOK_SECRET", raising=False)
 
     def post(url, *, headers, json, timeout):
         sent.append(json)
@@ -97,6 +99,7 @@ def test_email_admin_preview_test_and_broadcast(engine, outbox):
     assert call("GET", "/api/v1/admin/email", worker).status_code == 403
     overview = call("GET", "/api/v1/admin/email", boss).json()
     assert overview["configured"] is True and len(overview["templates"]) == len(TEMPLATES)
+    assert overview["reply_tracking_configured"] is False
 
     preview = call("POST", "/api/v1/admin/email/preview", boss, json={"template": "announcement", "context": {"headline": "Maintenance"}}).json()
     assert preview["subject"] == "Maintenance"
@@ -114,6 +117,15 @@ def test_email_admin_preview_test_and_broadcast(engine, outbox):
     assert sorted(mail["to"][0] for mail in marketing) == ["a@example.com", "boss@sholit.com", "worker@sholit.com"]
     assert all("List-Unsubscribe" in mail["headers"] for mail in marketing)
     assert "https://sholit.com/products" in marketing[0]["html"]
+
+
+def test_resend_send_supports_inquiry_specific_reply_to(outbox):
+    email_service.send(
+        "visitor@example.com",
+        render("announcement", {"headline": "Reply", "body": "Thanks."}),
+        reply_to_override="inquiry+123@replies.resend.app",
+    )
+    assert outbox[-1]["reply_to"] == "inquiry+123@replies.resend.app"
 
 
 def test_smtp_sending_builds_a_proper_multipart_message(monkeypatch):
@@ -156,8 +168,10 @@ def test_smtp_sending_builds_a_proper_multipart_message(monkeypatch):
         "person@example.com",
         render("announcement", {"headline": "Reply", "body": "Thanks for reaching out."}),
         from_address_override="Sholit Technologies <info@sholit.com>",
+        reply_to_override="inquiry+123@replies.resend.app",
     )
     assert calls["message"]["From"] == "Sholit Technologies <info@sholit.com>"
+    assert calls["message"]["Reply-To"] == "inquiry+123@replies.resend.app"
     assert calls["message"]["Message-ID"].endswith("@sholit.com>")
 
 

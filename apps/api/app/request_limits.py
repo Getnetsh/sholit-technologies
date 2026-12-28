@@ -47,6 +47,8 @@ class RequestLimits:
 
         if path == "/api/v1/admin/media" and method == "POST":
             group, limit, maximum = "admin-media", 6 * 1024 * 1024, 30
+        elif path == "/api/v1/webhooks/resend" and method == "POST":
+            group, limit, maximum = "resend-webhook", 64 * 1024, 120
         elif path.startswith("/api/v1/admin/"):
             group, limit, maximum = "admin", 1024 * 1024, 300
 

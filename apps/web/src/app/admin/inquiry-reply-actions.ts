@@ -5,9 +5,40 @@ import { apiRequest } from "../content-api";
 import { errorReason } from "./admin-uploads";
 
 export type InquiryReplyState =
-  | { status: "success"; recipient: string }
+  | { status: "success"; recipient: string; replyTracking: boolean }
   | { status: "error"; message: string }
   | null;
+
+export type InquiryReplyMessage = {
+  id: string;
+  from_address: string;
+  subject: string;
+  body: string;
+  received_at: string;
+};
+
+export type InquiryRepliesState =
+  | { status: "success"; items: InquiryReplyMessage[]; total: number }
+  | { status: "error"; message: string };
+
+export async function loadInquiryReplies(reference: string): Promise<InquiryRepliesState> {
+  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(reference)) {
+    return { status: "error", message: "Invalid inquiry reference." };
+  }
+  const value = (await cookies()).get("sholit_admin_session")?.value;
+  if (!value) return { status: "error", message: "Your session expired. Sign in again." };
+  const response = await apiRequest(`/api/v1/admin/inquiries/${reference}/replies`, {
+    headers: { Authorization: `Bearer ${value}`, "Content-Type": "application/json" },
+  }, 10000);
+  if (!response?.ok) {
+    return {
+      status: "error",
+      message: response ? await errorReason(response) : "Inquiry replies could not be loaded.",
+    };
+  }
+  const result = await response.json() as { items: InquiryReplyMessage[]; total: number };
+  return { status: "success", items: result.items, total: result.total };
+}
 
 export async function sendInquiryReply(
   _previous: InquiryReplyState,
@@ -45,6 +76,6 @@ export async function sendInquiryReply(
     };
   }
 
-  const result = await response.json() as { sent_to: string };
-  return { status: "success", recipient: result.sent_to };
+  const result = await response.json() as { sent_to: string; reply_tracking: boolean };
+  return { status: "success", recipient: result.sent_to, replyTracking: result.reply_tracking };
 }

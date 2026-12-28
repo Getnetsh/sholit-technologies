@@ -7,6 +7,8 @@ Both:
   SHOLIT_EMAIL_FROM   for example "Sholit Technologies <hello@sholit.com>"; with Gmail it must be
                       the Gmail address itself (falls back to SHOLIT_NOTIFICATION_FROM, then SMTP_USERNAME)
   SHOLIT_EMAIL_REPLY_TO  optional reply address, for example "support@sholit.com"
+  SHOLIT_EMAIL_INBOUND_DOMAIN  Resend receiving domain used for inquiry-specific reply addresses
+  RESEND_WEBHOOK_SECRET  signing secret for the Resend email.received webhook
 SMTP is used when SMTP_HOST is set; otherwise Resend.
 """
 
@@ -73,6 +75,7 @@ def send_smtp(
     unsubscribe_url: str | None,
     tag: str,
     from_address_override: str | None = None,
+    reply_to_override: str | None = None,
 ) -> None:
     smtp = smtp_settings()
     from_address = from_address_override or sender()
@@ -83,7 +86,7 @@ def send_smtp(
     message["Date"] = formatdate(localtime=False)
     domain = parseaddr(from_address)[1].rpartition("@")[2] or "sholit.com"
     message["Message-ID"] = make_msgid(domain=domain)
-    reply_to = os.getenv("SHOLIT_EMAIL_REPLY_TO", "").strip()
+    reply_to = (reply_to_override or os.getenv("SHOLIT_EMAIL_REPLY_TO", "")).strip()
     if reply_to:
         message["Reply-To"] = reply_to
     if unsubscribe_url:
@@ -117,6 +120,7 @@ def send(
     unsubscribe_url: str | None = None,
     tag: str = "transactional",
     from_address_override: str | None = None,
+    reply_to_override: str | None = None,
 ) -> None:
     method = provider()
     if method is None:
@@ -128,13 +132,14 @@ def send(
             unsubscribe_url=unsubscribe_url,
             tag=tag,
             from_address_override=from_address_override,
+            reply_to_override=reply_to_override,
         )
         return
     key = os.getenv("RESEND_API_KEY", "").strip()
     from_address = from_address_override or sender()
     payload: dict = {"from": from_address, "to": [to], "subject": email.subject, "html": email.html, "text": email.text,
                      "tags": [{"name": "category", "value": tag}]}
-    reply_to = os.getenv("SHOLIT_EMAIL_REPLY_TO", "").strip()
+    reply_to = (reply_to_override or os.getenv("SHOLIT_EMAIL_REPLY_TO", "")).strip()
     if reply_to:
         payload["reply_to"] = reply_to
     if unsubscribe_url:

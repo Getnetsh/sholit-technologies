@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app import email_service, inquiries
+from app import email_service, inquiries, resend_inbound
 from app.admin import bearer
 from app.email_templates import SITE, TEMPLATE_KEYS, TEMPLATES, render
 from app.links import safe_link
@@ -94,6 +94,7 @@ def overview(_: Annotated[dict, Depends(email_admin)]) -> dict:
         "configured": email_service.configured(),
         "sender": email_service.sender() or None,
         "provider": email_service.provider(),
+        "reply_tracking_configured": resend_inbound.reply_tracking_configured(),
         "templates": [template.__dict__ for template in TEMPLATES],
     }
 

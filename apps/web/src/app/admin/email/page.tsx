@@ -11,7 +11,13 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Email | Sholit Technologies", robots: { index: false, follow: false } };
 
 type Template = { key: string; name: string; purpose: string; kind: "transactional" | "broadcast" };
-type Overview = { configured: boolean; sender: string | null; provider: "smtp" | "resend" | null; templates: Template[] };
+type Overview = {
+  configured: boolean;
+  sender: string | null;
+  provider: "smtp" | "resend" | null;
+  reply_tracking_configured: boolean;
+  templates: Template[];
+};
 
 export default async function EmailAdminPage({ searchParams }: {
   searchParams: Promise<{ tested?: string; sent?: string; failed?: string; error?: string }>;
@@ -70,6 +76,21 @@ SHOLIT_NOTIFICATION_TO=you@sholit.com`}</pre>
         </ol>
         <p>Gmail is fine to start with, but it limits sending to about 500 emails a day and mail comes from the Gmail address, not @sholit.com.</p>
       </>}
+    </section>
+
+    <section className={`email-status ${overview.reply_tracking_configured ? "is-on" : "is-off"}`} aria-labelledby="reply-tracking-title">
+      <h2 id="reply-tracking-title">Inquiry reply tracking</h2>
+      {overview.reply_tracking_configured ? (
+        <p>Reply tracking is configured. Replies to messages sent from an inquiry will appear in that inquiry. Make sure Resend is receiving mail for the configured domain and has an <code>email.received</code> webhook pointing to <code>https://your-api-host/api/v1/webhooks/resend</code>.</p>
+      ) : (
+        <>
+          <p>Incoming replies are not being tracked yet. In Resend, enable Receiving with a Resend-provided receiving domain or a custom domain with its required MX record. Set these API environment variables, then redeploy:</p>
+          <pre>{`SHOLIT_EMAIL_INBOUND_DOMAIN=your-resend-receiving-domain
+RESEND_WEBHOOK_SECRET=whsec_...
+SHOLIT_NOTIFICATION_TO=your-team-inbox@example.com`}</pre>
+          <p>In Resend → Webhooks, create an <code>email.received</code> webhook at <code>https://your-api-host/api/v1/webhooks/resend</code>. Use that webhook’s signing secret for <code>RESEND_WEBHOOK_SECRET</code>. Set <code>SHOLIT_NOTIFICATION_TO</code> to the staff mailbox that should receive reply alerts. Replies and their history will then show under the matching inquiry.</p>
+        </>
+      )}
     </section>
 
     <section id="compose" aria-labelledby="compose-title">
