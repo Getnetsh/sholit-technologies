@@ -24,9 +24,11 @@ import type {
 
 const PREFIX = "/api/v1/admin/crm";
 
-const API_URL = (
-  process.env.SHOLIT_API_URL || "http://localhost:8000"
-).replace(/\/+$/, "");
+function getApiUrl(): string {
+  return (
+    process.env.SHOLIT_API_URL || "http://localhost:8000"
+  ).replace(/\/+$/, "");
+}
 
 type CRMMethod = "GET" | "POST" | "PATCH";
 
@@ -92,7 +94,7 @@ async function crmRequest<T>(
     }
 
     const response = await fetch(
-      `${API_URL}${PREFIX}${path}`,
+      `${getApiUrl()}${PREFIX}${path}`,
       {
         method,
         headers,

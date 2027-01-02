@@ -1,0 +1,251 @@
+.rte-field {
+  --rte-paper: #ffffff;
+  --rte-preview: #faf6ef;
+  --rte-ink: #182b3d;
+  --rte-hint: #5b6e80;
+  --rte-danger: #dc2626;
+  position: relative;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+html[data-sholit-theme="dark"] .rte-field {
+  --rte-paper: #071c3d;
+  --rte-preview: #0b2346; /* the public job panel */
+  --rte-ink: #e9f3ff;
+  --rte-hint: #a9bdd7;
+  --rte-danger: #fca5a5;
+}
+
+.rte-field-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rte-field-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--admin-text, #0a1c3e);
+}
+
+.rte-field-label em {
+  color: var(--rte-danger);
+  font-style: normal;
+}
+
+.rte-required-proxy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rte-mode-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--admin-border, #c8daf5);
+  border-radius: 8px;
+  background: var(--admin-bg, #f2f7ff);
+}
+
+.rte-mode-tabs button {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--admin-muted, #405574);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rte-mode-tabs button[aria-selected="true"] {
+  background: var(--admin-blue, #0066cc);
+  color: #ffffff;
+}
+
+.rte-shell {
+  display: grid;
+  border: 1px solid var(--admin-border, #c8daf5);
+  border-radius: 10px;
+  background: var(--admin-card, #ffffff);
+  overflow: hidden;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.rte-shell:focus-within {
+  border-color: var(--admin-blue, #0066cc);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-blue, #0066cc) 16%, transparent);
+}
+
+.rte-shell.is-over-limit {
+  border-color: var(--rte-danger);
+}
+
+.rte-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--admin-border, #c8daf5);
+  background: var(--admin-bg, #f2f7ff);
+}
+
+.rte-tool-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-inline-end: 8px;
+  border-inline-end: 1px solid var(--admin-border, #c8daf5);
+}
+
+.rte-tool-group:last-child {
+  padding-inline-end: 0;
+  border-inline-end: 0;
+}
+
+.rte-toolbar button,
+.rte-toolbar select {
+  min-height: 30px;
+  padding: 3px 8px;
+  border: 1px solid var(--admin-border, #c8daf5);
+  border-radius: 6px;
+  background: var(--admin-card, #ffffff);
+  color: var(--admin-text, #0a1c3e);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Outranks the general admin field rules, so the selects match the buttons beside them. */
+.enterprise-admin-root .admin-workspace .rte-field .rte-toolbar select {
+  width: auto;
+  max-width: 175px;
+  min-height: 30px;
+  padding: 3px 22px 3px 8px;
+  border-radius: 6px;
+  background-color: var(--admin-card, #ffffff);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rte-toolbar button:hover,
+.rte-color-tool:hover,
+.enterprise-admin-root .admin-workspace .rte-field .rte-toolbar select:hover {
+  border-color: var(--admin-blue, #0066cc);
+}
+
+.rte-toolbar button[aria-pressed="true"] {
+  border-color: var(--admin-blue, #0066cc);
+  background: color-mix(in srgb, var(--admin-blue, #0066cc) 16%, var(--admin-card, #ffffff));
+  color: var(--admin-link, var(--admin-blue, #0066cc));
+}
+
+.rte-color-tool {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px !important;
+  min-height: 30px;
+  padding: 2px 6px;
+  border: 1px solid var(--admin-border, #c8daf5);
+  border-radius: 6px;
+  background: var(--admin-card, #ffffff);
+  color: var(--admin-text, #0a1c3e);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rte-color-tool input[type="color"] {
+  width: 22px !important;
+  min-width: 22px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rte-surface {
+  min-height: 230px;
+  max-height: 520px;
+  padding: 14px 16px;
+  overflow-y: auto;
+  background: var(--rte-paper);
+  color: var(--rte-ink);
+  font-size: 15px;
+  line-height: 1.65;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+.rte-surface[lang="am"] {
+  font-family: "Noto Sans Ethiopic", "Kefa", "Nyala", "Abyssinica SIL", "Ebrima", system-ui, sans-serif;
+  line-height: 1.85;
+}
+
+.rte-surface:empty::before {
+  content: attr(data-placeholder);
+  color: var(--rte-hint);
+  pointer-events: none;
+}
+
+.rte-surface :is(h2, h3, h4, p, ul, ol, blockquote) {
+  margin: 0 0 10px;
+}
+
+.rte-surface h2 { font-size: 1.3rem; color: var(--rt-h2); }
+.rte-surface h3 { font-size: 1.12rem; color: var(--rt-h3); }
+.rte-surface h4 { font-size: 1rem; color: var(--rt-h4); }
+.rte-surface :is(ul, ol) { padding-inline-start: 1.4rem; }
+.rte-surface blockquote {
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--rt-quote-line);
+  background: var(--rt-quote-bg);
+}
+.rte-surface a { color: var(--rt-link); }
+.rte-surface ul li::marker { color: var(--rt-bullet); }
+.rte-surface ol li::marker { color: var(--rt-number); }
+
+.rte-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--admin-border, #c8daf5);
+  background: var(--admin-bg, #f2f7ff);
+  color: var(--admin-muted, #405574);
+  font-size: 11px;
+}
+
+.rte-footer .is-error {
+  color: var(--rte-danger);
+  font-weight: 700;
+}
+
+.rte-preview-box {
+  min-height: 230px;
+  padding: 18px 20px;
+  border: 1px solid var(--admin-border, #c8daf5);
+  border-radius: 10px;
+  background: var(--rte-preview);
+  color: var(--rte-ink);
+}
+
+.rte-preview-empty {
+  margin: 0;
+  color: var(--rte-hint);
+  font-style: italic;
+}

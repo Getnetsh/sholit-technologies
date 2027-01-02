@@ -1314,7 +1314,7 @@ html[data-sholit-theme="dark"] .enterprise-admin-root
 
 html[data-sholit-theme="dark"] .enterprise-admin-root
 .admin-workspace :is(input, textarea, select) {
-  background: #111d32;
+  background: var(--admin-bg);
   color: var(--admin-text);
   border-color: var(--admin-border);
 }

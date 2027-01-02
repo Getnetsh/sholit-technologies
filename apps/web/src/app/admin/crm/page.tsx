@@ -340,7 +340,7 @@ export default async function CRMPage({
       </section>
 
       <p className="crm-data-caption">
-        Live business data ? Snapshot:{" "}
+        Live business data · Snapshot:{" "}
         {new Date(data.generated_at).toLocaleString(
           "en-GB",
           { timeZone: "UTC" },

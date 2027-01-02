@@ -11,6 +11,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from app import inquiries
 from app.admin import bearer, verified_role
 from app.content_defaults import CARD_COLORS, CARD_ICONS, PROJECT_CATEGORIES, PROJECT_SECTIONS
+from app.html_sanitizer import html_to_structured_text, looks_like_rich_html, sanitize_rich_html
 from app.links import safe_link
 
 router = APIRouter(prefix="/api/v1", tags=["content"])
@@ -60,10 +61,10 @@ class EntryInput(BaseModel):
 
     title: inquiries.ShortText
     summary: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
-    body: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)]
+    body: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50000)]
     title_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)] = None
     summary_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] = None
-    body_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)] = None
+    body_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=50000)] = None
     published: bool = False
     job_location: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] = None
     job_location_am: Annotated[str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] = None
@@ -221,6 +222,15 @@ def staff_entries(kind: Kind, response: Response, page: Page = 1, page_size: Ann
 @router.put("/admin/content/{kind}/{slug}", dependencies=[Depends(content_access)])
 def save_entry(kind: Kind, slug: Slug, data: EntryInput) -> EntryView:
     fields = data.model_dump()
+    if kind == "careers":
+        if looks_like_rich_html(fields["body"]):
+            cleaned_body = sanitize_rich_html(fields["body"])
+            if not html_to_structured_text(cleaned_body).strip():
+                raise HTTPException(422, "Job description must include visible text.")
+            fields["body"] = cleaned_body
+        if fields.get("body_am") and looks_like_rich_html(fields["body_am"]):
+            cleaned_am = sanitize_rich_html(fields["body_am"])
+            fields["body_am"] = cleaned_am if html_to_structured_text(cleaned_am).strip() else None
     if kind != "careers":
         for field in ("job_location", "job_location_am", "employment_type", "workplace_type", "expires_on"):
             fields[field] = None

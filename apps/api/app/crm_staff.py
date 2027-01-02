@@ -1,11 +1,16 @@
 from uuid import UUID
 
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.crm_schemas import StaffResponse
+from app.local_auth import StaffLogin
 
+ELIGIBLE_CRM_ROLES = (
+    "super_admin",
+    "admin",
+    "support_manager",
+)
 
 ELIGIBLE_STAFF_FILTER = """
     raw_app_meta_data ->> 'sholit_role' IN (
@@ -23,11 +28,31 @@ ELIGIBLE_STAFF_FILTER = """
 """
 
 
-def verify_directory_backend(session: Session) -> None:
+def _has_supabase_auth_users(session: Session) -> bool:
     if session.get_bind().dialect.name != "postgresql":
-        raise SQLAlchemyError(
-            "Staff directory requires PostgreSQL."
+        return False
+    return session.execute(
+        text("SELECT to_regclass('auth.users')")
+    ).scalar() is not None
+
+
+def _local_eligible_staff(session: Session) -> list[StaffResponse]:
+    rows = session.scalars(
+        select(StaffLogin)
+        .where(
+            StaffLogin.active.is_(True),
+            StaffLogin.role.in_(ELIGIBLE_CRM_ROLES),
         )
+        .order_by(StaffLogin.email, StaffLogin.id)
+    ).all()
+    return [
+        StaffResponse(
+            id=row.id,
+            email=row.email,
+            role=row.role,
+        )
+        for row in rows
+    ]
 
 
 def list_eligible_staff(
@@ -35,48 +60,62 @@ def list_eligible_staff(
     page: int,
     page_size: int,
 ) -> tuple[list[StaffResponse], int]:
-    verify_directory_backend(session)
+    members: dict[UUID, StaffResponse] = {
+        member.id: member
+        for member in _local_eligible_staff(session)
+    }
 
-    total = session.execute(
-        text(
-            "SELECT COUNT(*) FROM auth.users WHERE "
-            + ELIGIBLE_STAFF_FILTER
-        )
-    ).scalar_one()
+    if _has_supabase_auth_users(session):
+        records = session.execute(
+            text(
+                """
+                SELECT
+                    id,
+                    email,
+                    raw_app_meta_data ->> 'sholit_role' AS role
+                FROM auth.users
+                WHERE
+                """
+                + ELIGIBLE_STAFF_FILTER
+                + """
+                ORDER BY email, id
+                """
+            )
+        ).mappings().all()
 
-    records = session.execute(
-        text(
-            """
-            SELECT
-                id,
-                email,
-                raw_app_meta_data ->> 'sholit_role' AS role
-            FROM auth.users
-            WHERE
-            """
-            + ELIGIBLE_STAFF_FILTER
-            + """
-            ORDER BY email, id
-            LIMIT :limit OFFSET :offset
-            """
-        ),
-        {
-            "limit": page_size,
-            "offset": (page - 1) * page_size,
-        },
-    ).mappings().all()
+        for record in records:
+            member = StaffResponse.model_validate(dict(record))
+            members.setdefault(member.id, member)
 
-    return [
-        StaffResponse.model_validate(dict(record))
-        for record in records
-    ], total
+    ordered = sorted(
+        members.values(),
+        key=lambda item: (item.email.lower(), str(item.id)),
+    )
+    total = len(ordered)
+    offset = (page - 1) * page_size
+    return ordered[offset:offset + page_size], total
 
 
 def eligible_staff_member(
     session: Session,
     user_id: UUID,
 ) -> StaffResponse | None:
-    verify_directory_backend(session)
+    local = session.scalar(
+        select(StaffLogin).where(
+            StaffLogin.id == user_id,
+            StaffLogin.active.is_(True),
+            StaffLogin.role.in_(ELIGIBLE_CRM_ROLES),
+        )
+    )
+    if local is not None:
+        return StaffResponse(
+            id=local.id,
+            email=local.email,
+            role=local.role,
+        )
+
+    if not _has_supabase_auth_users(session):
+        return None
 
     record = session.execute(
         text(

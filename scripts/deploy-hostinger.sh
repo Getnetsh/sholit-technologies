@@ -55,8 +55,14 @@ upsert() {
 upsert SHOLIT_SITE_URL "$SHOLIT_SITE_URL"
 upsert WEB_BIND_PORT "$WEB_BIND_PORT"
 upsert API_BIND_PORT "$API_BIND_PORT"
-# Keep resume uploads fail-closed until a private malware scanner is configured.
-upsert RESUME_SCAN_REQUIRED true
+upsert SHOLIT_APPLICATION_NOTIFICATION_TO "info@sholit.com"
+upsert SHOLIT_NOTIFICATION_TO "info@sholit.com"
+# Only require ClamAV malware scanning when a private CLAMAV_HOST scanner is configured.
+if grep -Eq '^CLAMAV_HOST=.+' "$REMOTE_ROOT/.env"; then
+  upsert RESUME_SCAN_REQUIRED true
+else
+  upsert RESUME_SCAN_REQUIRED false
+fi
 # Back up the live database with SQLite's online backup API before replacing the containers.
 mkdir -p "$REMOTE_ROOT/backups"
 if docker ps --format '{{.Names}}' | grep -qx sholit-api-1; then

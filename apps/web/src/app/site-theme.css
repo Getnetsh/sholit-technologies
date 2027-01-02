@@ -982,11 +982,10 @@ html[data-sholit-theme="dark"] .job-page .job-application-card {
   background: #0b2346;
   color: #e9f3ff;
 }
-html[data-sholit-theme="dark"] .job-page :is(.job-role-panel h2, .job-application-heading h2, .job-description h3) { color: #f0f7ff; }
-html[data-sholit-theme="dark"] .job-page .job-description p { color: #e9f3ff; }
+html[data-sholit-theme="dark"] .job-page :is(.job-role-panel h2, .job-application-heading h2) { color: #f0f7ff; }
+html[data-sholit-theme="dark"] .job-page .job-description p { color: inherit; }
 html[data-sholit-theme="dark"] .job-page .job-application-heading { border-color: #355780; }
-html[data-sholit-theme="dark"] .job-page .job-application-heading p,
-html[data-sholit-theme="dark"] .job-page .job-resume-label small { color: #c0d2e9; }
+html[data-sholit-theme="dark"] .job-page :is(.job-application-heading p, .job-field-meta, .job-field-counter, .job-resume-size) { color: #c0d2e9; }
 html[data-sholit-theme="dark"] .job-page .job-application-form label { color: #e9f3ff; }
 html[data-sholit-theme="dark"] .job-page .job-application-form :is(input:not([type="checkbox"]), textarea) {
   border-color: #496486;
@@ -996,6 +995,43 @@ html[data-sholit-theme="dark"] .job-page .job-application-form :is(input:not([ty
 html[data-sholit-theme="dark"] .job-page .job-application-form .job-resume-field { border-color: #496486; background: #10294d; }
 html[data-sholit-theme="dark"] .job-page .job-application-form input::file-selector-button { background: #24466f; color: #f0f7ff; }
 html[data-sholit-theme="dark"] .job-page .job-form-status { background: #123b35; color: #c5f3da; }
+html[data-sholit-theme="dark"] .job-page .job-application-form input::file-selector-button { border-color: #496486; }
+html[data-sholit-theme="dark"] .job-page .job-application-form input::file-selector-button:hover { border-color: #9bd6ff; background: #2d5584; }
+html[data-sholit-theme="dark"] .job-page .job-application-form :is(input, textarea)::placeholder { color: #a9bdd7; }
+html[data-sholit-theme="dark"] .job-page .job-application-form :is(.job-input, .job-textarea, .job-file-input):not([type="checkbox"]):hover { border-color: #7c9bc2; }
+html[data-sholit-theme="dark"] .job-page .job-application-form :is(input, textarea, button):not([type="checkbox"]):focus-visible,
+html[data-sholit-theme="dark"] .job-page .job-application-form input[type="checkbox"]:focus-visible {
+  border-color: #9bd6ff;
+  box-shadow: 0 0 0 3px rgba(155, 214, 255, .28);
+}
+html[data-sholit-theme="dark"] .job-page .job-application-form :is(input, textarea):not([type="checkbox"])[aria-invalid="true"] {
+  border-color: #ff9d96;
+  box-shadow: 0 0 0 3px rgba(255, 157, 150, .2);
+}
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-resume-field:hover { border-color: #7c9bc2; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-resume-field.is-invalid { border-color: #ff9d96; background: #35202f; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-resume-field.is-valid { border-color: #4fb587; background: #0f3040; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-field-label em { color: #ff9d96; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-field-meta.is-error { color: #ffb4ae; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-field-meta.is-valid { color: #8fe3b5; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-resume-format-pill { background: #17365f; color: #d4e7ff; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-resume-selected { border-color: #2f6f60; background: #071c3d; color: #e9f3ff; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-resume-badge { background: #24466f; color: #f0f7ff; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-resume-remove { border-color: #496486; color: #c0d2e9; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-resume-remove:hover { border-color: #ff9d96; color: #ffb4ae; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-form-consent { border-color: #355780; background: #10294d; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-form-consent:hover { border-color: #7c9bc2; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-form-consent input { accent-color: #9bd6ff; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-submit-button { background: var(--action); color: #17213a; }
+html[data-sholit-theme="dark"] .job-page .job-application-form .job-submit-button:hover:not(:disabled) { background: #ffab38; }
+html[data-sholit-theme] .job-page .job-form-status-message { color: inherit; }
+html[data-sholit-theme="light"] .job-page .job-form-error { color: #8b241f; }
+html[data-sholit-theme="dark"] .job-page .job-form-error { border-color: #8c4650; background: #3d1f2b; color: #ffd0cc; }
+html[data-sholit-theme="dark"] .job-page .job-form-status-card { border-color: #2f6f60; background: #123b35; color: #c5f3da; }
+html[data-sholit-theme="dark"] .job-page .job-form-status-heading h3 { color: #e2fbee; }
+html[data-sholit-theme="dark"] .job-page .job-form-reference-box { border-color: #2f6f60; background: #071c3d; }
+html[data-sholit-theme="dark"] .job-page .job-form-reference-box :is(span, small) { color: #b5dcc8; }
+html[data-sholit-theme="dark"] .job-page .job-form-reference-box code { color: #f0f7ff; }
 
 html:not(.site-light) .services-page .services-hero {
   background: radial-gradient(ellipse at 95% 28%, #29265f80, transparent 43%), radial-gradient(ellipse at 77% 72%, #17477980, transparent 48%), linear-gradient(#071c3d, #03132e);

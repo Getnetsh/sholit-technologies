@@ -1,6 +1,20 @@
+import { looksLikeRichHtml, sanitizeRichHtml, withThemeInk } from "./rich-text-sanitize";
+import "./rich-text.css";
+
 type Block = { type: "heading" | "list" | "paragraph"; lines: string[] };
 
 export function JobDescription({ body, lang }: { body: string; lang: string }) {
+  if (looksLikeRichHtml(body)) {
+    const safeHtml = withThemeInk(sanitizeRichHtml(body));
+    return (
+      <div
+        className="job-description job-description-rich"
+        lang={lang}
+        dangerouslySetInnerHTML={{ __html: safeHtml }}
+      />
+    );
+  }
+
   const blocks: Block[] = [];
   let previous: Block | undefined;
 

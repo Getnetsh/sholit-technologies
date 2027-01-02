@@ -329,7 +329,7 @@ def render(key: str, context: dict) -> Email:
             text=_text(f"A new {topic} arrived on sholit.com.\nReference: {reference}\nOpen the staff inbox: {url}"),
         )
     if key == "application_decision":
-        reference = str(context.get("reference") or "00000000-0000-0000-0000-000000000000")
+        reference = str(context.get("reference") or "APP-2027-0001")
         job_title = " ".join((context.get("job_title") or "the advertised role").split())
         accepted = context.get("outcome") == "accepted"
         title = "Your application was accepted" if accepted else "Update on your application"
@@ -340,31 +340,77 @@ def render(key: str, context: dict) -> Email:
             f"Thank you for applying for {job_title}. After reviewing your application, we have decided not to move forward."
         )
         return Email(
-            subject=f"{title} · {job_title}",
-            html=_layout(preheader=title, eyebrow="Careers", title=title,
-                         body=_paragraphs(message) + _notice(f"Reference: <strong>{escape(reference)}</strong>"),
+            subject=f"{title} [{reference}] · {job_title}",
+            html=_layout(preheader=f"{title} · Ref {reference}", eyebrow="Careers", title=title,
+                         body=_paragraphs(message) + _code_box("Application reference", reference),
                          footer_note="You received this because you applied for a job at Sholit Technologies."),
-            text=_text(message, f"Reference: {reference}"),
+            text=_text(message, f"Application reference: {reference}"),
         )
     if key in {"application_receipt", "staff_application_alert"}:
-        reference = str(context.get("reference") or "00000000-0000-0000-0000-000000000000")
+        reference = str(context.get("reference") or "APP-2027-0001")
         staff_alert = key == "staff_application_alert"
-        title = "New job application" if staff_alert else "Application received"
-        job_title = " ".join((context.get("job_title") or "the advertised role").split())
-        message = (
-            "A new application is available for review in the staff inbox."
-            if staff_alert else f"Thank you for applying to Sholit Technologies. We received your application for {job_title}."
-        )
-        url = f"{SITE}/admin/applications"
-        body = _paragraphs(message) + _notice(f"Reference: <strong>{escape(reference)}</strong>")
+        job_title = " ".join((context.get("job_title") or "").split())
+        applicant_name = " ".join((context.get("applicant_name") or "").split())
+        detail_id = str(context.get("submission_id") or "").strip()
         if staff_alert:
-            body += _button("Review applications", url)
+            title = "New job application"
+            subject_parts = [f"New Job Application [{reference}]"]
+            if job_title:
+                subject_parts.append(job_title)
+            if applicant_name:
+                subject_parts.append(applicant_name)
+            subject = " · ".join(subject_parts)
+            message = (
+                f"A new job application for {job_title} is ready for review in the staff inbox."
+                if job_title else
+                "A new job application is available for review in the staff inbox."
+            )
+            url = f"{SITE}/admin/applications?reference={escape(detail_id, quote=True)}" if detail_id else f"{SITE}/admin/applications"
+            rows = [("Reference number", reference)]
+            if job_title:
+                rows.append(("Position", job_title))
+            if applicant_name:
+                rows.append(("Applicant", applicant_name))
+            body = _paragraphs(message) + _details(rows) + _button("Review application", url)
+            text_parts = [
+                message,
+                f"Reference: {reference}"
+                + (f"\nPosition: {job_title}" if job_title else "")
+                + (f"\nApplicant: {applicant_name}" if applicant_name else ""),
+                f"Review applications: {url}",
+            ]
+            return Email(
+                subject=subject,
+                html=_layout(preheader=f"New application {reference}" + (f" for {job_title}" if job_title else ""),
+                             eyebrow="Careers · Staff alert", title=title, body=body,
+                             footer_note="Internal notification for Sholit staff."),
+                text=_text(*text_parts),
+            )
+
+        display_role = job_title or "the advertised role"
+        greeting = f"Hello {applicant_name.split()[0]}," if applicant_name else "Hello,"
+        title = "Application received"
+        message = (
+            f"Thank you for applying to Sholit Technologies. We have received your application for {display_role}. "
+            "Keep the reference number below to track or cite your application when following up with our team."
+        )
+        subject = f"Application Received [{reference}] · {display_role}"
+        body = (
+            _paragraphs(f"{greeting}\n\n{message}")
+            + _code_box("Application reference number", reference)
+            + _details([("Position", display_role), ("Reference number", reference)])
+            + _notice("Please include your reference number in any follow-up communication regarding this position.")
+        )
         return Email(
-            subject=title if staff_alert else f"{title} · {job_title}",
-            html=_layout(preheader=message, eyebrow="Careers", title=title, body=body,
-                         footer_note="Internal notification for Sholit staff." if staff_alert
-                         else "You received this because you submitted a job application to Sholit Technologies."),
-            text=_text(message, f"Reference: {reference}", f"Review applications: {url}" if staff_alert else ""),
+            subject=subject,
+            html=_layout(preheader=f"We received your application for {display_role} (Ref: {reference}).",
+                         eyebrow="Careers", title=title, body=body,
+                         footer_note="You received this because you submitted a job application to Sholit Technologies."),
+            text=_text(
+                greeting,
+                message,
+                f"Position: {display_role}\nApplication reference: {reference}",
+            ),
         )
     if key in {"announcement", "marketing"}:
         broadcast = key == "marketing"

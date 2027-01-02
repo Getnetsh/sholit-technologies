@@ -62,7 +62,7 @@ class RequestLimits:
         elif path in {"/api/v1/contact", "/api/v1/project-inquiries"}:
             group, limit, maximum = "inquiries", 32 * 1024, 30
         elif path.startswith("/api/v1/careers/") and path.endswith("/apply"):
-            group, limit, maximum = "applications", 768 * 1024, 20
+            group, limit, maximum = "applications", 8 * 1024 * 1024, 20
         elif path in {"/api/v1/auth/login", "/api/v1/auth/password", "/api/v1/auth/password-reset", "/api/v1/auth/password-reset/confirm"}:
             group, limit, maximum = "sign-in", 8 * 1024, 30
         elif path == "/api/v1/ai/chat":

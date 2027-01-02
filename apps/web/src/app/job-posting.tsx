@@ -14,6 +14,29 @@ export const workplaceTypes = {
   remote: { en: "Remote", am: "በርቀት" },
 };
 
+function DeadlineIcon() {
+  return (
+    <svg
+      className="job-deadline-icon"
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M16 2v4" />
+      <path d="M8 2v4" />
+      <path d="M3 10h18" />
+      <path d="M12 14v3l2 1" />
+    </svg>
+  );
+}
+
 export function JobFacts({ entry, locale }: { entry: ContentEntry; locale: Locale }) {
   const location = locale === "am" ? entry.job_location_am || entry.job_location : entry.job_location;
   const deadline = entry.expires_on
@@ -35,7 +58,8 @@ export function JobFacts({ entry, locale }: { entry: ContentEntry; locale: Local
   return (
     <dl className="job-facts" lang={locale}>
       {facts.map(({ label, value, lang, dateTime }) => (
-        <div key={label} className={dateTime ? "job-fact-deadline" : undefined}>
+        <div key={label} className={dateTime ? "job-fact-deadline" : "job-fact-item"}>
+          {dateTime && <DeadlineIcon />}
           <dt>{label}</dt>
           <dd lang={lang}>{dateTime ? <time dateTime={dateTime}>{value}</time> : value}</dd>
         </div>

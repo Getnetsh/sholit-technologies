@@ -1,8 +1,9 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
@@ -12,7 +13,6 @@ from pydantic import (
 )
 
 from app.inquiries import Email, ShortText
-
 
 LeadStatus = Literal[
     "new",
@@ -68,7 +68,20 @@ def normalize_datetime(
             "A timezone-aware datetime is required."
         )
 
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
+
+
+def ensure_utc_datetime(value: datetime) -> datetime:
+    if value.tzinfo is None or value.utcoffset() is None:
+        return value.replace(tzinfo=UTC)
+
+    return value.astimezone(UTC)
+
+
+UtcDateTime = Annotated[
+    datetime,
+    AfterValidator(ensure_utc_datetime),
+]
 
 
 class CustomerCreate(CRMRequest):
@@ -84,8 +97,8 @@ class CustomerResponse(CRMResponse):
     email: str
     company: str | None
     telephone: str | None
-    created_at: datetime
-    updated_at: datetime
+    created_at: UtcDateTime
+    updated_at: UtcDateTime
 
 
 class LeadCreate(CRMRequest):
@@ -155,9 +168,9 @@ class LeadResponse(CRMResponse):
     status: LeadStatus
     priority: LeadPriority
     assigned_to: UUID | None
-    next_follow_up_at: datetime | None
-    created_at: datetime
-    updated_at: datetime
+    next_follow_up_at: UtcDateTime | None
+    created_at: UtcDateTime
+    updated_at: UtcDateTime
 
 
 class LeadDetailResponse(LeadResponse):
@@ -176,7 +189,7 @@ class ActivityResponse(CRMResponse):
     actor_id: UUID | None
     activity_type: str
     description: str
-    created_at: datetime
+    created_at: UtcDateTime
 
 
 class LeadPage(BaseModel):
@@ -223,7 +236,7 @@ class CRMSummary(BaseModel):
     overdue_follow_ups: int = Field(ge=0)
     conversion_rate: float = Field(ge=0, le=100)
     pipeline: PipelineCounts
-    generated_at: datetime
+    generated_at: UtcDateTime
     timezone: Literal["UTC"] = "UTC"
 
 

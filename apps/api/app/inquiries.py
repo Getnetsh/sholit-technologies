@@ -32,6 +32,7 @@ class Submission(Base):
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
     kind: Mapped[str] = mapped_column(String(24), index=True)
+    reference_code: Mapped[str | None] = mapped_column(String(32), unique=True, index=True, nullable=True)
     details: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
@@ -76,6 +77,7 @@ class Project(Inquiry):
 
 class Receipt(BaseModel):
     reference: UUID
+    reference_code: str | None = None
 
 
 def store(kind: str, inquiry: Inquiry) -> Receipt:
@@ -119,7 +121,19 @@ def store_and_notify(kind: InquiryKind, inquiry: Inquiry, background_tasks: Back
 
 def initialize_local_database() -> None:
     if engine.url.get_backend_name() == "sqlite":
-        from app import careers, content, media, products, staff_support  # Register all local tables before create_all.
+        from app import (  # Register all local tables before create_all.
+            ai_endpoints,
+            audit_models,
+            careers,
+            content,
+            crm_models,
+            local_auth,
+            media,
+            pm_models,
+            products,
+            site_blocks,
+            staff_support,
+        )
         from app.product_defaults import NEW_COLUMNS, backfill_statements
         from app import content_defaults
 
@@ -156,6 +170,22 @@ def initialize_local_database() -> None:
                     "UPDATE products SET landing_page_available = 1 "
                     "WHERE slug IN ('dagu', 'melaex', 'afalig', 'yeneguday', 'yeneta', 'zmove', 'zflow')"
                 )
+            resume_columns = {column["name"] for column in inspect(connection).get_columns("application_resumes")}
+            resume_additions = {
+                "filename": "VARCHAR(255) NOT NULL DEFAULT 'resume.pdf'",
+                "content_type": "VARCHAR(120) NOT NULL DEFAULT 'application/pdf'",
+                "file_size": "INTEGER NOT NULL DEFAULT 0",
+                "extracted_text": "TEXT",
+            }
+            for name, column_type in resume_additions.items():
+                if name not in resume_columns:
+                    connection.exec_driver_sql(f"ALTER TABLE application_resumes ADD COLUMN {name} {column_type}")
+            submission_columns = {column["name"] for column in inspect(connection).get_columns("submissions")}
+            if "reference_code" not in submission_columns:
+                connection.exec_driver_sql("ALTER TABLE submissions ADD COLUMN reference_code VARCHAR(32)")
+            connection.exec_driver_sql(
+                "CREATE UNIQUE INDEX IF NOT EXISTS ix_submissions_reference_code ON submissions (reference_code)"
+            )
             # Apply this data repair once to existing SQLite deployments. Later admin changes
             # to the landing-page switch must remain authoritative across restarts.
             connection.exec_driver_sql(
