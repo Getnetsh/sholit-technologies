@@ -1,6 +1,7 @@
 services:
   api:
     build: ./apps/api
+    restart: unless-stopped
     environment:
       SUPABASE_URL: ${SUPABASE_URL:-}
       SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
@@ -11,10 +12,12 @@ services:
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
       SHOLIT_NOTIFICATION_FROM: ${SHOLIT_NOTIFICATION_FROM:-}
       SHOLIT_NOTIFICATION_TO: ${SHOLIT_NOTIFICATION_TO:-}
       SHOLIT_EMAIL_FROM: ${SHOLIT_EMAIL_FROM:-}
       SHOLIT_EMAIL_REPLY_TO: ${SHOLIT_EMAIL_REPLY_TO:-}
+      SHOLIT_EMAIL_INBOUND_DOMAIN: ${SHOLIT_EMAIL_INBOUND_DOMAIN:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
@@ -32,6 +35,7 @@ services:
       timeout: 4s
       retries: 12
   web:
+    restart: unless-stopped
     build:
       context: ./apps/web
       args:
